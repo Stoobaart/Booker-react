@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import useInteractionMenu from '../hooks/useInteractionMenu';
 import { usePlayer } from '../../features/player/context/PlayerContext';
 import { screenToGame } from '../../features/player/utils/playerMath';
 import inspectSprite from '../../assets/images/objects/inspect.png';
@@ -9,7 +9,7 @@ import './Hotspot.scss';
 // Without standAt, Frank stands at the bottom middle of the box. Its menu opens above the click.
 // With onPickup it can be picked up too.
 const Hotspot = ({ id, name, position, size, standAt, face, onInspect, onPickup }) => {
-  const [menuAt, setMenuAt] = useState(null);
+  const [menuAt, setMenuAt] = useInteractionMenu(null);
   const showMenu = menuAt !== null;
   const { walkTo, pickupItem } = usePlayer();
 
@@ -38,13 +38,6 @@ const Hotspot = ({ id, name, position, size, standAt, face, onInspect, onPickup 
     const [x, y] = standSpot();
     pickupItem(position.x, position.y, () => onPickup(), { x: `${x}px`, y: `${y}px` });
   };
-
-  useEffect(() => {
-    if (!showMenu) return;
-    const handleOutsideClick = () => setMenuAt(null);
-    document.addEventListener('click', handleOutsideClick);
-    return () => document.removeEventListener('click', handleOutsideClick);
-  }, [showMenu]);
 
   return (
     <div

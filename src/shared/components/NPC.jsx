@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { usePlayer } from '../../features/player/context/PlayerContext';
 import NPCDialogueModal from './NPCDialogueModal';
+import useInteractionMenu from '../hooks/useInteractionMenu';
 import useIdleAnimation from '../hooks/useIdleAnimation';
 import usePatrol from '../hooks/usePatrol';
 import usePhotoShoot from '../hooks/usePhotoShoot';
@@ -21,7 +22,7 @@ const lensPosition = (feet, lens, facing) => ({
 });
 
 const NPC = ({ npc, onInspect }) => {
-  const [showMenu, setShowMenu] = useState(false);
+  const [showMenu, setShowMenu] = useInteractionMenu();
   const [showDialogue, setShowDialogue] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   // Frank is on his way over to talk: stay put for him
@@ -116,13 +117,6 @@ const NPC = ({ npc, onInspect }) => {
     setShowMenu(false);
     approach(() => setShowDialogue(true));
   };
-
-  useEffect(() => {
-    if (!showMenu) return;
-    const handleOutsideClick = () => setShowMenu(false);
-    document.addEventListener('click', handleOutsideClick);
-    return () => document.removeEventListener('click', handleOutsideClick);
-  }, [showMenu]);
 
   return (
     <>
