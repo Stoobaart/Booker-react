@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Inventory, { INVENTORY_ANIMATION_MS, ITEMS_PER_ROW, ROW_SWAP_MS } from './Inventory';
@@ -57,6 +58,25 @@ describe('Inventory', () => {
     act(() => {
       vi.advanceTimersByTime(1);
     });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('hidden, shows nothing and closes without the animation, so it can\'t play on later', () => {
+    const Title = () => {
+      const [hidden, setHidden] = useState(true);
+      return (
+        <>
+          <button onClick={() => setHidden(false)}>Leave the title</button>
+          <Inventory hidden={hidden} />
+        </>
+      );
+    };
+    const { store } = renderWithProviders(<Title />, withItems([travelcard]));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => {
+      store.dispatch(closeInventory());
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Leave the title' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

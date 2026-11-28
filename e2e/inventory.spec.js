@@ -1,4 +1,4 @@
-import { test, expect, continueGame, readSave, seedSave, arrivedAtStationSave } from './fixtures';
+import { test, expect, continueGame, readSave, seedSave, arrivedAtStationSave, barrierReleasedSave } from './fixtures';
 
 // Only the save puts the item in the inventory, so a duplicate would come from Continue
 test('an item in the save survives Continue without duplicating', async ({ page }) => {
@@ -37,4 +37,29 @@ test('inspecting the newspaper opens the newspaper modal', async ({ page }) => {
   // on the paving, not the bench
   const feetY = await page.locator('#player-container').evaluate((el) => el.offsetTop + el.offsetHeight);
   expect(feetY).toBeGreaterThan(770);
+});
+
+test("left open on going Back to the title screen, the box shuts there, and doesn't play closing once the game starts", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, barrierReleasedSave);
+  await continueGame(page);
+  await expect(page).toHaveURL(/great-portland-street$/, { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Inventory' }).click();
+  await expect(page.locator('.evidence-box')).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('.inventory-overlay')).toHaveCount(0);
+
+  const menu = page.getByRole('button', { name: 'Continue', exact: true });
+  if (!(await menu.isVisible())) {
+    await page.getByRole('button', { name: 'CONTINUE' }).click();
+    await page.locator('.logo_overlay').click();
+  }
+  await menu.click();
+  await expect(page).toHaveURL(/great-portland-street$/, { timeout: 20_000 });
+  for (let i = 0; i < 6; i++) {
+    await expect(page.locator('.inventory-overlay')).toHaveCount(0);
+    await page.waitForTimeout(250);
+  }
 });
