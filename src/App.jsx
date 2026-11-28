@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { createBrowserRouter, RouterProvider, Outlet, useLocation } from "react-router-dom";
 import "./App.scss";
 import SplashScreen from "./features/scenes/splash/pages/SplashScreen";
@@ -11,6 +13,9 @@ import VictimsFlatKitchen from "./features/scenes/victimsFlatKitchen/pages/Victi
 import VictimsFlatHallway from "./features/scenes/victimsFlatHallway/pages/VictimsFlatHallway";
 import ResidentialStreet from "./features/scenes/residentialStreet/pages/ResidentialStreet";
 import Inventory from "./features/inventory/components/Inventory";
+import { closeInventory } from "./features/inventory/slices/inventorySlice";
+import { closeNotebook } from "./features/investigation/slices/investigationSlice";
+import { closeBoard } from "./features/deduction/slices/deductionSlice";
 import InventoryButton from "./features/inventory/components/InventoryButton";
 import Notebook from "./features/investigation/components/Notebook";
 import NotebookButton from "./features/investigation/components/NotebookButton";
@@ -23,7 +28,21 @@ import { PlayerProvider } from "./features/player/context/PlayerContext";
 
 function Layout() {
   const location = useLocation();
+  const dispatch = useDispatch();
   const showInventory = location.pathname !== '/';
+
+  const isInventoryOpen = useSelector((state) => state.inventory.isOpen);
+  const isNotebookOpen = useSelector((state) => state.investigation.isNotebookOpen);
+  const isBoardOpen = useSelector((state) => state.deduction.isBoardOpen);
+
+  // Back to the title screen with one still open would leave it over the menu. Only what's open is closed:
+  // any dispatch rewrites the save, which the title screen otherwise leaves alone
+  useEffect(() => {
+    if (showInventory) return;
+    if (isInventoryOpen) dispatch(closeInventory());
+    if (isNotebookOpen) dispatch(closeNotebook());
+    if (isBoardOpen) dispatch(closeBoard());
+  }, [showInventory, isInventoryOpen, isNotebookOpen, isBoardOpen, dispatch]);
 
   return (
     <PlayerProvider>
@@ -33,7 +52,7 @@ function Layout() {
       {showInventory && <DeductionBoardButton />}
       {showInventory && <NotebookButton />}
       {showInventory && <InventoryButton />}
-      <Inventory />
+      <Inventory hidden={!showInventory} />
       <Notebook />
       <DeductionBoard />
       <NoteToast />

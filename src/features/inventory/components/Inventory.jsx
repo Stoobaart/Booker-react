@@ -22,8 +22,9 @@ const SOUND_CLOSE_DELAY_MS = 250;
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// Stays mounted while it closes; reopening meanwhile waits until it's gone
-const Inventory = () => {
+// Stays mounted while it closes; reopening meanwhile waits until it's gone. Hidden (on the title screen),
+// it shows nothing and closes without the animation
+const Inventory = ({ hidden = false }) => {
   const isOpen = useSelector((state) => state.inventory.isOpen);
   const [wasOpen, setWasOpen] = useState(isOpen);
   const [closing, setClosing] = useState(false);
@@ -35,7 +36,7 @@ const Inventory = () => {
 
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
-    if (!isOpen) setClosing(true);
+    if (!isOpen && !hidden) setClosing(true);
   }
 
   useEffect(() => {
@@ -44,6 +45,7 @@ const Inventory = () => {
     return () => clearTimeout(timer);
   }, [closing]);
 
+  if (hidden) return null;
   if (closing) return <EvidenceBox closing />;
   if (isOpen) return <EvidenceBox />;
   return null;
