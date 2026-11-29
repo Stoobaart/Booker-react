@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Hotspot from './Hotspot';
+import PickupItem from './PickupItem';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 const sink = {
@@ -75,6 +76,31 @@ describe('Hotspot', () => {
     await userEvent.click(screen.getByRole('button', { name: 'The sink' }));
     await userEvent.click(screen.getByText('elsewhere'));
     expect(inspectButton()).toBeNull();
+  });
+
+  it('shows one menu at a time: opening another closes this one, item or hotspot', async () => {
+    const bin = { ...sink, id: 'bin', name: 'The bin', position: { x: '1035px', y: '580px' } };
+    renderWithProviders(
+      <>
+        <Hotspot {...sink} />
+        <Hotspot {...bin} />
+        <PickupItem id="banana" name="Banana" sprite="banana.png" position={{ x: '400px', y: '700px' }} />
+      </>
+    );
+    const menus = () => document.querySelectorAll('.interaction-menu').length;
+    await userEvent.click(screen.getByRole('button', { name: 'The sink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'The bin' }));
+    expect(menus()).toBe(1);
+    expect(inspectButton()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Inspect The bin' })).toBeInTheDocument();
+
+    await userEvent.click(document.querySelector('.pickup-item'));
+    expect(menus()).toBe(1);
+    expect(screen.queryByRole('button', { name: 'Inspect The bin' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'The sink' }));
+    expect(menus()).toBe(1);
+    expect(inspectButton()).not.toBeNull();
   });
 
   it('opens its menu just above where it was clicked, not above the whole box', async () => {

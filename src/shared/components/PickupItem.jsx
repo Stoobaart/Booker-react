@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import useInteractionMenu from '../hooks/useInteractionMenu';
 import { useDispatch } from 'react-redux';
 import { addItem } from '../../features/inventory/slices/inventorySlice';
 import { reportTutorialAction } from '../../features/tutorial/slices/tutorialSlice';
@@ -10,7 +10,7 @@ import './PickupItem.scss';
 
 // standAt: where Frank stands for an item that isn't on the floor
 const PickupItem = ({ id, name, description, sprite, spriteWidth, position, standAt, face, collectable, onInspect, onPickup }) => {
-  const [showMenu, setShowMenu] = useState(false);
+  const [showMenu, setShowMenu] = useInteractionMenu();
   const dispatch = useDispatch();
   const { walkTo, pickupItem } = usePlayer();
 
@@ -37,13 +37,6 @@ const PickupItem = ({ id, name, description, sprite, spriteWidth, position, stan
       if (onPickup) onPickup();
     }, standAt);
   };
-
-  useEffect(() => {
-    if (!showMenu) return;
-    const handleOutsideClick = () => setShowMenu(false);
-    document.addEventListener('click', handleOutsideClick);
-    return () => document.removeEventListener('click', handleOutsideClick);
-  }, [showMenu]);
 
   return (
     <div

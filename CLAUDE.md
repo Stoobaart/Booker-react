@@ -53,6 +53,7 @@ Feature-based, not type-based. Each feature folder has subfolders as needed:
 - SCSS with BEM-style nesting; each component/page imports its own `.scss`. No CSS modules.
 - Pixel art: `image-rendering: pixelated`; font `PressStart2PType`; sizes in `rem` (16px base).
 - Sprite animations use `steps(N)` on `background-position-x` / `translateX`.
+- The icon menus on items, hotspots and NPCs keep their open state with `useInteractionMenu` (`shared/hooks/`), so only one shows at a time: opening one closes any other. A new clickable thing with a menu uses it too.
 - z-index layers: items and NPCs 2, Frank 3, `Occluder` and NPCs 4 (only while Frank is behind them, i.e. his feet are further up the screen than theirs), item menus 6, modals 20+.
 - For scenery Frank walks behind (pillars etc.), cut it out of the background as a PNG and add it to the scene data as an `Occluder` with a `baseY`: it covers him only while his feet are above that line. Give it a `footprint` too and pass the footprints to `WalkArea`'s `obstacles`: walks are routed round them (`planPath` in `playerMath.js`), so he never walks through it. NPCs layer against Frank by their feet (`position.y`) automatically; give one a `footprint` and add it to `obstacles` to have him walk round them too.
 - Faces follow Frank's: each eye is a dark pupil with a pale pixel either side, under a brow, a dark line about three pixels wide straight above it. The sprite scripts draw them (`soco-sprite.py`, `neighbour-sprite.py`; `npc-eyes.py` for Derek and the constable).
