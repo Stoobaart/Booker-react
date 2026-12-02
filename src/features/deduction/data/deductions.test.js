@@ -2,7 +2,8 @@ import deductions, { deductionsById } from './deductions';
 import { boards } from './boards';
 import { investigationNotes } from '../../investigation/data/investigationNotes';
 import { inventoryItems } from '../../inventory/data/items';
-import { prescription } from '../../scenes/victimsFlatLivingRoom/data/victim';
+import { missingTablets } from '../../scenes/victimsFlatLivingRoom/data/victim';
+import { deductionInputs } from '../utils/deductionStrings';
 
 const exists = (nodeId) => {
   const [kind, refId] = nodeId.split(':');
@@ -10,29 +11,28 @@ const exists = (nodeId) => {
 };
 
 describe('deductions', () => {
-  it.each(deductions)('$id is on a board, made by a string between two things that exist', (deduction) => {
+  it.each(deductions)('$id is on a board, made from different things that exist', (deduction) => {
     expect(boards.map((b) => b.id)).toContain(deduction.boardId);
-    expect(exists(deduction.from)).toBe(true);
-    expect(exists(deduction.to)).toBe(true);
-    expect(deduction.from).not.toBe(deduction.to);
+    const inputs = deductionInputs(deduction);
+    inputs.forEach((id) => expect(exists(id)).toBe(true));
+    expect(new Set(inputs).size).toBe(inputs.length);
   });
 
-  it('makes at most one deduction from each pair', () => {
-    const pairs = deductions.map((d) => [d.from, d.to].sort().join('|'));
-    expect(new Set(pairs).size).toBe(pairs.length);
+  it('makes at most one deduction from each set of things', () => {
+    const sets = deductions.map((d) => deductionInputs(d).sort().join('|'));
+    expect(new Set(sets).size).toBe(sets.length);
   });
 
-  it.each(deductions.flatMap((d) => [d.from, d.to]).filter((id) => id.startsWith('note:')))(
+  it.each(deductions.flatMap(deductionInputs).filter((id) => id.startsWith('note:')))(
     '%s can be pinned',
     (nodeId) => {
       expect(investigationNotes[nodeId.slice('note:'.length)].pinnable).not.toBe(false);
     }
   );
 
-  it('works out how many tablets are missing from the prescription and what was left', () => {
-    expect(deductionsById['tablets-unaccounted-for'].text).toContain(
-      `${prescription.quantity - prescription.remaining} tablets unaccounted for`
-    );
+  it('works out how many pills are missing from the prescription and what was left', () => {
+    expect(missingTablets).toBe(53);
+    expect(deductionsById['tablets-unaccounted-for'].text).toBe('53 missing pills');
   });
 
   it("doesn't name Derek in what Frank can learn before reading his name tag", () => {
@@ -40,7 +40,7 @@ describe('deductions', () => {
   });
 
   it('builds on post-its from its own board', () => {
-    deductions.flatMap((d) => [d.from, d.to].filter((id) => id.startsWith('deduction:')).map((id) => [d, id.slice('deduction:'.length)]))
+    deductions.flatMap((d) => deductionInputs(d).filter((id) => id.startsWith('deduction:')).map((id) => [d, id.slice('deduction:'.length)]))
       .forEach(([deduction, refId]) => {
         expect(refId).not.toBe(deduction.id);
         expect(deductionsById[refId].boardId).toBe(deduction.boardId);

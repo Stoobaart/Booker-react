@@ -18,10 +18,10 @@ describe('NoteToast', () => {
     vi.useFakeTimers();
     const { store } = renderWithProviders(<NoteToast />);
     act(() => {
-      store.dispatch(discoverNote('flat-kitchen-sink'));
+      store.dispatch(discoverNote('flat-kitchen-calendar'));
     });
     expect(screen.getByText('Note added')).toBeInTheDocument();
-    expect(screen.getByText('Two mugs')).toBeInTheDocument();
+    expect(screen.getByText('Upcoming family commitments')).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(NOTE_TOAST_MS);
@@ -35,7 +35,7 @@ describe('NoteToast', () => {
       preloadedState: { tutorial: { doneStepId: 'inspect-newspaper', skipped: false } },
     });
     act(() => {
-      store.dispatch(discoverNote('flat-kitchen-sink'));
+      store.dispatch(discoverNote('flat-kitchen-calendar'));
     });
     act(() => {
       vi.advanceTimersByTime(NOTE_TOAST_MS * 3);
@@ -55,13 +55,13 @@ describe('NoteToast', () => {
     vi.useFakeTimers();
     const { store } = renderWithProviders(<NoteToast />);
     act(() => {
-      store.dispatch(discoverNote('flat-kitchen-sink'));
+      store.dispatch(discoverNote('flat-kitchen-calendar'));
     });
     act(() => {
       vi.advanceTimersByTime(NOTE_TOAST_MS);
     });
     act(() => {
-      store.dispatch(discoverNote('flat-kitchen-sink'));
+      store.dispatch(discoverNote('flat-kitchen-calendar'));
     });
     expect(screen.queryByText('Note added')).toBeNull();
   });
@@ -80,7 +80,7 @@ describe('NoteToast', () => {
     expect(screen.getByText("A child's savings account")).toBeInTheDocument();
 
     act(() => {
-      store.dispatch(discoverNote('flat-kitchen-sink'));
+      store.dispatch(discoverNote('flat-kitchen-calendar'));
     });
     act(() => {
       screen.getByText('Note added').click();
@@ -91,7 +91,7 @@ describe('NoteToast', () => {
   it('opens the notebook when clicked', () => {
     const { store } = renderWithProviders(<NoteToast />);
     act(() => {
-      store.dispatch(discoverNote('flat-kitchen-sink'));
+      store.dispatch(discoverNote('flat-kitchen-calendar'));
     });
     act(() => {
       screen.getByText('Note added').click();

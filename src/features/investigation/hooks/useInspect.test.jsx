@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import { createTestStore } from '../../../test/renderWithProviders';
 import useInspect from './useInspect';
 
-const lines = [{ character: 'frank', mood: 'regular', line: 'Two mugs.' }];
+const lines = [{ character: 'frank', mood: 'regular', line: 'Upcoming family commitments.' }];
 
 const renderInspect = () => {
   const store = createTestStore();
@@ -16,16 +16,16 @@ const renderInspect = () => {
 describe('useInspect', () => {
   it("says the lines and notes the note", () => {
     const { inspect, store, setLinesAndSpeak } = renderInspect();
-    inspect({ lines, noteId: 'flat-kitchen-sink' });
+    inspect({ lines, noteId: 'flat-kitchen-calendar' });
     expect(setLinesAndSpeak).toHaveBeenCalledWith(lines);
-    expect(store.getState().investigation.discoveredNoteIds).toEqual(['flat-kitchen-sink']);
+    expect(store.getState().investigation.discoveredNoteIds).toEqual(['flat-kitchen-calendar']);
   });
 
   it('notes it only once however often he looks', () => {
     const { inspect, store } = renderInspect();
-    inspect({ lines, noteId: 'flat-kitchen-sink' });
-    inspect({ lines, noteId: 'flat-kitchen-sink' });
-    expect(store.getState().investigation.discoveredNoteIds).toEqual(['flat-kitchen-sink']);
+    inspect({ lines, noteId: 'flat-kitchen-calendar' });
+    inspect({ lines, noteId: 'flat-kitchen-calendar' });
+    expect(store.getState().investigation.discoveredNoteIds).toEqual(['flat-kitchen-calendar']);
   });
 
   it('notes it without lines, and says lines without a note', () => {

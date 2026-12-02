@@ -26,29 +26,29 @@ describe('Notebook', () => {
   });
 
   it("shows an investigation's notes under their rooms", () => {
-    renderWithProviders(<Notebook />, withNotes(['flat-kitchen-sink', 'flat-hallway-bills'], true, {}, 'victims-flat-kitchen'));
+    renderWithProviders(<Notebook />, withNotes(['flat-kitchen-calendar', 'flat-hallway-bills'], true, {}, 'victims-flat-kitchen'));
     const page = screen.getByRole('tabpanel');
     expect([...page.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Hallway', 'Kitchen']);
-    expect(screen.getByText('Two mugs')).toBeInTheDocument();
+    expect(screen.getByText('Upcoming family commitments')).toBeInTheDocument();
     expect(screen.getByText(/none of it opened/)).toBeInTheDocument();
   });
 
   it("opens on the tab for the scene Frank is in, and switches tabs", async () => {
-    renderWithProviders(<Notebook />, withNotes(['flat-kitchen-sink'], true, {}, 'victims-flat-kitchen'));
+    renderWithProviders(<Notebook />, withNotes(['flat-kitchen-calendar'], true, {}, 'victims-flat-kitchen'));
     expect(screen.getByRole('tab', { name: "The victim's flat" })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('Two mugs')).toBeInTheDocument();
+    expect(screen.getByText('Upcoming family commitments')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('tab', { name: 'Great Portland St' }));
     expect(screen.getByText('Nothing noted down yet')).toBeInTheDocument();
   });
 
   it('opens on Great Portland St in the station', () => {
-    renderWithProviders(<Notebook />, withNotes(['flat-kitchen-sink'], true, {}, 'great-portland-street-ticket-hall'));
+    renderWithProviders(<Notebook />, withNotes(['flat-kitchen-calendar'], true, {}, 'great-portland-street-ticket-hall'));
     expect(screen.getByRole('tab', { name: 'Great Portland St' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('opens on General outside, even with notes elsewhere', () => {
-    renderWithProviders(<Notebook />, withNotes(['flat-kitchen-sink', 'derek-station-worker'], true, {}, 'residential-street'));
+    renderWithProviders(<Notebook />, withNotes(['flat-kitchen-calendar', 'derek-station-worker'], true, {}, 'residential-street'));
     expect(screen.getByRole('tab', { name: 'General' })).toHaveAttribute('aria-selected', 'true');
   });
 
@@ -68,7 +68,7 @@ describe('Notebook', () => {
   });
 
   it("doesn't touch the inventory", async () => {
-    const { store } = renderWithProviders(<><NotebookButton /><Notebook /></>, withNotes(['flat-kitchen-sink'], false));
+    const { store } = renderWithProviders(<><NotebookButton /><Notebook /></>, withNotes(['flat-kitchen-calendar'], false));
     await userEvent.click(screen.getByRole('button', { name: 'Notebook' }));
     expect(store.getState().inventory).toEqual({ items: [], isOpen: false });
   });

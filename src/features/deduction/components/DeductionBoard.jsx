@@ -10,7 +10,6 @@ import {
   selectBoardConnections,
   selectBoardNodes,
   nodeIdFor,
-  connectionIdFor,
 } from '../slices/deductionSlice';
 import { selectNotebookTabs } from '../../investigation/slices/investigationSlice';
 import { GENERAL_TAB } from '../../investigation/data/investigations';
@@ -18,6 +17,7 @@ import { investigationNotes } from '../../investigation/data/investigationNotes'
 import { inventoryItems } from '../../inventory/data/items';
 import { boards, boardForScene } from '../data/boards';
 import { deductionsById } from '../data/deductions';
+import { stringMaking } from '../utils/deductionStrings';
 import { clampToBoard, innerBox, isInside, toFraction, toLocal } from '../utils/boardMath';
 import BoardSidebar from './BoardSidebar';
 import BoardNode from './BoardNode';
@@ -80,10 +80,12 @@ const OpenBoard = () => {
   // Memoised, since the strings restart their animation when it changes
   const branches = useMemo(() => nodes
     .filter((node) => node.kind === 'deduction' && deductionsById[node.refId])
-    .map((node) => {
-      const { from, to } = deductionsById[node.refId];
-      return { id: `branch:${node.refId}`, nodeId: node.id, parentId: connectionIdFor(from, to) };
-    }), [nodes]);
+    .map((node) => ({
+      id: `branch:${node.refId}`,
+      nodeId: node.id,
+      parentId: stringMaking(deductionsById[node.refId], connections),
+    }))
+    .filter((branch) => branch.parentId), [nodes, connections]);
 
   const boardBox = () => {
     const el = boardRef.current;

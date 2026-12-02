@@ -74,7 +74,6 @@ export const hotspots = [
       { character: "frank", mood: "regular", line: "Football, a band, a film." },
       { character: "frank", mood: "regular", line: "A kid's room. Or somebody who never grew out of one." },
     ],
-    noteId: "flat-bedroom-posters",
   },
   {
     id: "certificate",

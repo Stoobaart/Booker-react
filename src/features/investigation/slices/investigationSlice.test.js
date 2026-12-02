@@ -38,16 +38,16 @@ describe('investigationSlice', () => {
   });
 
   it('keeps notes in the order they were found', () => {
-    let state = reducer(undefined, discoverNote('flat-kitchen-sink'));
+    let state = reducer(undefined, discoverNote('flat-kitchen-calendar'));
     state = reducer(state, discoverNote('flat-hallway-bills'));
-    expect(state.discoveredNoteIds).toEqual(['flat-kitchen-sink', 'flat-hallway-bills']);
+    expect(state.discoveredNoteIds).toEqual(['flat-kitchen-calendar', 'flat-hallway-bills']);
   });
 
   it("ignores a note already found, and doesn't show it as new again", () => {
-    let state = reducer(undefined, discoverNote('flat-kitchen-sink'));
+    let state = reducer(undefined, discoverNote('flat-kitchen-calendar'));
     state = reducer(state, dismissNewNote());
-    state = reducer(state, discoverNote('flat-kitchen-sink'));
-    expect(state.discoveredNoteIds).toEqual(['flat-kitchen-sink']);
+    state = reducer(state, discoverNote('flat-kitchen-calendar'));
+    expect(state.discoveredNoteIds).toEqual(['flat-kitchen-calendar']);
     expect(state.newNoteIds).toEqual([]);
   });
 
@@ -57,7 +57,7 @@ describe('investigationSlice', () => {
   });
 
   it('restores the notes from a save, or none from an old save', () => {
-    const state = reducer(undefined, discoverNote('flat-kitchen-sink'));
+    const state = reducer(undefined, discoverNote('flat-kitchen-calendar'));
     expect(reducer(state, restoreNotes(['flat-hallway-bills'])).discoveredNoteIds).toEqual(['flat-hallway-bills']);
     expect(reducer(state, restoreNotes(undefined)).discoveredNoteIds).toEqual([]);
   });
@@ -95,7 +95,7 @@ describe('investigationSlice', () => {
   });
 
   it('forgets everything on a new game', () => {
-    let state = reducer(undefined, discoverNote('flat-kitchen-sink'));
+    let state = reducer(undefined, discoverNote('flat-kitchen-calendar'));
     state = reducer(state, openNotebook());
     state = reducer(state, openInvestigation('victims-flat'));
     expect(reducer(state, startNewGame())).toEqual(fresh);
@@ -106,13 +106,13 @@ describe('investigation selectors', () => {
   const found = (...ids) => asRoot({ ...fresh, discoveredNoteIds: ids });
 
   it('says whether a note has been found, even on an old save with no investigation state', () => {
-    expect(selectHasDiscoveredNote(found('flat-kitchen-sink'), 'flat-kitchen-sink')).toBe(true);
-    expect(selectHasDiscoveredNote(found(), 'flat-kitchen-sink')).toBe(false);
-    expect(selectHasDiscoveredNote({}, 'flat-kitchen-sink')).toBe(false);
+    expect(selectHasDiscoveredNote(found('flat-kitchen-calendar'), 'flat-kitchen-calendar')).toBe(true);
+    expect(selectHasDiscoveredNote(found(), 'flat-kitchen-calendar')).toBe(false);
+    expect(selectHasDiscoveredNote({}, 'flat-kitchen-calendar')).toBe(false);
   });
 
   it('gives the new note for the toast', () => {
-    expect(selectNewNote(asRoot({ ...fresh, newNoteIds: ['flat-kitchen-sink'] }))).toBe(investigationNotes['flat-kitchen-sink']);
+    expect(selectNewNote(asRoot({ ...fresh, newNoteIds: ['flat-kitchen-calendar'] }))).toBe(investigationNotes['flat-kitchen-calendar']);
     expect(selectNewNote(asRoot(fresh))).toBeNull();
     expect(selectNewNote({})).toBeNull();
   });
@@ -123,10 +123,10 @@ describe('investigation selectors', () => {
   });
 
   it("groups an investigation's notes by room, in the rooms' order", () => {
-    const [, flat] = selectNotebookTabs(found('flat-bedroom-computer', 'flat-kitchen-sink', 'flat-kitchen-cupboards'));
+    const [, flat] = selectNotebookTabs(found('flat-bedroom-computer', 'flat-kitchen-calendar', 'flat-kitchen-cupboards'));
     expect(flat.id).toBe('victims-flat');
     expect(flat.groups.map((g) => g.room.id)).toEqual(['kitchen', 'bedroom']);
-    expect(flat.groups[0].notes.map((n) => n.id)).toEqual(['flat-kitchen-sink', 'flat-kitchen-cupboards']);
+    expect(flat.groups[0].notes.map((n) => n.id)).toEqual(['flat-kitchen-calendar', 'flat-kitchen-cupboards']);
   });
 
   it('files the station notes under Great Portland St, first, by room', () => {
@@ -149,7 +149,7 @@ describe('investigation selectors', () => {
     expect(selectNotebookTabs({}).map((t) => t.id)).toEqual(['great-portland-street', 'general']);
     const opened = asRoot({ ...fresh, openedInvestigationIds: ['great-portland-street', 'victims-flat'] });
     expect(selectNotebookTabs(opened).map((t) => t.id)).toEqual(['great-portland-street', 'victims-flat', 'general']);
-    expect(selectNotebookTabs(found('flat-kitchen-sink')).map((t) => t.id)).toEqual(['great-portland-street', 'victims-flat', 'general']);
+    expect(selectNotebookTabs(found('flat-kitchen-calendar')).map((t) => t.id)).toEqual(['great-portland-street', 'victims-flat', 'general']);
   });
 
   it('every note belongs to a known room of its investigation, or none', () => {

@@ -3,7 +3,7 @@ import { test, expect, seedSave, arrivedAtStationSave, continueGame, readSave } 
 const withCluesSave = {
   ...arrivedAtStationSave,
   inventory: { items: [{ id: 'key', name: 'Door key', quantity: 1 }] },
-  investigation: { discoveredNoteIds: ['newspaper-sacked-tube-worker', 'derek-station-worker', 'flat-kitchen-sink'] },
+  investigation: { discoveredNoteIds: ['newspaper-sacked-tube-worker', 'derek-station-worker', 'flat-kitchen-calendar'] },
 };
 
 const centreOf = async (locator) => {
@@ -143,19 +143,19 @@ test.describe('the deductions board', () => {
   test("has a board for the victim's flat, which only takes the flat's notes", async ({ page }) => {
     const dialog = page.getByRole('dialog', { name: 'Deductions' });
     const sidebar = dialog.locator('.board-sidebar');
-    await expect(sidebar.getByRole('listitem', { name: 'Two mugs' })).toHaveCount(0);
+    await expect(sidebar.getByRole('listitem', { name: 'Upcoming family commitments' })).toHaveCount(0);
 
     await dialog.getByRole('tab', { name: "The victim's flat" }).click();
     const board = dialog.getByLabel("The victim's flat board");
     await expect(sidebar.getByRole('heading')).toHaveText(["The victim's flat"]);
     await expect(sidebar.getByRole('listitem', { name: 'Derek, the station worker' })).toHaveCount(0);
-    await drag(page, await centreOf(sidebar.getByRole('listitem', { name: 'Two mugs' })), await boardPoint(board, 0.5, 0.5));
-    await expect(board.locator('.board-node')).toContainText('Two mugs');
+    await drag(page, await centreOf(sidebar.getByRole('listitem', { name: 'Upcoming family commitments' })), await boardPoint(board, 0.5, 0.5));
+    await expect(board.locator('.board-node')).toContainText('Upcoming family commitments');
 
     await dialog.getByRole('tab', { name: 'Great Portland St' }).click();
     await expect(dialog.getByLabel('Great Portland St board').locator('.board-node')).toHaveCount(0);
     await expect.poll(async () => (await readSave(page)).deduction?.boards?.['victims-flat']?.nodes?.map((n) => n.id))
-      .toEqual(['note:flat-kitchen-sink']);
+      .toEqual(['note:flat-kitchen-calendar']);
   });
 
   test.describe('strings', () => {
