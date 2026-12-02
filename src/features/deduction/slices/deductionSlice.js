@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { startNewGame } from '../../game/slices/gameSlice';
 import deductions from '../data/deductions';
 import { canPinOn } from '../data/boards';
+import { connectionIdFor, deductionInputs, stringMaking } from '../utils/deductionStrings';
 
 // A node is a note or an item pinned to a board; x and y are its centre, as fractions of the board.
 // A connection is a string between two nodes' pins; it has no direction.
@@ -14,7 +15,7 @@ const initialState = {
 
 export const nodeIdFor = (kind, refId) => `${kind}:${refId}`;
 
-export const connectionIdFor = (a, b) => [a, b].sort().join('~');
+export { connectionIdFor };
 
 const boardFor = (state, boardId) => {
   state.boards[boardId] ??= { nodes: [], connections: [] };
@@ -26,15 +27,15 @@ const boardFor = (state, boardId) => {
 const POST_IT_DROP = 0.2;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const postItSpot = (board, { from, to }) => {
-  const [a, b] = [from, to].map((id) => board.nodes.find((n) => n.id === id));
-  const x = (a.x + b.x) / 2;
-  const y = (a.y + b.y) / 2;
+const postItSpot = (board, deduction) => {
+  const inputs = deductionInputs(deduction).map((id) => board.nodes.find((n) => n.id === id));
+  const x = inputs.reduce((sum, n) => sum + n.x, 0) / inputs.length;
+  const y = inputs.reduce((sum, n) => sum + n.y, 0) / inputs.length;
   const below = y + POST_IT_DROP;
   return { x: clamp(x, 0.1, 0.9), y: below <= 0.85 ? below : Math.max(0.15, y - POST_IT_DROP) };
 };
 
-// A deduction's post-it is on the board exactly while its string is; it goes with any strings tied to it
+// A deduction's post-it is on the board exactly while strings join its inputs; it goes with any strings tied to it
 const syncDeductions = (state, boardId) => {
   const board = state.boards[boardId];
   if (!board) return;
@@ -46,7 +47,7 @@ const syncDeductions = (state, boardId) => {
       .filter((deduction) => deduction.boardId === boardId)
       .forEach((deduction) => {
         const nodeId = nodeIdFor('deduction', deduction.id);
-        const tied = board.connections.some((c) => c.id === connectionIdFor(deduction.from, deduction.to));
+        const tied = stringMaking(deduction, board.connections) !== null;
         const pinned = board.nodes.some((n) => n.id === nodeId);
         if (tied && !pinned) {
           board.nodes.push({ id: nodeId, kind: 'deduction', refId: deduction.id, ...postItSpot(board, deduction) });

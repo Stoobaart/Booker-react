@@ -70,12 +70,12 @@ describe('deductionSlice', () => {
   });
 
   it("only pins a note on its own investigation's board, and evidence on any", () => {
-    let state = place(fresh, 'note', 'flat-kitchen-sink');
+    let state = place(fresh, 'note', 'flat-kitchen-calendar');
     expect(state.boards[STATION]).toBeUndefined();
-    state = reducer(state, placeNode({ boardId: 'victims-flat', kind: 'note', refId: 'flat-kitchen-sink', x: 0.5, y: 0.5 }));
+    state = reducer(state, placeNode({ boardId: 'victims-flat', kind: 'note', refId: 'flat-kitchen-calendar', x: 0.5, y: 0.5 }));
     state = reducer(state, placeNode({ boardId: 'victims-flat', kind: 'item', refId: 'key', x: 0.5, y: 0.5 }));
     state = place(state, 'item', 'key');
-    expect(state.boards['victims-flat'].nodes.map((n) => n.id)).toEqual(['note:flat-kitchen-sink', 'item:key']);
+    expect(state.boards['victims-flat'].nodes.map((n) => n.id)).toEqual(['note:flat-kitchen-calendar', 'item:key']);
     expect(state.boards[STATION].nodes.map((n) => n.id)).toEqual(['item:key']);
   });
 
@@ -83,12 +83,12 @@ describe('deductionSlice', () => {
     const state = reducer(fresh, restoreBoards({
       [STATION]: {
         nodes: [
-          { id: 'note:flat-kitchen-sink', kind: 'note', refId: 'flat-kitchen-sink', x: 0.2, y: 0.2 },
+          { id: 'note:flat-kitchen-calendar', kind: 'note', refId: 'flat-kitchen-calendar', x: 0.2, y: 0.2 },
           { id: 'note:derek-station-worker', kind: 'note', refId: 'derek-station-worker', x: 0.5, y: 0.5 },
           { id: 'item:key', kind: 'item', refId: 'key', x: 0.8, y: 0.8 },
         ],
         connections: [
-          { id: 'note:derek-station-worker~note:flat-kitchen-sink', from: 'note:flat-kitchen-sink', to: 'note:derek-station-worker' },
+          { id: 'note:derek-station-worker~note:flat-kitchen-calendar', from: 'note:flat-kitchen-calendar', to: 'note:derek-station-worker' },
           { id: 'item:key~note:derek-station-worker', from: 'item:key', to: 'note:derek-station-worker' },
         ],
       },
@@ -215,6 +215,38 @@ describe('deductionSlice', () => {
         const state = cut(chained(), [POST_IT, AFRAID].sort().join('~'));
         expect(nodeIds(state)).toContain(POST_IT);
         expect(nodeIds(state)).not.toContain(SECOND);
+      });
+    });
+
+    describe('from three things', () => {
+      const FLAT = 'victims-flat';
+      const onFlat = (state, kind, refId, x, y) => reducer(state, placeNode({ boardId: FLAT, kind, refId, x, y }));
+      const tie = (state, from, to) => reducer(state, connectNodes({ boardId: FLAT, from, to }));
+      const PLANNING = 'deduction:planning-for-the-future';
+      const SPENDING = 'deduction:unexplained-spending';
+      const SAM = 'note:flat-kitchen-son-sam';
+      const MOST_IMPORTANT = 'deduction:son-matters-most';
+      const flatIds = (state) => state.boards[FLAT].nodes.map((n) => n.id);
+      const bothPostIts = () => {
+        let state = onFlat(onFlat(fresh, 'note', 'flat-hallway-savings-account', 0.1, 0.1), 'note', 'flat-kitchen-calendar', 0.3, 0.1);
+        state = onFlat(onFlat(state, 'note', 'flat-kitchen-birthday-cake', 0.6, 0.1), 'note', 'flat-bedroom-computer', 0.8, 0.1);
+        state = tie(tie(state, 'note:flat-hallway-savings-account', 'note:flat-kitchen-calendar'), 'note:flat-kitchen-birthday-cake', 'note:flat-bedroom-computer');
+        return onFlat(state, 'note', 'flat-kitchen-son-sam', 0.5, 0.6);
+      };
+
+      it('needs strings joining all three', () => {
+        let state = tie(bothPostIts(), PLANNING, SPENDING);
+        expect(flatIds(state)).not.toContain(MOST_IMPORTANT);
+        state = tie(state, SAM, SPENDING);
+        expect(flatIds(state)).toContain(MOST_IMPORTANT);
+        expect(state.madeDeductionIds).toContain('son-matters-most');
+      });
+
+      it('is made however the three are strung together, and comes off when they no longer are', () => {
+        let state = tie(tie(bothPostIts(), PLANNING, SAM), SAM, SPENDING);
+        expect(flatIds(state)).toContain(MOST_IMPORTANT);
+        state = reducer(state, disconnectNodes({ boardId: FLAT, connectionId: [SAM, SPENDING].sort().join('~') }));
+        expect(flatIds(state)).not.toContain(MOST_IMPORTANT);
       });
     });
 

@@ -1,10 +1,12 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import DeductionBoard from './DeductionBoard';
 import DeductionBoardButton from './DeductionBoardButton';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import { inventoryItems } from '../../inventory/data/items';
+import { connectNodes, placeNode } from '../slices/deductionSlice';
+import { victim } from '../../scenes/victimsFlatLivingRoom/data/victim';
 
 const CURRENT_BOARD_ID = 'great-portland-street';
 
@@ -32,7 +34,7 @@ describe('DeductionBoard', () => {
   });
 
   it("lists only the notes of the board's investigation", () => {
-    setup({ notes: ['flat-kitchen-sink', 'derek-station-worker', 'newspaper-sacked-tube-worker'] });
+    setup({ notes: ['flat-kitchen-calendar', 'derek-station-worker', 'newspaper-sacked-tube-worker'] });
     const panel = screen.getByRole('tabpanel', { name: 'Notes' });
     expect([...panel.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Great Portland St']);
     expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
@@ -43,7 +45,7 @@ describe('DeductionBoard', () => {
 
   it("has a tab per investigation's board, and switching shows that board and its notes", async () => {
     setup({
-      notes: ['flat-kitchen-sink', 'derek-station-worker'],
+      notes: ['flat-kitchen-calendar', 'derek-station-worker'],
       nodes: [{ id: 'note:derek-station-worker', kind: 'note', refId: 'derek-station-worker', x: 0.5, y: 0.5 }],
     });
     expect(screen.getAllByRole('tab', { name: /Great Portland St|victim's flat/ }).map((t) => t.textContent))
@@ -54,13 +56,13 @@ describe('DeductionBoard', () => {
     expect(screen.getByLabelText("The victim's flat board")).toBeInTheDocument();
     expect(screen.queryByText('Derek, the station worker')).toBeNull();
     const panel = screen.getByRole('tabpanel', { name: 'Notes' });
-    expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Two mugs']);
+    expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Upcoming family commitments']);
   });
 
   it('opens on the board for the scene Frank is in', () => {
     renderWithProviders(<DeductionBoard />, {
       preloadedState: {
-        investigation: { discoveredNoteIds: ['flat-kitchen-sink', 'derek-station-worker'], isNotebookOpen: false, newNoteIds: [] },
+        investigation: { discoveredNoteIds: ['flat-kitchen-calendar', 'derek-station-worker'], isNotebookOpen: false, newNoteIds: [] },
         game: { currentScene: 'victims-flat-kitchen', storyProgress: {} },
         deduction: { isBoardOpen: true, boards: {} },
       },
@@ -331,6 +333,30 @@ describe('DeductionBoard', () => {
       });
     const press = (el) => fireEvent.pointerDown(el, { button: 0 });
     const card = (text) => screen.getByText(text).closest('.board-node');
+
+    it('pins a post-it made from three things, tied on to one of the strings joining them', () => {
+      const flatNotes = ['flat-hallway-savings-account', 'flat-kitchen-calendar', 'flat-kitchen-birthday-cake', 'flat-bedroom-computer', 'flat-kitchen-son-sam'];
+      const { container, store } = renderWithProviders(<DeductionBoard />, {
+        preloadedState: {
+          game: { currentScene: 'victims-flat-kitchen', storyProgress: {} },
+          investigation: { discoveredNoteIds: flatNotes, isNotebookOpen: false, newNoteIds: [] },
+          deduction: { isBoardOpen: true, boards: {}, madeDeductionIds: [] },
+        },
+      });
+      const tie = (from, to) => store.dispatch(connectNodes({ boardId: 'victims-flat', from, to }));
+      act(() => {
+        flatNotes.forEach((refId, i) => store.dispatch(placeNode({ boardId: 'victims-flat', kind: 'note', refId, x: 0.15 + i * 0.15, y: 0.2 })));
+        tie('note:flat-hallway-savings-account', 'note:flat-kitchen-calendar');
+        tie('note:flat-kitchen-birthday-cake', 'note:flat-bedroom-computer');
+        tie('deduction:planning-for-the-future', 'deduction:unexplained-spending');
+      });
+      const mostImportant = `${victim.son} is the most important person in the victim's life`;
+      expect(screen.queryByText(mostImportant)).toBeNull();
+
+      act(() => tie('note:flat-kitchen-son-sam', 'deduction:unexplained-spending'));
+      expect(card(mostImportant)).toHaveClass('board-node--deduction');
+      expect(container.querySelectorAll('.board-strings__rope--fixed')).toHaveLength(3);
+    });
 
     it('pins a post-it, tied on with a string that cannot be cut, when the paper and Derek are connected', () => {
       const { container, store } = setupClues();

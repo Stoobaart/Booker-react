@@ -21,13 +21,13 @@ test("inspecting something in the flat notes it once, and the note stays when he
   await seedSave(page, atTheFlatSave);
   await page.goto('/victims-flat-kitchen');
 
-  await inspectHotspot(page, 'The sink');
+  await inspectHotspot(page, 'The calendar');
   await expect(page.locator('.talk-overlay')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('#player-sprite')).toHaveClass(/up/);
+  await expect(page.locator('#player-sprite')).toHaveClass(/right/);
   const toast = page.getByRole('status');
   await expect(toast).toContainText('Note added');
-  await expect(toast).toContainText('Two mugs');
-  await expect.poll(() => savedNotes(page)).toEqual(['flat-kitchen-sink']);
+  await expect(toast).toContainText('Upcoming family commitments');
+  await expect.poll(() => savedNotes(page)).toEqual(['flat-kitchen-calendar']);
   await dismissSpeech(page);
 
   await page.locator('#to-hallway').click();
@@ -36,18 +36,18 @@ test("inspecting something in the flat notes it once, and the note stays when he
   await expect(page).toHaveURL(/\/victims-flat-kitchen$/, { timeout: 20_000 });
   await expect(toast).toHaveCount(0, { timeout: 10_000 });
 
-  await inspectHotspot(page, 'The sink');
+  await inspectHotspot(page, 'The calendar');
   await expect(page.locator('.talk-overlay')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Note added')).toHaveCount(0);
   await dismissSpeech(page);
-  expect(await savedNotes(page)).toEqual(['flat-kitchen-sink']);
+  expect(await savedNotes(page)).toEqual(['flat-kitchen-calendar']);
 
   await page.getByRole('button', { name: 'Notebook' }).click();
   const notebook = page.getByRole('dialog', { name: 'Notebook' });
   await expect(notebook.getByRole('tab', { name: "The victim's flat" })).toHaveAttribute('aria-selected', 'true');
   await expect(notebook.getByRole('heading', { name: 'Kitchen' })).toBeVisible();
   await expect(notebook.locator('.notebook__note')).toHaveCount(1);
-  await expect(notebook).toContainText('Two mugs');
+  await expect(notebook).toContainText('Upcoming family commitments');
 });
 
 test('the notes found survive Continue, and the inventory is untouched by them', async ({ page }) => {
@@ -77,7 +77,7 @@ test('the notes found survive Continue, and the inventory is untouched by them',
 test("the notebook stays the same height whichever tab is open", async ({ page }) => {
   await seedSave(page, {
     ...atTheFlatSave,
-    investigation: { discoveredNoteIds: ['flat-hallway-bills', 'flat-kitchen-sink', 'flat-bedroom-posters'] },
+    investigation: { discoveredNoteIds: ['flat-hallway-bills', 'flat-kitchen-calendar', 'flat-bedroom-computer'] },
   });
   await page.goto('/victims-flat-kitchen');
 

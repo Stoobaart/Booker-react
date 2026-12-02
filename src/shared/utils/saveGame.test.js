@@ -8,7 +8,7 @@ const state = {
     storyProgress: { arrivedAtStation: true },
   },
   inventory: { items: [{ id: 'banana-1', quantity: 1 }], isOpen: true },
-  investigation: { discoveredNoteIds: ['flat-kitchen-sink'], isNotebookOpen: true, newNoteIds: ['flat-kitchen-sink'] },
+  investigation: { discoveredNoteIds: ['flat-kitchen-calendar'], isNotebookOpen: true, newNoteIds: ['flat-kitchen-calendar'] },
   dialogue: { heardTalkOptions: { 'station-worker': ['barriers'] }, standing: { neighbour: { rapport: 2, defensiveness: 1 } } },
   deduction: {
     isBoardOpen: true,
@@ -37,7 +37,7 @@ describe('saveGame / loadGame', () => {
     expect(loadGame()).toEqual({
       game: state.game,
       inventory: { items: state.inventory.items },
-      investigation: { discoveredNoteIds: ['flat-kitchen-sink'] },
+      investigation: { discoveredNoteIds: ['flat-kitchen-calendar'] },
       dialogue: state.dialogue,
       deduction: { boards: state.deduction.boards, madeDeductionIds: ['derek-knew-sacked-worker'] },
     });
@@ -86,7 +86,7 @@ describe('buildSaveData', () => {
   });
 
   it("keeps the notes found, but not whether the notebook is open or a note is being announced", () => {
-    expect(buildSaveData(state).investigation).toEqual({ discoveredNoteIds: ['flat-kitchen-sink'] });
+    expect(buildSaveData(state).investigation).toEqual({ discoveredNoteIds: ['flat-kitchen-calendar'] });
   });
 
   it('keeps the investigations opened', () => {

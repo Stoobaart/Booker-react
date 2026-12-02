@@ -33,13 +33,6 @@ const notes = [
     text: `${prescription.inBottle} tablets left in the bottle and ${prescription.loose} loose on the coffee table, the same pills: ${prescription.remaining} in all.`,
   },
   {
-    id: "flat-living-room-bedding",
-    investigationId: "victims-flat",
-    roomId: "living-room",
-    title: "Bedding on the sofa",
-    text: `A pillow and a duvet rolled up in the corner of the living room. ${victim.firstName} slept on the sofa, not in the bedroom.`,
-  },
-  {
     id: "flat-living-room-security-pass",
     investigationId: "victims-flat",
     roomId: "living-room",
@@ -89,25 +82,11 @@ const notes = [
     text: "The kitchen cupboards hold supermarket own-brand basics: tinned beans, teabags, a jar of jam, long-life milk, a bag of rice. The same few cheap things, bought to last.",
   },
   {
-    id: "flat-kitchen-sink",
-    investigationId: "victims-flat",
-    roomId: "kitchen",
-    title: "Two mugs",
-    text: "Two mugs left in the sink, both still with cold tea in them. Someone had company.",
-  },
-  {
     id: "flat-bedroom-computer",
     investigationId: "victims-flat",
     roomId: "bedroom",
     title: "The computer",
     text: "A brand new computer in the corner, a couple of grand's worth, its screensaver still running. Too much money for a flat like this.",
-  },
-  {
-    id: "flat-bedroom-posters",
-    investigationId: "victims-flat",
-    roomId: "bedroom",
-    title: "The posters",
-    text: "Football, a band and a film on the walls, and pennants over the bed. A kid's room, or somebody who never grew out of one.",
   },
   {
     id: "newspaper-sacked-tube-worker",

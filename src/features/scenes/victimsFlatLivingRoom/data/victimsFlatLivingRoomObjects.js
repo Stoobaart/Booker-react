@@ -191,6 +191,5 @@ export const hotspots = [
       { character: "frank", mood: "regular", line: "A duvet and a pillow, rolled up in the corner." },
       { character: "frank", mood: "regular", line: "Someone's been sleeping on that sofa. Him, I'd bet, not a guest." },
     ],
-    noteId: "flat-living-room-bedding",
   },
 ];

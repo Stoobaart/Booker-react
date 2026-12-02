@@ -63,19 +63,6 @@ export const openings = [
 
 export const hotspots = [
   {
-    id: "sink",
-    name: "The sink",
-    position: { x: "885px", y: "435px" },
-    size: { width: "80px", height: "65px" },
-    standAt: { x: "960px", y: "712px" },
-    face: "up",
-    lines: [
-      { character: "frank", mood: "regular", line: "Two mugs, cold tea in both." },
-      { character: "frank", mood: "regular", line: "Nobody makes two cups of tea for themselves." },
-    ],
-    noteId: "flat-kitchen-sink",
-  },
-  {
     id: "pedal-bin",
     name: "The pedal bin",
     position: { x: "1035px", y: "580px" },
