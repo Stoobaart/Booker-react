@@ -63,6 +63,7 @@ Feature-based, not type-based. Each feature folder has subfolders as needed:
 - The mouse cursors are pixel art too (also `ui-icons.py`): use `cursor: var(--cursor-pointer)` on anything clickable and `var(--cursor-default)` to reset, never the bare `pointer` / `default` keywords. The variables are on `:root` in `App.scss`. Exits (`NavigationItem`) get `--cursor-walk`, a hand walking on two fingers, stepped through its four frames by the `cursor-walk` keyframes.
 - The inventory is the evidence box (`Inventory.jsx`): one `INVENTORY_ANIMATION_MS` animation opens it (slide in, lid off, items up) and the same keyframes, reversed, close it, so it stays mounted while it closes. It shows `ITEMS_PER_ROW` items at a time; its arrows sink the row back into the box and raise the next (`ROW_SWAP_MS` each way). Its art (`evidence-box.py`, also `build.sh icons`) is three images on one canvas, stacked, and the SCSS places things in the art's pixels (`--art`).
 - Things Frank can carry are defined in `features/inventory/data/items.js` (sprites drawn by `tools/backgrounds/item-sprites.py`, `build.sh items`).
+- A way out Frank won't take is a `NavigationItem` with `onBlocked`; `walkToClick` has him walk to the point clicked, for one as wide as the exterior's right-hand side.
 - Don't use `useRef` for values that drive rendering — use `useState(() => init)`.
 - Scene content (objects, NPCs) goes in the scene's `data/` file as plain objects, not hard-coded in JSX.
 

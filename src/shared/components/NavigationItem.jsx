@@ -4,16 +4,20 @@ import { screenToGame } from "../../features/player/utils/playerMath";
 import "./NavigationItem.scss";
 
 // onBlocked runs instead of changing scene. zIndex 2 puts it over the walk area.
-function NavigationItem({ id, name, position, size, to, onBlocked, zIndex, walkTo: standAt }) {
+// walkToClick sends Frank to the point clicked, for an exit too wide to have one spot.
+function NavigationItem({ id, name, position, size, to, onBlocked, zIndex, walkTo: standAt, walkToClick }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { walkTo } = usePlayer();
 
   const handleClick = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const [x, y] = standAt
-      ? [parseFloat(standAt.x), parseFloat(standAt.y)]
-      : screenToGame(rect.left + rect.width / 2, rect.bottom);
+    const spot = () => {
+      if (walkToClick) return screenToGame(e.clientX, e.clientY);
+      if (standAt) return [parseFloat(standAt.x), parseFloat(standAt.y)];
+      return screenToGame(rect.left + rect.width / 2, rect.bottom);
+    };
+    const [x, y] = spot();
 
     walkTo(x, y, () => {
       if (onBlocked) {
