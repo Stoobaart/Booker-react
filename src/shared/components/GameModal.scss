@@ -8,6 +8,11 @@
   justify-content: center;
 }
 
+// The icons would sit over a modal as wide as the laptop
+#root:has(.game-modal) .hud-button {
+  visibility: hidden;
+}
+
 .game-modal {
   position: relative;
 
@@ -17,7 +22,7 @@
     right: 1.5rem;
     background: none;
     border: none;
-    font-size: 1.5rem;
+    font-size: 2rem;
     cursor: var(--cursor-pointer);
     color: #1a1a1a;
     font-family: inherit;

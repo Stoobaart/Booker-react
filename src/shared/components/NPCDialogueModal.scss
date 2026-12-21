@@ -41,6 +41,7 @@
     padding: 4rem 2rem;
     color: white;
     font-family: PressStart2PType;
+    font-size: 1.5rem;
     line-height: 1.6;
     text-shadow: 2px 0 0 #000, 0 -2px 0 #000, 0 2px 0 #000, -2px 0 0 #000;
 
@@ -66,7 +67,7 @@
 }
 
 .npc-dialogue {
-  width: 900px;
+  width: 1240px;
   max-width: 90%;
   background: #1a1a1a;
   border: 3px solid #555;
@@ -85,7 +86,7 @@
 
   &__name {
     color: #ffd700;
-    font-size: 0.65rem;
+    font-size: 1.25rem;
     flex: 1;
     letter-spacing: 0.05em;
   }
@@ -94,7 +95,7 @@
     background: none;
     border: none;
     color: #aaa;
-    font-size: 1rem;
+    font-size: 1.5rem;
     cursor: var(--cursor-pointer);
     font-family: inherit;
     padding: 0.25rem;
@@ -119,7 +120,7 @@
     border: 1px solid #4466aa;
     color: #88aaff;
     font-family: PressStart2PType;
-    font-size: 0.5rem;
+    font-size: 1.125rem;
     line-height: 1.8;
     text-align: left;
     padding: 0.5rem 0.75rem;

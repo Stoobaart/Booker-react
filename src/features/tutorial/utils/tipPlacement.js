@@ -1,7 +1,7 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../../player/utils/playerMath';
 
-export const TIP_WIDTH = 560;
-export const TIP_HEIGHT = 190;
+export const TIP_WIDTH = 760;
+export const TIP_HEIGHT = 280;
 const TIP_GAP = 36;
 const EDGE = 16;
 

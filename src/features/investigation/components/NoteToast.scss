@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  max-width: 26rem;
+  max-width: 36rem;
   padding: 1rem 1.25rem;
   background-color: #e8dfc8;
   color: #1a1a1a;
@@ -19,13 +19,13 @@
   animation: note-toast-in 300ms steps(3, end);
 
   &__label {
-    font-size: 0.75rem;
+    font-size: 1.125rem;
     color: darkred;
     text-transform: uppercase;
   }
 
   &__title {
-    font-size: 1rem;
+    font-size: 1.375rem;
     line-height: 1.4;
   }
 

@@ -90,6 +90,8 @@ test("the notebook stays the same height whichever tab is open", async ({ page }
 });
 
 test('reading the newspaper notes the sacked Tube worker', async ({ page }) => {
+  // A laptop's window, where the icons and the toast under them are bigger
+  await page.setViewportSize({ width: 1440, height: 735 });
   await seedSave(page, arrivedAtStationSave);
   await page.goto('/great-portland-street');
 
@@ -103,6 +105,10 @@ test('reading the newspaper notes the sacked Tube worker', async ({ page }) => {
   await expect(page.locator('.note-toast')).toHaveCount(0);
   await dismissSpeech(page);
   await expect(page.locator('.note-toast')).toContainText('Sacked Tube worker');
+  await expect(page.locator('.notebook-button')).toBeHidden();
+  // The toast stays clear of the paper's close button
+  await page.locator('.game-modal__close').click({ timeout: 2_000 });
+  await expect(page.locator('.notebook-button')).toBeVisible();
   await expect.poll(() => savedNotes(page)).toEqual(['newspaper-sacked-tube-worker']);
   expect((await readSave(page)).inventory.items).toEqual([]);
 });
