@@ -19,7 +19,7 @@ $line: 1.75em;
 
 .notebook {
   position: relative;
-  font-size: calc(1rem * var(--hud-icon-scale, 2) / 2);
+  font-size: var(--hud-font-size);
   width: 90%;
   max-width: 56.25em;
   // Fixed, so switching tabs never resizes it
@@ -37,7 +37,7 @@ $line: 1.75em;
 
   &__tab {
     font-family: PressStart2PType;
-    font-size: 0.75em;
+    font-size: 0.9375em;
     padding: 1em 1.333em 0.833em;
     background-color: #c9b37e;
     color: #4a3a1e;
@@ -164,7 +164,7 @@ $line: 1.75em;
     h3 {
       color: darkred;
       text-transform: uppercase;
-      font-size: 0.875em;
+      font-size: 1em;
     }
 
     ul {
@@ -173,7 +173,7 @@ $line: 1.75em;
   }
 
   &__note {
-    font-size: 0.75em;
+    font-size: 0.9375em;
 
     & + & {
       margin-top: 2.333em;
@@ -185,7 +185,7 @@ $line: 1.75em;
   }
 
   &__note-title {
-    font-size: 1.1667em;
+    font-size: 1.0667em;
     text-decoration: underline;
   }
 }

@@ -55,7 +55,7 @@ $arrow: 14px;
   cursor: var(--cursor-default);
 
   &__label {
-    font-size: 0.75rem;
+    font-size: 1rem;
     color: $highlight;
     text-transform: uppercase;
   }
@@ -63,7 +63,7 @@ $arrow: 14px;
   &__text {
     flex: 1;
     margin: 0;
-    font-size: 1rem;
+    font-size: 1.375rem;
     line-height: 1.6;
   }
 
@@ -82,7 +82,7 @@ $arrow: 14px;
     display: flex;
     align-items: center;
     gap: 1rem;
-    font-size: 0.75rem;
+    font-size: 1rem;
     color: $paper;
   }
 
@@ -96,7 +96,7 @@ $arrow: 14px;
   }
 
   &__link {
-    font-size: 0.75rem;
+    font-size: 1rem;
     color: $paper;
     text-decoration: underline;
 
@@ -109,7 +109,7 @@ $arrow: 14px;
   &__next {
     margin-left: auto;
     padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: 1.125rem;
     color: $panel;
     background-color: $highlight;
 

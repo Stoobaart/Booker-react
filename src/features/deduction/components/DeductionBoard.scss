@@ -13,7 +13,7 @@ $cork-light: #cf9d68;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: calc(1rem * var(--hud-icon-scale, 2) / 2);
+  font-size: var(--hud-font-size);
   background-color: rgba(0, 0, 0, 0.7);
 
   &--dragging {
@@ -76,7 +76,7 @@ $cork-light: #cf9d68;
   &__tab {
     padding: 0.833em 1.333em 0.667em;
     font-family: PressStart2PType;
-    font-size: 0.75em;
+    font-size: min(0.875em, 30px);
     // Wraps on a phone, where two don't fit
     min-width: 0;
     line-height: 1.4;
@@ -130,7 +130,7 @@ $cork-light: #cf9d68;
     left: 50%;
     transform: translateX(-50%);
     padding: 0.5em 1em;
-    font-size: 0.875em;
+    font-size: 1em;
     text-transform: uppercase;
     color: darkred;
     background-color: #e8dfc8;
