@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import GreatPortlandStreetUnderground from './GreatPortlandStreetUnderground';
+import { openNotebook } from '../../../investigation/slices/investigationSlice';
 import { hotspots } from '../data/greatPortlandStreetUndergroundObjects';
 
 vi.mock('../../../../shared/hooks/useMusic', () => ({ default: vi.fn() }));
@@ -36,6 +37,47 @@ describe('GreatPortlandStreetUnderground', () => {
     await userEvent.click(screen.getByRole('button', { name: '✕' }));
     expect(screen.queryByText('The Evening Standard')).not.toBeInTheDocument();
     expect(pageTurnPlays(play)).toBe(2);
+  });
+
+  const openPaper = async () => {
+    await userEvent.click(screen.getByAltText('Newspaper'));
+    await userEvent.click(document.querySelector('.inspect-icon'));
+  };
+
+  // One click finishes the line, the next puts it away
+  const hearLine = async (line) => {
+    const overlay = document.querySelector('.talk-overlay');
+    await userEvent.click(overlay);
+    expect(overlay).toHaveTextContent(line);
+    await userEvent.click(overlay);
+    expect(document.querySelector('.talk-overlay')).toBeNull();
+  };
+
+  it('has Frank pass over the other two articles, and note the sacked Tube worker once he has remarked on it', async () => {
+    const { store } = renderPlatform();
+    const notes = () => store.getState().investigation.discoveredNoteIds;
+    await openPaper();
+    expect(document.querySelectorAll('.newspaper-content__article')).toHaveLength(3);
+
+    for (const headline of [/mayor promises/i, /cyber security/i]) {
+      await userEvent.click(screen.getByRole('button', { name: headline }));
+      await hearLine('Interesting, but not particularly relevant.');
+    }
+    expect(notes()).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: /tube worker sacked/i }));
+    expect(notes()).toEqual([]);
+    await hearLine('That happened in this station.');
+    expect(notes()).toEqual(['newspaper-sacked-tube-worker']);
+  });
+
+  it('puts the paper aside while the notebook is open', async () => {
+    const { store } = renderPlatform();
+    await openPaper();
+    act(() => {
+      store.dispatch(openNotebook());
+    });
+    expect(screen.queryByText('The Evening Standard')).not.toBeInTheDocument();
   });
 
   it('has Frank say the broken camera on the ceiling is out of action', async () => {

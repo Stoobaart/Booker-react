@@ -39,6 +39,7 @@ function GreatPortlandStreetUnderground() {
   const arrivedAtStation = useSelector(
     (state) => state.game.storyProgress?.arrivedAtStation,
   );
+  const isNotebookOpen = useSelector((state) => Boolean(state.investigation?.isNotebookOpen));
   const [showTrain] = useState(() => !arrivedAtStation);
   const [activeModal, setActiveModal] = useState(null);
   const [modalAudio] = useState(() => new Map());
@@ -97,6 +98,9 @@ function GreatPortlandStreetUnderground() {
     inspect(item);
   };
 
+  // Noted down once Frank has finished talking about it
+  const handleRead = ({ lines, noteId }) => setLinesAndSpeak(lines, () => inspect({ noteId }));
+
   return (
     <div
       id="game-container"
@@ -125,6 +129,7 @@ function GreatPortlandStreetUnderground() {
             speech={speech}
             isTyping={isTyping}
             onNext={runNextStep}
+            overModal={Boolean(activeModal)}
           />
         )}
         {greatPortlandStreetUndergroundObjects.map(
@@ -149,11 +154,12 @@ function GreatPortlandStreetUnderground() {
         {hotspots.map((hotspot) => (
           <Hotspot key={hotspot.id} {...hotspot} onInspect={() => inspect(hotspot)} />
         ))}
-        {activeModal && (() => {
+        {/* Out of the way while the notebook is open over it */}
+        {activeModal && !isNotebookOpen && (() => {
           const ModalContent = MODAL_COMPONENTS[activeModal.type];
           return (
             <GameModal onClose={closeModal}>
-              <ModalContent {...activeModal.props} />
+              <ModalContent {...activeModal.props} onRead={handleRead} />
             </GameModal>
           );
         })()}

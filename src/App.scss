@@ -235,6 +235,11 @@ body {
     background-color: rgba(0, 0, 0, 0.6);
   }
 
+  &--over-modal {
+    z-index: 21;
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
   .portrait {
     position: relative;
     width: 25.06%;

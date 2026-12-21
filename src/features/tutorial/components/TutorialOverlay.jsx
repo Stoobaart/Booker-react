@@ -11,7 +11,7 @@ import './TutorialOverlay.scss';
 
 // While any of these is on screen the tutorial waits, out of the way: Frank or an NPC speaking, the paper, the arrival train
 const BUSY = '.talk-overlay, .game-modal, .npc-dialogue-portraits__speech, .underground-train:not(.underground-train--gone)';
-// While Frank walks somewhere he was sent, nothing can be clicked
+// While Frank walks somewhere he was sent, the veil lifts but nothing can be clicked
 const WALKING = '#player-sprite.walk';
 const HOLE_PADDING = 8;
 
@@ -36,7 +36,7 @@ const boxAround = (selector, padding = 0) => {
   return { left: Math.round(left), top: Math.round(top), width: Math.round(right - left), height: Math.round(bottom - top) };
 };
 
-// What to draw this frame: nothing, a veil alone (Frank walking), or a tip with an optional hole and ring
+// What to draw this frame: nothing, a clear screen that takes no clicks (Frank walking), or a tip with an optional hole and ring
 const viewFor = (step, state) => {
   if (document.querySelector(BUSY)) return null;
   if (document.querySelector(WALKING)) return { stepId: step.id, mode: 'wait' };
@@ -175,7 +175,11 @@ const TutorialOverlay = () => {
 
   return (
     <div className="tutorial-overlay" data-step={step.id}>
-      <Veil hole={view.hole} blockHole={step.kind === 'info'} />
+      {view.mode === 'wait' ? (
+        <div className="tutorial-overlay__catcher" style={{ inset: 0 }} onClick={swallow} onPointerDown={swallow} />
+      ) : (
+        <Veil hole={view.hole} blockHole={step.kind === 'info'} />
+      )}
       {view.ring && <div className="tutorial-overlay__ring" style={view.ring} />}
       {view.mode === 'tip' && (
         <Tip

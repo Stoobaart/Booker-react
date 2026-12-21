@@ -1,6 +1,6 @@
 import "./NewspaperContent.scss";
 
-const NewspaperContent = ({ title, date, articles }) => {
+const NewspaperContent = ({ title, date, articles, onRead }) => {
   return (
     <div className="newspaper-content">
       <header className="newspaper-content__header">
@@ -9,11 +9,11 @@ const NewspaperContent = ({ title, date, articles }) => {
         <div className="newspaper-content__rule" />
       </header>
       <div className="newspaper-content__columns">
-        {articles.map((article, i) => (
-          <article key={i} className="newspaper-content__article">
-            <h2 className="newspaper-content__headline">{article.headline}</h2>
-            <p className="newspaper-content__body">{article.body}</p>
-          </article>
+        {articles.map((article) => (
+          <button key={article.headline} className="newspaper-content__article" onClick={() => onRead(article)}>
+            <span className="newspaper-content__headline">{article.headline}</span>
+            <span className="newspaper-content__body">{article.body}</span>
+          </button>
         ))}
       </div>
     </div>
