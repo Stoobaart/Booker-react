@@ -39,4 +39,22 @@ describe('useTalkActions', () => {
     expect(result.current.showTalkOverlay).toBe(false);
     expect(result.current.isTyping).toBe(false);
   });
+
+  it('says when the last line has been clicked away, once', () => {
+    const onSpoken = vi.fn();
+    const { result } = renderHook(() => useTalkActions());
+    const finish = () => {
+      act(() => result.current.runNextStep());
+      act(() => result.current.runNextStep());
+    };
+    act(() => result.current.setLinesAndSpeak([lines[0]], onSpoken));
+    act(() => result.current.runNextStep());
+    expect(onSpoken).not.toHaveBeenCalled();
+    act(() => result.current.runNextStep());
+    expect(onSpoken).toHaveBeenCalledOnce();
+
+    act(() => result.current.setLinesAndSpeak([lines[1]]));
+    finish();
+    expect(onSpoken).toHaveBeenCalledOnce();
+  });
 });

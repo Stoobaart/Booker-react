@@ -55,6 +55,7 @@ const useTalkActions = () => {
   const letterCount = useRef(0);
   const numberOfLines = useRef(0);
   const lineNumber = useRef(0);
+  const onEnd = useRef(null);
 
   const speak = useCallback(() => {
     const currentLine = lines.current[lineNumber.current];
@@ -88,8 +89,9 @@ const useTalkActions = () => {
     }, timeToType);
   }, []);
 
-  const setLinesAndSpeak = useCallback((newLines) => {
+  const setLinesAndSpeak = useCallback((newLines, onSpoken) => {
     lines.current = newLines;
+    onEnd.current = onSpoken ?? null;
     speak();
   }, [speak]);
 
@@ -117,6 +119,8 @@ const useTalkActions = () => {
       lineNumber.current = 0;
       typeWriterInterval.current = null;
       dispatch({ type: 'CLOSE' });
+      onEnd.current?.();
+      onEnd.current = null;
     }
   }, [speak]);
 

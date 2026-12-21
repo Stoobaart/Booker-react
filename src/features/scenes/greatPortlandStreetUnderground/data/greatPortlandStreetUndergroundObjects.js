@@ -3,6 +3,8 @@ import newspaper from "../../../../assets/images/objects/newspaper.png";
 // Derek's key: the paper must be the only place the player can learn this name
 export const sackedColleague = { firstName: "Clive", surname: "Hargreaves" };
 
+const notRelevant = [{ character: "frank", mood: "regular", line: "Interesting, but not particularly relevant." }];
+
 const greatPortlandStreetUndergroundObjects = [
   {
     id: "newspaper-1",
@@ -14,7 +16,6 @@ const greatPortlandStreetUndergroundObjects = [
     standAt: { x: "574px", y: "800px" },
     face: "up",
     collectable: false,
-    noteId: "newspaper-sacked-tube-worker",
     modal: {
       type: "newspaper",
       props: {
@@ -22,20 +23,20 @@ const greatPortlandStreetUndergroundObjects = [
         date: "Thursday, 4 March 2010",
         articles: [
           {
-            headline: "CIRCLE LINE DELAYS CONTINUE INTO THIRD WEEK",
-            body: "Commuters on the Circle line faced further disruption this morning as London Underground cited 'ongoing signalling works' near Great Portland Street. A spokesperson said services were expected to return to normal 'imminently', a word they have now used fourteen times this month.",
+            headline: "MAYOR PROMISES THOUSANDS OF NEW HOMES",
+            body: "The Mayor of London has pledged to build thousands of new homes across the capital, as soaring house prices put a place of their own beyond most Londoners and the number sleeping rough climbs again. 'Nobody should be priced out of the city they grew up in,' the Mayor said. Housing charities welcomed the promise, but asked when the building would start.",
+            lines: notRelevant,
           },
           {
-            headline: "LOCAL MAN FOUND LIVING ENTIRELY ON PLATFORM SNACKS",
-            body: "A 43-year-old man was discovered last Tuesday having subsisted for eleven days on crisps purchased from the vending machine at Great Portland Street station. He described the experience as 'surprisingly manageable' and said he had 'no immediate plans to leave'.",
+            headline: "CITY FIRMS POUR MILLIONS INTO CYBER SECURITY",
+            body: "Banks and investment houses in the Square Mile are spending more than ever on protecting their computer systems, after a year of increasingly bold online attacks. Industry figures expect budgets to double by 2012. 'The modern bank robber doesn't need a mask,' said one analyst. 'He needs a laptop and a quiet afternoon.'",
+            lines: notRelevant,
           },
           {
             headline: "TUBE WORKER SACKED FOR LETTING STRANDED PASSENGERS GO",
-            body: `A London Underground employee has been dismissed for opening his station's ticket barriers by hand when they broke down, letting the passengers trapped inside out without paying. ${sackedColleague.firstName} ${sackedColleague.surname}, who had worked for the Underground for 19 years, said he 'wasn't going to leave people stuck down there all night'. Management said rules were rules, and the matter was now closed.`,
-          },
-          {
-            headline: "PIGEONS GAINING GROUND",
-            body: "Network Rail has confirmed a 34% increase in pigeon activity across Zone 1 stations. Experts warn the birds have 'become bold'. No further comment was provided.",
+            body: `A London Underground employee has been dismissed for opening the ticket barriers at Great Portland Street station by hand when they broke down, letting the passengers trapped inside out without paying. ${sackedColleague.firstName} ${sackedColleague.surname}, who had worked for the Underground for 19 years, said he 'wasn't going to leave people stuck down there all night'. Management said rules were rules, and the matter was now closed.`,
+            lines: [{ character: "frank", mood: "regular", line: "That happened in this station." }],
+            noteId: "newspaper-sacked-tube-worker",
           },
         ],
       },

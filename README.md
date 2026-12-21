@@ -92,7 +92,7 @@ The inventory is an evidence box: its icon slides the box in from the right with
 - **State:** `investigationSlice` keeps only the ids found (`discoveredNoteIds`, saved with the game and restored on Continue). `discoverNote(id)` ignores ids already found and unknown ones, so scenes can dispatch it every time.
 - **Where notes come from:** scene data points at a note with a `noteId`:
   - on a `Hotspot`, an invisible inspect-only box over the background art, with `standAt` and `face` for where Frank stands to look
-  - on a `PickupItem`'s object (the newspaper)
+  - on one of the newspaper's articles, each of which can be clicked for Frank's `lines`; the note comes once he has said them
   - `inspectNoteId` on an NPC
   - a `noteId` on an NPC's talk option, noted once that conversation has played to the end
 
@@ -103,7 +103,7 @@ The inventory is an evidence box: its icon slides the box in from the right with
 
 A new game teaches itself on the platform and in the ticket hall (`features/tutorial/`). The canvas dims except for a spotlight hole round the one thing to click, with a typed tip beside it (Next for tips that just explain, nothing for ones that wait for the player to do it), and a Skip link that asks first.
 
-- **Platform:** walking, clicking the newspaper and inspecting it, the "Note added" toast (held on screen until the player clicks it), the notebook (its pages, tabs, close button and HUD icon), then the stairs.
+- **Platform:** walking, clicking the newspaper, inspecting it and reading its articles, the "Note added" toast (held on screen until the player clicks it), the notebook (its pages, tabs, close button and HUD icon), then the stairs.
 - **Ticket hall:** trying the barriers, inspecting Derek, talking to him and asking about the barriers, notes coming from conversations, then the deductions board: pinning the newspaper and Derek, stringing them into a post-it, asking Derek about Clive, building a second deduction on the first, and persuading Derek, who opens the gate.
 - **How it works:** the steps are data (`data/tutorialSteps.js`); each names what to highlight (falling back as the player moves between Derek, his menu and the chat) and what finishes it: Next, a change in the game's state, or an action a component reports with `reportTutorialAction`. `tutorialSlice` keeps the furthest step done and whether it was skipped; both are saved, and a save made mid-way picks up where the player had got to.
 

@@ -39,12 +39,26 @@
   &__columns {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem 2rem;
+    gap: 1rem;
     margin-top: 1.5rem;
 
-    & > *:not(:last-child) {
-      border-right: 1px solid #999;
-      padding-right: 2rem;
+  }
+
+  &__article {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem;
+    background: none;
+    border: none;
+    font-family: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: var(--cursor-pointer);
+
+    &:hover,
+    &:focus-visible {
+      background-color: #e4d6b4;
+      outline: 2px solid #1a1a1a;
     }
   }
 

@@ -71,8 +71,13 @@ test('the tutorial walks a new player through the platform and Derek until the g
   await tipSays(page, 'Click anywhere on the floor');
   const floor = await page.locator('#walk-area').boundingBox();
   await page.mouse.click(floor.x + floor.width * 0.3, floor.y + floor.height * 0.6);
+  // The veil lifts while he walks, and is back for the next tip
+  await expect(page.locator('#player-sprite')).toHaveClass(/walk/);
+  await expect(page.locator('.tutorial-overlay__veil')).toHaveCount(0);
+  await expect(page.locator('#player-sprite')).toHaveClass(/walk/);
 
   await tipSays(page, 'Click the newspaper');
+  await expect(page.locator('.tutorial-overlay__veil')).not.toHaveCount(0);
   // Under the veil, the stairs can't be clicked
   const stairs = await page.locator('#to-ticket-hall').boundingBox();
   await page.mouse.click(stairs.x + stairs.width / 2, stairs.y + stairs.height / 2);
@@ -85,6 +90,8 @@ test('the tutorial walks a new player through the platform and Derek until the g
   const paper = page.locator('.game-modal');
   await expect(paper).toBeVisible({ timeout: 15_000 });
   await expect(tip(page)).toHaveCount(0);
+  await paper.getByRole('button', { name: /tube worker sacked/i }).click();
+  await dismissSpeech(page);
   await paper.getByRole('button', { name: '✕' }).click();
 
   await tipSays(page, 'a note pops up here');

@@ -22,7 +22,7 @@ const tip = () => screen.queryByRole('dialog', { name: 'Tutorial' });
 
 describe('TutorialOverlay', () => {
   afterEach(() => {
-    document.body.querySelectorAll('.talk-overlay').forEach((el) => el.remove());
+    document.body.querySelectorAll('.talk-overlay, #player-sprite').forEach((el) => el.remove());
   });
 
   it('welcomes the player, typing the tip out; Next finishes it, then moves on', () => {
@@ -54,6 +54,17 @@ describe('TutorialOverlay', () => {
     document.body.appendChild(talk);
     renderOverlay(onPlatform());
     expect(tip()).toBeNull();
+  });
+
+  it('lifts the veil while Frank walks, still taking the clicks', () => {
+    const sprite = document.createElement('div');
+    sprite.id = 'player-sprite';
+    sprite.className = 'walk left';
+    document.body.appendChild(sprite);
+    const { container } = renderOverlay(onPlatform());
+    expect(tip()).toBeNull();
+    expect(container.querySelector('.tutorial-overlay__veil')).toBeNull();
+    expect(container.querySelector('.tutorial-overlay__catcher')).toBeInTheDocument();
   });
 
   it('shows only in the scene its step belongs to, and not on the title screen', () => {

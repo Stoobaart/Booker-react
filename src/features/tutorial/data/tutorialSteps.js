@@ -57,8 +57,8 @@ const tutorialSteps = [
     scene: PLATFORM,
     kind: "action",
     targets: [
-      { selector: '[data-id="newspaper-1"] .inspect-icon', text: "The magnifying glass takes a closer look." },
-      { selector: '[data-id="newspaper-1"]', text: "Click the newspaper, then the magnifying glass." },
+      { selector: '[data-id="newspaper-1"] .inspect-icon', text: "The magnifying glass takes a closer look. Then click each article." },
+      { selector: '[data-id="newspaper-1"]', text: "There's something useful in the paper. Look again, and click each article." },
     ],
     passedWhen: hasNote("newspaper-sacked-tube-worker"),
   },
