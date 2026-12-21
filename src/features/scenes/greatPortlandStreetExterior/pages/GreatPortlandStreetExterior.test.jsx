@@ -1,8 +1,8 @@
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import GreatPortlandStreetExterior from './GreatPortlandStreetExterior';
-import { firstExitLines } from '../data/greatPortlandStreetExteriorLines';
+import { firstExitLines, wrongWayLines } from '../data/greatPortlandStreetExteriorLines';
 import { MS_PER_LETTER } from '../../../dialogue/hooks/useTalkActions';
 
 vi.mock('../../../../shared/hooks/useMusic', () => ({ default: vi.fn() }));
@@ -39,5 +39,20 @@ describe('GreatPortlandStreetExterior', () => {
     renderStreet({ arrivedAtStation: true, barrierReleased: true, leftStation: true });
     act(() => vi.advanceTimersByTime(firstLineTyped));
     expect(screen.queryByText(firstExitLines[0].line)).not.toBeInTheDocument();
+  });
+
+  it('has Frank turn back from the right-hand side of the street', () => {
+    const { container, player } = renderStreet({ arrivedAtStation: true, barrierReleased: true, leftStation: true });
+    fireEvent.click(container.querySelector('#to-regents-park'));
+    act(() => vi.advanceTimersByTime(wrongWayLines[0].line.length * MS_PER_LETTER + 300));
+    expect(player.walkTo).toHaveBeenCalled();
+    expect(screen.getByText(wrongWayLines[0].line)).toBeInTheDocument();
+  });
+
+  it("keeps the wrong way out of reach until Frank's first lines have begun", () => {
+    const { container } = renderStreet({ arrivedAtStation: true, barrierReleased: true });
+    expect(container.querySelector('#to-regents-park')).toBeNull();
+    act(() => vi.advanceTimersByTime(600));
+    expect(container.querySelector('#to-regents-park')).not.toBeNull();
   });
 });

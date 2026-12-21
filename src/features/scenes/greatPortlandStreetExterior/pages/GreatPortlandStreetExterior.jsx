@@ -9,7 +9,7 @@ import DrivingCar from "../../../../shared/components/DrivingCar";
 import RainOverlay from "../../../../shared/components/RainOverlay";
 import RainSplashes from "../../../../shared/components/RainSplashes";
 import { trafficLanes } from "../data/greatPortlandStreetExteriorTraffic";
-import { firstExitLines } from "../data/greatPortlandStreetExteriorLines";
+import { firstExitLines, wrongWayLines } from "../data/greatPortlandStreetExteriorLines";
 import useMusic from "../../../../shared/hooks/useMusic";
 import useTalkActions from "../../../dialogue/hooks/useTalkActions";
 import TalkOverlay from "../../../dialogue/components/TalkOverlay";
@@ -105,6 +105,18 @@ function GreatPortlandStreetExterior() {
             to={nav.to}
           />
         ))}
+        {/* Not before his first lines have begun, or they could start over this one */}
+        {leftStation && (
+          <NavigationItem
+            id="to-regents-park"
+            name="Regent's Park"
+            position={{ x: "1472px", y: "0px" }}
+            size={{ width: "448px", height: "980px" }}
+            zIndex={2}
+            walkToClick
+            onBlocked={() => setLinesAndSpeak(wrongWayLines)}
+          />
+        )}
         {showTalkOverlay && (
           <TalkOverlay
             portrait={portrait}
