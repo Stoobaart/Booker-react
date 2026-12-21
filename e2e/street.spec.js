@@ -27,6 +27,31 @@ const leftStationSave = {
   },
 };
 
+test('clicking anywhere from the jewellers rightwards walks Frank there, and he says it is the wrong way', async ({ page }) => {
+  await seedSave(page, leftStationSave);
+  await page.goto('/great-portland-street-exterior');
+  const overlay = page.locator('.talk-overlay');
+  const feet = () =>
+    page.locator('#player-container').evaluate((el) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight }));
+
+  // The shop sign, the pavement, the road at the screen's edge: he always stays on the pavement
+  for (const [x, y] of [[1480, 210], [1650, 640], [1850, 950]]) {
+    await page.mouse.click(x, y);
+    await expect(overlay).toContainText("As much as I'd like", { timeout: 15_000 });
+    const at = await feet();
+    expect(Math.abs(at.x - x)).toBeLessThan(5);
+    expect(at.y).toBeGreaterThan(560);
+    expect(at.y).toBeLessThan(700);
+    await dismissSpeech(page);
+  }
+
+  // Just left of the shop is ordinary pavement
+  await page.mouse.click(1400, 640);
+  await page.waitForTimeout(2500);
+  await expect(overlay).toHaveCount(0);
+  await expect(page).toHaveURL(/great-portland-street-exterior$/);
+});
+
 // clicks through the neighbour's lines till her options come back or she ends the chat; returns all that was said
 const clickThroughChat = async (page) => {
   const speech = page.locator('.npc-dialogue-portraits__speech');

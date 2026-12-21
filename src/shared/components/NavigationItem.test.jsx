@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import NavigationItem from './NavigationItem';
@@ -56,5 +56,14 @@ describe('NavigationItem', () => {
     const { container, player } = renderExit({ walkTo: { x: '290px', y: '835px' } });
     await userEvent.click(container.querySelector('#to-street'));
     expect(player.walkTo).toHaveBeenCalledWith(290, 835, expect.any(Function));
+  });
+
+  it('walks Frank to the point clicked with walkToClick', () => {
+    const { container, player } = renderExit({ walkToClick: true, onBlocked: vi.fn() });
+    const clickAt = (clientX) => fireEvent.click(container.querySelector('#to-street'), { clientX, clientY: 20 });
+    clickAt(100);
+    clickAt(300);
+    const [[firstX], [secondX]] = player.walkTo.mock.calls;
+    expect(secondX).toBeGreaterThan(firstX);
   });
 });
