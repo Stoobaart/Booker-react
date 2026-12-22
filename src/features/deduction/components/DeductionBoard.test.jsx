@@ -43,6 +43,19 @@ describe('DeductionBoard', () => {
     ]);
   });
 
+  it("lists only the evidence of the board's investigation, and any that belongs to none", async () => {
+    setup({ items: ['work-pass', 'key', 'pill-bottle'] });
+    await userEvent.click(screen.getByRole('tab', { name: 'Evidence' }));
+    const panel = screen.getByRole('tabpanel', { name: 'Evidence' });
+    expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Door key']);
+  });
+
+  it("says when none of the evidence carried is this case's", async () => {
+    setup({ items: ['work-pass'] });
+    await userEvent.click(screen.getByRole('tab', { name: 'Evidence' }));
+    expect(screen.getByText('No evidence for this case yet')).toBeInTheDocument();
+  });
+
   it("has a tab per investigation's board, and switching shows that board and its notes", async () => {
     setup({
       notes: ['flat-kitchen-calendar', 'derek-station-worker'],

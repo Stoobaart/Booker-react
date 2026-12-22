@@ -37,6 +37,8 @@ const notes = [
     investigationId: "victims-flat",
     roomId: "living-room",
     title: "His work pass",
+    // The pass itself goes on the board, as evidence
+    pinnable: false,
     text: `${fullName}, ${victim.jobTitle}, ${victim.employer}. Staff number ${victim.staffNumber}, and a photo of him looking like he'd just come off a night shift.`,
   },
   {
@@ -78,7 +80,7 @@ const notes = [
     id: "flat-kitchen-cupboards",
     investigationId: "victims-flat",
     roomId: "kitchen",
-    title: "Sparse food supplies",
+    title: "Cheap food items",
     text: "The kitchen cupboards hold supermarket own-brand basics: tinned beans, teabags, a jar of jam, long-life milk, a bag of rice. The same few cheap things, bought to last.",
   },
   {

@@ -33,7 +33,7 @@ const deductions = [
     boardId: "victims-flat",
     text: `He worked at ${victim.employer} as a night guard.`,
     from: "note:flat-living-room-browser-history",
-    to: "note:flat-living-room-security-pass",
+    to: "item:work-pass",
   },
   {
     id: "financial-hardship",

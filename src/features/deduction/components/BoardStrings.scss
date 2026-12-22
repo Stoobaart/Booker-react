@@ -65,15 +65,17 @@ $string-light: #f0584c;
     stroke-width: 0.125em;
   }
 
-  // Covers the nail and the strings hanging from it
+  // Covers the nail and the strings hanging from it, with room round them, so it's easy to hit
   &__spool {
     position: absolute;
     z-index: 4;
-    top: 1.25em;
-    left: 1.25em;
-    width: 2.5em;
-    height: 7.75em;
+    top: 0.75em;
+    left: 0.25em;
+    width: 4.5em;
+    height: 9.5em;
     padding: 0;
+    // A button doesn't inherit it, and its box is in em, like the nail's position
+    font-size: inherit;
     background: none;
     border: none;
     cursor: var(--cursor-pointer);
