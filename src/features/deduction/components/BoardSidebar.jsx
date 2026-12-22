@@ -35,7 +35,7 @@ const BoardSidebar = ({ sections, items, hasNotes, hasItems, onStartDrag }) => {
   };
 
   const evidencePanel = () => {
-    if (!hasItems) return <p className="board-sidebar__empty">The evidence box is empty</p>;
+    if (!hasItems) return <p className="board-sidebar__empty">No evidence for this case yet</p>;
     if (items.length === 0) return <p className="board-sidebar__empty">Everything is on the board</p>;
     return (
       <ul>

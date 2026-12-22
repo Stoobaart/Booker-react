@@ -61,7 +61,7 @@ test('the notes found survive Continue, and the inventory is untouched by them',
     await expect(page).toHaveURL(/\/victims-flat-kitchen$/);
     await page.getByRole('button', { name: 'Notebook' }).click();
     const notebook = page.getByRole('dialog', { name: 'Notebook' });
-    await expect(notebook).toContainText('Sparse food supplies');
+    await expect(notebook).toContainText('Cheap food items');
     await notebook.getByRole('tab', { name: 'Great Portland St' }).click();
     await expect(notebook).toContainText('Sacked Tube worker');
     await notebook.getByRole('button', { name: 'X' }).click();

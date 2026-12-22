@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { store } from './store/store'
 import { saveGame, buildSaveData } from './shared/utils/saveGame'
-import { hudIconScale } from './shared/utils/hudScale'
+import { hudButtonScale, hudIconScale } from './shared/utils/hudScale'
 import { gameOffset } from './features/player/utils/playerMath'
 import './index.scss'
 import App from './App.jsx'
@@ -16,6 +16,7 @@ const updateGameScale = () => {
   style.setProperty('--game-left', `${offset.x}px`);
   style.setProperty('--game-top', `${offset.y}px`);
   style.setProperty('--hud-icon-scale', hudIconScale(scale));
+  style.setProperty('--hud-button-scale', hudButtonScale(scale));
 };
 updateGameScale();
 window.addEventListener('resize', updateGameScale);

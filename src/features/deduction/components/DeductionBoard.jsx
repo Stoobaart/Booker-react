@@ -15,7 +15,7 @@ import { selectNotebookTabs } from '../../investigation/slices/investigationSlic
 import { GENERAL_TAB } from '../../investigation/data/investigations';
 import { investigationNotes } from '../../investigation/data/investigationNotes';
 import { inventoryItems } from '../../inventory/data/items';
-import { boards, boardForScene } from '../data/boards';
+import { boards, boardForScene, canPinOn } from '../data/boards';
 import { deductionsById } from '../data/deductions';
 import { stringMaking } from '../utils/deductionStrings';
 import { clampToBoard, innerBox, isInside, toFraction, toLocal } from '../utils/boardMath';
@@ -68,7 +68,9 @@ const OpenBoard = () => {
   const sections = boardTabs
     .map((tab) => ({ id: tab.id, name: tab.name, notes: pinnableNotes(tab).filter(notSeen('note')) }))
     .filter((section) => section.notes.length);
-  const items = inventory.filter(notSeen('item'));
+  // Likewise only this investigation's evidence, and any that belongs to none
+  const boardItems = inventory.filter((item) => canPinOn(board.id, 'item', item.id));
+  const items = boardItems.filter(notSeen('item'));
 
   const contentFor = (kind, refId) => {
     if (kind === 'note') return investigationNotes[refId];
@@ -244,7 +246,7 @@ const OpenBoard = () => {
           sections={sections}
           items={items}
           hasNotes={allNotes.length > 0}
-          hasItems={inventory.length > 0}
+          hasItems={boardItems.length > 0}
           onStartDrag={startSidebarDrag}
         />
         <div className="deduction-board__main">

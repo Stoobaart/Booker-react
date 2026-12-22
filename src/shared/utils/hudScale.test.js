@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hudIconScale, HUD_ICON_PX, MIN_HUD_TAP_PX } from './hudScale';
+import { hudButtonScale, hudIconScale, HUD_ICON_PX, MIN_HUD_TAP_PX } from './hudScale';
 
 describe('hudIconScale', () => {
   it('shows the icons at 2x on a full-size screen', () => {
@@ -16,5 +16,17 @@ describe('hudIconScale', () => {
     expect(Number.isInteger(scale)).toBe(true);
     expect(HUD_ICON_PX * scale * phoneLandscape).toBeGreaterThanOrEqual(MIN_HUD_TAP_PX);
     expect(HUD_ICON_PX * (scale - 1) * phoneLandscape).toBeLessThan(MIN_HUD_TAP_PX);
+  });
+});
+
+describe('hudButtonScale', () => {
+  it('draws the buttons half as big again as the icon scale: 3x on a full-size screen', () => {
+    expect(hudButtonScale(1)).toBe(3);
+  });
+
+  it('keeps to a whole number on a phone', () => {
+    const phoneLandscape = Math.min(844 / 1920, 390 / 980);
+    expect(Number.isInteger(hudButtonScale(phoneLandscape))).toBe(true);
+    expect(hudButtonScale(phoneLandscape)).toBeGreaterThan(hudIconScale(phoneLandscape));
   });
 });

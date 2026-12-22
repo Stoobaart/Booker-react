@@ -8,16 +8,18 @@ import pillBottle from "../../../assets/images/objects/pill-bottle.png";
 import workPass from "../../../assets/images/objects/work-pass.png";
 import { fullName, prescription, victim } from "../../scenes/victimsFlatLivingRoom/data/victim";
 
-// From the living room
+// From the living room. investigationId keeps evidence to its own investigation's deductions board, as with notes
 const evidence = [
   {
     id: "pill-bottle",
+    investigationId: "victims-flat",
     name: "Pill bottle",
     description: `${prescription.medicine}, ${prescription.pharmacy}. Made out to ${prescription.owner}, ${prescription.dispensed}: ${prescription.quantity} tablets. ${prescription.inBottle} left.`,
     sprite: pillBottle,
   },
   {
     id: "work-pass",
+    investigationId: "victims-flat",
     name: "Work pass",
     description: `${fullName}, ${victim.jobTitle}, ${victim.employer}. Staff number ${victim.staffNumber}.`,
     sprite: workPass,

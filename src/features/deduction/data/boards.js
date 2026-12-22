@@ -1,5 +1,6 @@
 import { investigations } from "../../investigation/data/investigations";
 import { investigationNotes } from "../../investigation/data/investigationNotes";
+import { inventoryItems } from "../../inventory/data/items";
 
 // One board per investigation, sharing its id
 export const boards = investigations.map(({ id, name, scenes }) => ({ id, name, scenes }));
@@ -8,8 +9,11 @@ export const boards = investigations.map(({ id, name, scenes }) => ({ id, name, 
 export const boardForScene = (scene, available = boards) =>
   available.find((board) => board.scenes?.includes(scene)) ?? available[0] ?? boards[0];
 
-// A note only goes on its own investigation's board (one with no investigation goes on any); evidence goes on any
+const investigationOf = { note: investigationNotes, item: inventoryItems };
+
+// A note or piece of evidence only goes on its own investigation's board (one with no investigation goes on any)
 export const canPinOn = (boardId, kind, refId) => {
-  const investigationId = kind === 'note' && investigationNotes[refId]?.investigationId;
+  if (kind === 'note' && investigationNotes[refId]?.pinnable === false) return false;
+  const investigationId = investigationOf[kind]?.[refId]?.investigationId;
   return !investigationId || investigationId === boardId;
 };

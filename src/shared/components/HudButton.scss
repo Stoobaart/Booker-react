@@ -1,9 +1,9 @@
 // Hover outlines the icon rather than scaling it, which would blur the pixels
 :root {
-  --hud-size: calc(32px * var(--hud-icon-scale, 2));
+  --hud-size: calc(32px * var(--hud-button-scale, 3));
   // The notebook, board and evidence box are sized in em off this
   --hud-font-size: max(calc(8px + 6px * var(--hud-icon-scale, 2)), calc(8px * var(--hud-icon-scale, 2)));
-  --hud-pixel: calc(1px * var(--hud-icon-scale, 2));
+  --hud-pixel: calc(1px * var(--hud-button-scale, 3));
 }
 
 .hud-button {

@@ -97,6 +97,26 @@ describe('deductionSlice', () => {
     expect(state.boards[STATION].connections.map((c) => c.id)).toEqual(['item:key~note:derek-station-worker']);
   });
 
+  it("pins evidence only on its own investigation's board", () => {
+    let state = place(fresh, 'item', 'work-pass');
+    expect(state.boards[STATION]?.nodes ?? []).toEqual([]);
+    state = reducer(state, placeNode({ boardId: 'victims-flat', kind: 'item', refId: 'work-pass', x: 0.5, y: 0.5 }));
+    expect(state.boards['victims-flat'].nodes.map((n) => n.id)).toEqual(['item:work-pass']);
+  });
+
+  it("won't pin a note kept off the board, and takes one saved there off, with its strings", () => {
+    const pass = { id: 'note:flat-living-room-security-pass', kind: 'note', refId: 'flat-living-room-security-pass', x: 0.2, y: 0.2 };
+    const tablets = { id: 'note:flat-living-room-tablets', kind: 'note', refId: 'flat-living-room-tablets', x: 0.5, y: 0.5 };
+    let state = reducer(fresh, placeNode({ boardId: 'victims-flat', kind: 'note', refId: 'flat-living-room-security-pass', x: 0.5, y: 0.5 }));
+    expect(state.boards['victims-flat']?.nodes ?? []).toEqual([]);
+
+    state = reducer(fresh, restoreBoards({
+      'victims-flat': { nodes: [pass, tablets], connections: [{ id: `${pass.id}~${tablets.id}`, from: pass.id, to: tablets.id }] },
+    }));
+    expect(state.boards['victims-flat'].nodes.map((n) => n.id)).toEqual([tablets.id]);
+    expect(state.boards['victims-flat'].connections).toEqual([]);
+  });
+
   describe('connections', () => {
     const connect = (state, from, to) => reducer(state, connectNodes({ boardId: STATION, from, to }));
     const pinned = place(place(place(fresh, 'item', 'key'), 'item', 'lighter'), 'note', 'derek-station-worker');
