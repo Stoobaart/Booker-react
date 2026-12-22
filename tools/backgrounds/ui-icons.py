@@ -1,6 +1,8 @@
 """The HUD buttons' icons, and the mouse cursors.
 
 usage: ui-icons.py <evidence-box-icon.png> <notebook.png> <cursor dir> <cork-board.png>
+
+The fullscreen button's two icons go in the cursor dir too.
 """
 import sys
 
@@ -167,6 +169,20 @@ def cork_board(path):
 
 CURSOR_PAPER, CURSOR_SHADE = (232, 223, 200, 255), (196, 180, 142, 255)
 
+
+def fullscreen(path, out):
+    """The fullscreen button: four corner brackets, pointing out to go fullscreen or in to leave it."""
+    px = canvas()
+    bar = range(4, 7) if out else range(10, 13)       # the bracket's corner: out at the edge, or in
+    for y in range(4, 13):
+        for x in range(4, 13):
+            if y in bar or x in bar:
+                for yy in (y, SIZE - 1 - y):
+                    for xx in (x, SIZE - 1 - x):
+                        px[yy][xx] = CURSOR_SHADE if yy > SIZE // 2 else CURSOR_PAPER
+    outline_and_save(px, path)
+
+
 # The tip at (1, 1) of the 32px image
 CURSOR_ARROW = """
 o
@@ -295,6 +311,8 @@ if __name__ == "__main__":
     notebook(sys.argv[2])
     out = sys.argv[3]
     cork_board(sys.argv[4])
+    fullscreen(f"{out}/fullscreen-enter.png", True)
+    fullscreen(f"{out}/fullscreen-exit.png", False)
     cursor(CURSOR_ARROW, f"{out}/cursor-arrow.png", f"{out}/cursor-arrow@2x.png")
     cursor(CURSOR_HAND, f"{out}/cursor-hand.png", f"{out}/cursor-hand@2x.png")
     for i, fingers in enumerate(CURSOR_WALK_FINGERS, 1):

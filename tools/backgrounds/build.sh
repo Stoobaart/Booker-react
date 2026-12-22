@@ -15,6 +15,8 @@
 #                                a blink for Frank's angry one and the neighbour's drag on her cigarette
 #   ./build.sh london            the splash screen: London at night from above, its drifting cloud, and the
 #                                windows, warning lights and traffic the game animates over it
+#   ./build.sh app-icons         the installed game's icons (Frank's portrait) and the favicon (his face from
+#                                the sprite sheet), into public/
 #   ./build.sh items             sprites for things Frank can carry (banana, beer, toy car, cassette, key, lighter,
 #                                the pill bottle and the victim's work pass)
 #                                and the newspaper on the platform's bench
@@ -130,13 +132,20 @@ case "$1" in
       "$ROOT/src/features/scenes/splash/data/londonTraffic.json"
     cp "$OUT/london/london-night.png" "$OUT/london/london-night-cloud.png" "$ASSETS/"
     ;;
+  app-icons)
+    mkdir -p "$OUT/app-icons" "$ROOT/public/icons"
+    $PY -I app-icons.py "$ROOT/src/assets/images/portraits/portrait-frank-regular.png" \
+      "$ROOT/src/assets/images/sprites/frank.png" "$OUT/app-icons"
+    cp "$OUT"/app-icons/icon-*.png "$OUT/app-icons/apple-touch-icon.png" "$ROOT/public/icons/"
+    cp "$OUT/app-icons/favicon.png" "$OUT/app-icons/favicon.ico" "$ROOT/public/"
+    ;;
   items)
     mkdir -p "$OUT/items"
     $PY -I item-sprites.py "$OUT/items"
     cp "$OUT"/items/*.png "$ROOT/src/assets/images/objects/"
     ;;
   *)
-    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | london | icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
+    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | london | icons | app-icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
     exit 1
     ;;
 esac

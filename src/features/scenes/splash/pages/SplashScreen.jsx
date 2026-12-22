@@ -10,6 +10,7 @@ import rainGif from "../../../../assets/images/backgrounds/rain.gif";
 import footstepsAudio from "../../../../assets/music/footsteps.mp3";
 import introAudio from "../../../../assets/music/intro.mp3";
 import { playSound, pauseSound } from "../../../../shared/utils/gameAudio";
+import { enterFullscreen } from "../../../../shared/utils/fullscreen";
 import LondonNight from "../components/LondonNight";
 import "./SplashScreen.scss";
 
@@ -25,6 +26,7 @@ function SplashScreen() {
   const saveExists = hasSaveGame();
 
   const handleEnterGame = () => {
+    enterFullscreen().catch(() => {});
     playSound(footstepsAudioRef.current).catch(() => {});
     setGameEntered(true);
     showLogo &&

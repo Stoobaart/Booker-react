@@ -1,0 +1,11 @@
+// Out of the way in the bottom right corner, smaller than the other HUD buttons
+.fullscreen-button {
+  top: auto;
+  right: 20px;
+  bottom: 20px;
+
+  .hud-button__icon {
+    width: calc(var(--hud-size) * 0.8);
+    height: calc(var(--hud-size) * 0.8);
+  }
+}

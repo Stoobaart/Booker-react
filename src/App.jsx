@@ -22,6 +22,7 @@ import NotebookButton from "./features/investigation/components/NotebookButton";
 import NoteToast from "./features/investigation/components/NoteToast";
 import DeductionBoard from "./features/deduction/components/DeductionBoard";
 import DeductionBoardButton from "./features/deduction/components/DeductionBoardButton";
+import FullscreenButton from "./shared/components/FullscreenButton";
 import RouteMusic from "./shared/components/RouteMusic";
 import TutorialOverlay from "./features/tutorial/components/TutorialOverlay";
 import { PlayerProvider } from "./features/player/context/PlayerContext";
@@ -49,6 +50,7 @@ function Layout() {
       <Outlet />
       {/* After the Outlet: before it, StrictMode in dev kept the title screen's old state on Back */}
       <RouteMusic />
+      {showInventory && <FullscreenButton />}
       {showInventory && <DeductionBoardButton />}
       {showInventory && <NotebookButton />}
       {showInventory && <InventoryButton />}

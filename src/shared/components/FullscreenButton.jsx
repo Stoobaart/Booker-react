@@ -1,0 +1,23 @@
+import useFullscreen from '../hooks/useFullscreen';
+import enterIcon from '../../assets/images/ui/fullscreen-enter.png';
+import exitIcon from '../../assets/images/ui/fullscreen-exit.png';
+import './HudButton.scss';
+import './FullscreenButton.scss';
+
+// In the HUD; left out where the browser can't go fullscreen (iPhone)
+const FullscreenButton = () => {
+  const { supported, isFullscreen, toggle } = useFullscreen();
+  if (!supported) return null;
+
+  return (
+    <button
+      className="fullscreen-button hud-button"
+      aria-label={isFullscreen ? 'Leave full screen' : 'Full screen'}
+      onClick={toggle}
+    >
+      <img className="hud-button__icon" src={isFullscreen ? exitIcon : enterIcon} alt="" />
+    </button>
+  );
+};
+
+export default FullscreenButton;
