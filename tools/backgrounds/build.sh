@@ -7,6 +7,8 @@
 #   ./build.sh body              the victim on the living room sofa, graded from PixelLab's sprite in sources/
 #   ./build.sh soco              the SOCO's sprite sheet, from PixelLab's frames in sources/soco/
 #   ./build.sh neighbour         the neighbour's sprite sheet (in the kitchen), from PixelLab's frames in sources/neighbour/
+#   ./build.sh pedestrians       the people walking along the residential street under umbrellas, from PixelLab's walk
+#                                frames in sources/pedestrians/<type>/ (body, coat and umbrella layers, tinted in the game)
 #   ./build.sh eyes              Derek's and the constable's sprites with their eyes redrawn in Frank's pattern
 #                                (from their sheets as drawn, in sources/eyes/)
 #   ./build.sh portraits         the SOCO's and the neighbour's talking portraits, on the circle from Frank's and Derek's,
@@ -101,6 +103,12 @@ case "$1" in
     $PY -I neighbour-sprite.py sources/neighbour "$OUT/neighbour.png"
     cp "$OUT/neighbour.png" "$ROOT/src/assets/images/sprites/neighbour.png"
     ;;
+  pedestrians)
+    $PY -I pedestrian-sprites.py sources/pedestrians "$OUT/pedestrians" $(ls sources/pedestrians)
+    for sheet in "$OUT"/pedestrians/pedestrian-*.png; do
+      case "$sheet" in *.big.png) ;; *) cp "$sheet" "$ROOT/src/assets/images/sprites/" ;; esac
+    done
+    ;;
   soco)
     $PY -I soco-sprite.py sources/soco "$OUT/soco.png"
     cp "$OUT/soco.png" "$ROOT/src/assets/images/sprites/soco.png"
@@ -119,7 +127,7 @@ case "$1" in
     cp "$OUT"/items/*.png "$ROOT/src/assets/images/objects/"
     ;;
   *)
-    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | icons | items | body | soco | neighbour | eyes | portraits" >&2
+    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
     exit 1
     ;;
 esac

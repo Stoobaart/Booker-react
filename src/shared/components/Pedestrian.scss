@@ -1,0 +1,59 @@
+// left/top are the feet. Sized like Frank, by --depth-scale (registered in Frank.scss, so it animates)
+.pedestrian {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+
+  &--over-player {
+    z-index: 4;
+  }
+
+  &__shadow {
+    filter: drop-shadow(12px -2px 7px rgba(0, 0, 0, 0.5));
+  }
+
+  &__frame {
+    position: relative;
+    width: calc(var(--frame-width) * var(--depth-scale));
+    height: calc(var(--frame-height) * var(--depth-scale));
+  }
+
+  // Drawn facing right
+  &--left &__frame {
+    transform: scaleX(-1);
+  }
+
+  // The sheet's rows: the body as drawn, then the coat and the umbrella in grey, for their filters to colour.
+  // A background, not an img, so it stays sharp under the drop-shadow, as Frank's does
+  &__layer {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-size: calc(var(--frames) * 100%) 300%;
+    image-rendering: pixelated;
+    animation: pedestrian-walk var(--cycle) steps(var(--frames)) infinite;
+
+    &--body {
+      background-position-y: 0;
+    }
+
+    &--coat {
+      background-position-y: 50%;
+    }
+
+    &--umbrella {
+      background-position-y: 100%;
+    }
+  }
+}
+
+@keyframes pedestrian-walk {
+  from {
+    background-position-x: 0;
+  }
+
+  to {
+    background-position-x: calc(var(--frames) / (var(--frames) - 1) * 100%);
+  }
+}

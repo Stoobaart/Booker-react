@@ -5,7 +5,11 @@ const residentialStreetNPCs = [
     id: "constable",
     name: "Police constable",
     sprite: constableSprite,
-    interactive: false,
+    // Only inspected, not questioned
+    talks: false,
+    inspectLines: [{ character: "frank", mood: "regular", line: "PC Bartlet, he's close to retirement." }],
+    // On the far side of him from the flat, clear of his footprint
+    talkPosition: { x: "940px", y: "640px" },
     spriteSheet: {
       columns: 8,
       rows: 4,

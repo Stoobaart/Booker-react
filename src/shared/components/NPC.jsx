@@ -142,12 +142,14 @@ const NPC = ({ npc, onInspect }) => {
                 <div className="inspect-icon" style={{ backgroundImage: `url(${inspectSprite})` }} />
               </button>
             )}
-            <button className="interaction-btn" onClick={handleTalk}>
-              <div
-                className="talk-icon"
-                style={{ backgroundImage: `url(${talkSprite})` }}
-              />
-            </button>
+            {npc.talks !== false && (
+              <button className="interaction-btn" onClick={handleTalk}>
+                <div
+                  className="talk-icon"
+                  style={{ backgroundImage: `url(${talkSprite})` }}
+                />
+              </button>
+            )}
           </div>
         )}
         {spriteSheet ? (
