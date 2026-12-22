@@ -4,6 +4,7 @@ import {
   closeBoard,
   connectNodes,
   disconnectNodes,
+  removeLooseStrings,
   moveNode,
   placeNode,
   removeNode,
@@ -16,8 +17,8 @@ import { GENERAL_TAB } from '../../investigation/data/investigations';
 import { investigationNotes } from '../../investigation/data/investigationNotes';
 import { inventoryItems } from '../../inventory/data/items';
 import { boards, boardForScene, canPinOn } from '../data/boards';
-import { deductionsById } from '../data/deductions';
-import { stringMaking } from '../utils/deductionStrings';
+import deductions, { deductionsById } from '../data/deductions';
+import { looseStrings, stringMaking } from '../utils/deductionStrings';
 import { clampToBoard, innerBox, isInside, toFraction, toLocal } from '../utils/boardMath';
 import BoardSidebar from './BoardSidebar';
 import BoardNode from './BoardNode';
@@ -268,6 +269,18 @@ const OpenBoard = () => {
           {/* Keyed, so the strings start afresh on another board */}
           <div key={board.id} ref={boardRef} className="deduction-board__cork" aria-label={`${board.name} board`}>
             <span className="deduction-board__label">{board.name}</span>
+            <button
+              className="deduction-board__tidy"
+              data-tip="Removes connections without a deduction"
+              aria-description="Removes connections without a deduction"
+              disabled={held !== null || looseStrings(deductions, nodes, connections).length === 0}
+              onClick={() => {
+                dispatch(removeLooseStrings({ boardId: board.id }));
+                setSelectedString(null);
+              }}
+            >
+              Tidy strings
+            </button>
             {nodes.map((node) => {
               const content = contentFor(node.kind, node.refId);
               if (!content) return null;

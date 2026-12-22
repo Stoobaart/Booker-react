@@ -7,6 +7,7 @@ import reducer, {
   removeNode,
   connectNodes,
   disconnectNodes,
+  removeLooseStrings,
   restoreBoards,
   restoreMadeDeductions,
   selectBoardNodes,
@@ -189,6 +190,12 @@ describe('deductionSlice', () => {
       const postIt = connect(low, PAPER, DEREK).boards[BOARD].nodes.at(-1);
       expect(postIt.x).toBe(0.1);
       expect(postIt.y).toBeCloseTo(0.6);
+    });
+
+    it('cuts the strings that made no deduction, keeping the ones that did and their post-its', () => {
+      const state = reducer(connect(connect(pinned, DEREK, PAPER), PAPER, 'item:key'), removeLooseStrings({ boardId: BOARD }));
+      expect(state.boards[BOARD].connections.map((c) => c.id)).toEqual([STRING]);
+      expect(nodeIds(state)).toContain(POST_IT);
     });
 
     it('makes nothing of any other string', () => {

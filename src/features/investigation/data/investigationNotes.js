@@ -23,6 +23,8 @@ const notes = [
     investigationId: "victims-flat",
     roomId: "living-room",
     title: "The prescription",
+    // The bottle goes on the board, as evidence, with the label on it
+    pinnable: false,
     text: `${prescription.medicine}, made out to ${prescription.owner}, not to him. Dispensed by ${prescription.pharmacy} on ${prescription.dispensed}: ${prescription.quantity} tablets.`,
   },
   {

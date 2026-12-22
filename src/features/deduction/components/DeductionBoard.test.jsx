@@ -320,6 +320,15 @@ describe('DeductionBoard', () => {
       expect(screen.queryByRole('button', { name: /Cut the string/ })).toBeNull();
       expect(connectionsOf(store)).toEqual([derekToKey]);
     });
+
+    it('tidies away strings that made no deduction, saying so on hover, and is greyed out with none', async () => {
+      const { store } = setupPinned([derekToKey]);
+      const tidy = screen.getByRole('button', { name: 'Tidy strings' });
+      expect(tidy).toHaveAttribute('data-tip', 'Removes connections without a deduction');
+      await userEvent.click(tidy);
+      expect(connectionsOf(store)).toEqual([]);
+      expect(tidy).toBeDisabled();
+    });
   });
 
   describe('deductions', () => {

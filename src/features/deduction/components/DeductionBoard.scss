@@ -138,4 +138,54 @@ $cork-light: #cf9d68;
     box-shadow: 0.25em 0.25em 0 rgba(0, 0, 0, 0.35);
     pointer-events: none;
   }
+
+  // Over the strings, in the corner opposite the spool; its hover text is a pixel tooltip
+  &__tidy {
+    position: absolute;
+    top: 1em;
+    right: 1em;
+    z-index: 5;
+    padding: 0.5em 0.75em;
+    font-family: PressStart2PType;
+    font-size: min(0.875em, 30px);
+    color: #e8dfc8;
+    background-color: $frame;
+    border: 0.1875em solid $ink;
+    box-shadow: 0.25em 0.25em 0 rgba(0, 0, 0, 0.35);
+    cursor: var(--cursor-pointer);
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      outline: none;
+      background-color: $frame-light;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: var(--cursor-default);
+    }
+
+    &::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: calc(100% + 0.5em);
+      right: 0;
+      width: max-content;
+      max-width: 16em;
+      padding: 0.5em 0.75em;
+      font-size: 0.857em;
+      line-height: 1.5;
+      text-align: left;
+      color: $ink;
+      background-color: #e8dfc8;
+      border: 0.1875em solid $ink;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+    }
+  }
 }
