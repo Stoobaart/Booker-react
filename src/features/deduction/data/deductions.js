@@ -25,7 +25,7 @@ const deductions = [
     boardId: "victims-flat",
     // Says how many are gone, not who took them, when, or why
     text: `${missingTablets} missing pills`,
-    from: "note:flat-living-room-prescription",
+    from: "item:pill-bottle",
     to: "note:flat-living-room-tablets",
   },
   {

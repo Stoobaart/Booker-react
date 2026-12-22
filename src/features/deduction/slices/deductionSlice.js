@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { startNewGame } from '../../game/slices/gameSlice';
 import deductions from '../data/deductions';
 import { canPinOn } from '../data/boards';
-import { connectionIdFor, deductionInputs, stringMaking } from '../utils/deductionStrings';
+import { connectionIdFor, deductionInputs, looseStrings, stringMaking } from '../utils/deductionStrings';
 
 // A node is a note or an item pinned to a board; x and y are its centre, as fractions of the board.
 // A connection is a string between two nodes' pins; it has no direction.
@@ -118,6 +118,15 @@ const deductionSlice = createSlice({
       board.connections = board.connections.filter((c) => c.id !== connectionId);
       syncDeductions(state, boardId);
     },
+    // Cuts every string that hasn't made a deduction
+    removeLooseStrings: (state, action) => {
+      const { boardId } = action.payload;
+      const board = state.boards[boardId];
+      if (!board?.connections) return;
+      const loose = new Set(looseStrings(deductions, board.nodes, board.connections).map((c) => c.id));
+      board.connections = board.connections.filter((c) => !loose.has(c.id));
+      syncDeductions(state, boardId);
+    },
     // Replaces every board with the saved ones; a board saved before strings gets none.
     // A note saved on another investigation's board (from before there was one each) goes back to the sidebar.
     // Restore the deductions made first: a board saved before post-its gets them here, and they're recorded.
@@ -151,6 +160,7 @@ export const {
   removeNode,
   connectNodes,
   disconnectNodes,
+  removeLooseStrings,
   restoreBoards,
   restoreMadeDeductions,
 } = deductionSlice.actions;
