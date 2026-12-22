@@ -81,6 +81,15 @@ describe("NPC", () => {
     expect(document.querySelector(".npc-dialogue")).toBeNull();
   });
 
+  it("with talks: false, only offers inspecting", async () => {
+    const onInspect = vi.fn();
+    renderWithProviders(<NPC npc={{ ...animatedNpc, talks: false }} onInspect={onInspect} />);
+    await userEvent.click(getSprite("Station Worker"));
+    const [inspect, ...others] = screen.getAllByRole("button");
+    expect(inspect.firstChild).toHaveClass("inspect-icon");
+    expect(others).toEqual([]);
+  });
+
   it("without onInspect, only offers talking", async () => {
     renderWithProviders(<NPC npc={staticNpc} />, { player: walkingPlayer() });
     await userEvent.click(getSprite("Busker"));

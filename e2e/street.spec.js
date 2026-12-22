@@ -517,3 +517,82 @@ test("pressed too hard, the neighbour shuts down without naming the son, for goo
   await page.getByRole('button', { name: 'Inspect The laptop' }).click();
   await expect(page.getByLabel('Password')).toBeDisabled({ timeout: 20_000 });
 });
+
+test('on the residential street, Frank turns away from the front doors and grumbles at the TO LET board', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, leftStationSave);
+  await page.goto('/residential-street');
+  const overlay = page.locator('.talk-overlay');
+
+  await page.locator('[data-hotspot="front-door-9"] .hotspot__area').click({ position: { x: 40, y: 200 } });
+  await page.getByRole('button', { name: 'Inspect Front door' }).click();
+  await expect(overlay).toContainText("This isn't the right address.", { timeout: 15_000 });
+  await dismissSpeech(page);
+
+  // Up the street until the camera brings it on screen
+  const board = page.locator('[data-hotspot="to-let-board"] .hotspot__area');
+  await expect(async () => {
+    await page.mouse.click(150, 640);
+    await expect(board).toBeInViewport({ ratio: 1, timeout: 4000 });
+  }).toPass({ timeout: 40_000 });
+  await board.click();
+  await page.getByRole('button', { name: 'Inspect The TO LET board' }).click();
+  await expect(overlay).toContainText('Another empty property.', { timeout: 20_000 });
+  // Once to finish typing, once for the next line
+  await expect(async () => {
+    await overlay.click();
+    await expect(overlay).toContainText("can't afford these rents anymore", { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+  await dismissSpeech(page);
+});
+
+test('by the flat, Frank has something to say about the cash machine, the boarded-up door, the mattress and the rubbish', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, leftStationSave);
+  await page.goto('/victims-flat-hallway');
+  await page.locator('#leave-flat').click();
+  await expect(page).toHaveURL(/\/residential-street$/, { timeout: 15_000 });
+  const overlay = page.locator('.talk-overlay');
+
+  // Left to right, as the camera follows him
+  const remarks = [
+    ['cash-machine', 'The cash machine', ['Makes no difference to me either way.']],
+    ['front-door-1', 'Front door', ['Dereliction. Another cancer in London.']],
+    ['mattress', 'The mattress', ["Fly tipping, we don't have time to prioritise this.", 'Maybe someone will benefit.']],
+    ['more-rubbish-bags', 'More rubbish bags', ['Yet more rubbish.']],
+  ];
+  for (const [id, name, [first, ...rest]] of remarks) {
+    await page.locator(`[data-hotspot="${id}"] .hotspot__area`).click({ position: { x: 40, y: 40 } });
+    await page.getByRole('button', { name: `Inspect ${name}` }).click();
+    await expect(overlay).toContainText(first, { timeout: 15_000 });
+    for (const line of rest) {
+      await expect(async () => {
+        await overlay.click();
+        await expect(overlay).toContainText(line, { timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
+    }
+    await dismissSpeech(page);
+  }
+});
+
+test('Frank only inspects the constable, and won\'t go down the alley at the far end', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, leftStationSave);
+  await page.goto('/victims-flat-hallway');
+  await page.locator('#leave-flat').click();
+  await expect(page).toHaveURL(/\/residential-street$/, { timeout: 15_000 });
+  const overlay = page.locator('.talk-overlay');
+
+  await page.locator('[data-id="constable"] .npc__sprite').click({ position: { x: 100, y: 200 } });
+  await expect(page.locator('[data-id="constable"] .talk-icon')).toHaveCount(0);
+  await page.locator('[data-id="constable"] .inspect-icon').click();
+  await expect(overlay).toContainText("PC Bartlet, he's close to retirement.", { timeout: 15_000 });
+  await dismissSpeech(page);
+
+  await page.locator('#to-alley').click({ position: { x: 40, y: 640 } });
+  await expect(overlay).toContainText('No reason to go this way, the crime scene is right here.', { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/residential-street$/);
+  const feet = await page.locator('#player-container').evaluate((el) => el.offsetLeft + el.offsetWidth / 2);
+  expect(feet).toBeLessThan(120);
+});
