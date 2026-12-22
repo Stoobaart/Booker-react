@@ -57,7 +57,7 @@ src/
       victimsFlatKitchen/              # The victim's kitchen (galley, one fluorescent tube, rain on the window)
       victimsFlatBedroom/              # The victim's bedroom (posters, fairy lights, a 1997 top-end PC, rain on the window)
   shared/
-    components/   # WalkArea, PickupItem, Hotspot (something painted into a background to inspect), NavigationItem, GameModal, NPC (static or sprite-sheet animated; talk, and inspect with `inspectLines`; can patrol between spots), CameraFlash (a photographer's flash lighting what they shoot), DrivingCar (a lane of passing traffic), Pedestrian (someone under an umbrella walking the length of a street again and again, in a new coat and umbrella colour each time), RainOverlay, RainSplashes, RainyWindow (the night and its rain behind a window cut out of a background), RouteMusic (in the layout: plays a track that carries on across several scenes)
+    components/   # WalkArea, PickupItem, Hotspot (something painted into a background to inspect), NavigationItem, GameModal, NPC (static or sprite-sheet animated; talk, and inspect with `inspectLines`; can patrol between spots), CameraFlash (a photographer's flash lighting what they shoot), DrivingCar (a lane of passing traffic), Pedestrian (someone under an umbrella walking the length of a street again and again, in a new coat and umbrella colour each time), RainOverlay, RainSplashes, RainyWindow (the night and its rain behind a window cut out of a background), RouteMusic (in the layout: plays a track that carries on across several scenes), FullscreenButton (the HUD's fullscreen toggle; the splash screen's CONTINUE goes fullscreen too)
     data/         # routeMusic (which scenes share a music track)
     hooks/        # useMusic, useIdleAnimation (NPC idle loops), usePatrol (an NPC walking between spots, holding still to talk), useSideScroll (camera for scenes wider than the screen)
     utils/        # saveGame (localStorage)
@@ -79,6 +79,8 @@ The game uses a fixed-resolution canvas (1920x980px) to maintain consistent pixe
 ## Save System
 
 Game state is persisted via Redux subscriptions to localStorage, creating an automatic persistence layer for all gameplay progress. The system captures scene state, player position, inventory, the notes found, the deductions boards, how far the tutorial got, and narrative flags, enabling full session restoration through a single entry point on game initialization.
+
+The game can be installed as an app (Chrome or Edge's install button, Safari's Add to Dock or Add to Home Screen): `public/manifest.webmanifest` opens it fullscreen, with Frank's portrait as its icon.
 
 In development (`npm run dev`), the splash screen also offers "Start from…": start points (`features/game/data/startPoints.js`) that load a ready-made save for a set point in the story, such as the flat's hallway as Frank first arrives, so a later scene can be tested without playing up to it. They replace the current save, and aren't in the built game.
 

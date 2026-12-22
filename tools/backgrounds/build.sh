@@ -13,6 +13,8 @@
 #                                (from their sheets as drawn, in sources/eyes/)
 #   ./build.sh portraits         the SOCO's and the neighbour's talking portraits, on the circle from Frank's and Derek's,
 #                                a blink for Frank's angry one and the neighbour's drag on her cigarette
+#   ./build.sh app-icons         the installed game's icons (Frank's portrait) and the favicon (his face from
+#                                the sprite sheet), into public/
 #   ./build.sh items             sprites for things Frank can carry (banana, beer, toy car, cassette, key, lighter,
 #                                the pill bottle and the victim's work pass)
 #                                and the newspaper on the platform's bench
@@ -121,13 +123,20 @@ case "$1" in
       "$OUT/portraits/portrait-frank-angry.png" "$OUT/portraits/portrait-neighbour-drag.png" \
       "$ROOT/src/assets/images/portraits/"
     ;;
+  app-icons)
+    mkdir -p "$OUT/app-icons" "$ROOT/public/icons"
+    $PY -I app-icons.py "$ROOT/src/assets/images/portraits/portrait-frank-regular.png" \
+      "$ROOT/src/assets/images/sprites/frank.png" "$OUT/app-icons"
+    cp "$OUT"/app-icons/icon-*.png "$OUT/app-icons/apple-touch-icon.png" "$ROOT/public/icons/"
+    cp "$OUT/app-icons/favicon.png" "$OUT/app-icons/favicon.ico" "$ROOT/public/"
+    ;;
   items)
     mkdir -p "$OUT/items"
     $PY -I item-sprites.py "$OUT/items"
     cp "$OUT"/items/*.png "$ROOT/src/assets/images/objects/"
     ;;
   *)
-    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
+    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | icons | app-icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
     exit 1
     ;;
 esac

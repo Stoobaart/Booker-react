@@ -4,6 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import SplashScreen from './SplashScreen';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import { saveGame, loadGame } from '../../../../shared/utils/saveGame';
+import { fakeFullscreen } from '../../../../test/fakeFullscreen';
 
 const savedGame = {
   game: {
@@ -44,6 +45,18 @@ const reachStartScreen = async (container) => {
 };
 
 describe('SplashScreen', () => {
+  it('goes fullscreen when the player clicks CONTINUE', async () => {
+    const fake = fakeFullscreen();
+    try {
+      renderSplash();
+      expect(fake.requestFullscreen).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole('button', { name: 'CONTINUE' }));
+      expect(fake.requestFullscreen).toHaveBeenCalledTimes(1);
+    } finally {
+      fake.restore();
+    }
+  });
+
   it('offers New Game when there is no save', async () => {
     const { container } = renderSplash();
     await reachStartScreen(container);
