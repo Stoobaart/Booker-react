@@ -7,11 +7,11 @@ import { loadGame, hasSaveGame } from "../../../../shared/utils/saveGame";
 import { restoreSave, routeForScene } from "../../../../shared/utils/restoreSave";
 import dickGif from "../../../../assets/images/sprites/dick.gif";
 import rainGif from "../../../../assets/images/backgrounds/rain.gif";
-import londonImage from "../../../../assets/images/backgrounds/london.png";
 import footstepsAudio from "../../../../assets/music/footsteps.mp3";
 import introAudio from "../../../../assets/music/intro.mp3";
 import { playSound, pauseSound } from "../../../../shared/utils/gameAudio";
 import { enterFullscreen } from "../../../../shared/utils/fullscreen";
+import LondonNight from "../components/LondonNight";
 import "./SplashScreen.scss";
 
 function SplashScreen() {
@@ -79,8 +79,7 @@ function SplashScreen() {
       {!gameEntered && (
         <div className="public-service-announcement_container">
           <h1 className="text">
-            This game contains graphic scenes, bad language and alcoholism.
-            Continue?
+            This game is best experienced with headphones.
           </h1>
           <button
             className="menu-btn"
@@ -152,11 +151,7 @@ function SplashScreen() {
             src={rainGif}
             alt=""
           />
-          <img
-            className="london"
-            src={londonImage}
-            alt=""
-          />
+          <LondonNight />
         </div>
       )}
     </>

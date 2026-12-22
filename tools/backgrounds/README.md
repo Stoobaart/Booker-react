@@ -12,6 +12,7 @@ OpenCV and Pillow do the image work.
 | `victims-flat-bedroom.py` | `victims-flat-bedroom.png` (panes transparent), `-window.png` (the view out), `-bed.png`, `-schoolwork.png` | 3D ray-cast room plus furniture drawn with a depth buffer; posters, a certificate and crayon drawings mapped onto the walls; the schoolwork on the bed drawn on a layer of its own and cut out as a sprite, like the living room's props; lit by a lamp, fairy lights and a monitor. Also writes the fairy lights' bulbs (unlit in the background) to the scene's `data/fairyLights.json`, for the game to light and twinkle |
 | `residential-street.py` | `residential-street.png`, `-lamps.png` | 2D: a 5760px terrace, night-graded to match the station exterior |
 | `great-portland-street-exterior.py` | `great-portland-street-exterior.png` | From a photo of the real station: cleaned up, relit for night, signs redrawn |
+| `london-night.py` | `london-night.png`, `-cloud.png`, and the splash screen's `data/londonLights.json` and `londonTraffic.json` | The splash screen: London in 2010 at night from above Lambeth, looking north-east down the Thames to Tower Bridge. A tilted camera over a map of the river, parks and roads; districts cut into blocks by straight streets, built up as terraces round yards (or offices filling them, in the City), all as prisms drawn far to near at the game's pixel size. The landmarks are prisms too, taller than life so they read, the floodlit ones gold. Lit windows are scattered on the walls; a few are left dark, and the red warning lights on towers and cranes dimmed, for the game to switch on and off, and the main roads' stretches that can be seen are written out as paths for its traffic. Also draws the low cloud, which tiles both ways |
 | `ui-icons.py` | `ui/evidence-box-icon.png`, `ui/notebook.png`, `ui/fullscreen-{enter,exit}.png`, `ui/cursor-{arrow,hand}{,@2x}.png` | 2D: the HUD buttons' 32px icons, filled in a palette and auto-outlined; the mouse cursors, drawn from text maps at 16px and saved at 2x and 4x |
 | `app-icons.py` | `public/icons/icon-{192,512}.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `public/favicon.{ico,png}` | The installed game's icons: the first frame of Frank's talking portrait, scaled up by whole pixels onto the splash screen's night blue (the maskable one smaller, inside the middle 80% that Android keeps). The favicon is just his face from the sprite sheet, facing forward, which still reads at 16px |
 | `item-sprites.py` | `objects/beer.png`, `toy-car.png`, `cassette.png`, `key.png`, `lighter.png`, `newspaper.png` | 2D: small sprites of things Frank can carry (and the platform's newspaper), from character maps, auto-outlined |
@@ -26,7 +27,7 @@ OpenCV and Pillow do the image work.
 ## Running
 
 ```bash
-tools/backgrounds/build.sh living-room   # or: hallway, kitchen, bedroom, street, exterior <photo>, icons, items, body, soco, neighbour, pedestrians, eyes, portraits
+tools/backgrounds/build.sh living-room   # or: hallway, kitchen, bedroom, street, exterior <photo>, london, icons, app-icons, items, body, soco, neighbour, pedestrians, eyes, portraits
 ```
 
 The first run sets up a Python environment in `tools/backgrounds/.venv` (needs `python3`). Each

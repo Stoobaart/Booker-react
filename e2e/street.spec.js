@@ -34,8 +34,9 @@ test('clicking anywhere from the jewellers rightwards walks Frank there, and he 
   const feet = () =>
     page.locator('#player-container').evaluate((el) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight }));
 
-  // The shop sign, the pavement, the road at the screen's edge: he always stays on the pavement
-  for (const [x, y] of [[1480, 210], [1650, 640], [1850, 950]]) {
+  // The shop sign, the pavement, the road near the screen's edge (left of the fullscreen button in the
+  // corner): he always stays on the pavement
+  for (const [x, y] of [[1480, 210], [1650, 640], [1780, 950]]) {
     await page.mouse.click(x, y);
     await expect(overlay).toContainText("As much as I'd like", { timeout: 15_000 });
     const at = await feet();

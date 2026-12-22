@@ -13,6 +13,8 @@
 #                                (from their sheets as drawn, in sources/eyes/)
 #   ./build.sh portraits         the SOCO's and the neighbour's talking portraits, on the circle from Frank's and Derek's,
 #                                a blink for Frank's angry one and the neighbour's drag on her cigarette
+#   ./build.sh london            the splash screen: London at night from above, its drifting cloud, and the
+#                                windows, warning lights and traffic the game animates over it
 #   ./build.sh app-icons         the installed game's icons (Frank's portrait) and the favicon (his face from
 #                                the sprite sheet), into public/
 #   ./build.sh items             sprites for things Frank can carry (banana, beer, toy car, cassette, key, lighter,
@@ -123,6 +125,13 @@ case "$1" in
       "$OUT/portraits/portrait-frank-angry.png" "$OUT/portraits/portrait-neighbour-drag.png" \
       "$ROOT/src/assets/images/portraits/"
     ;;
+  london)
+    mkdir -p "$OUT/london"
+    $PY -I london-night.py "$OUT/london/london-night.png" "$OUT/london/london-night-cloud.png" \
+      "$ROOT/src/features/scenes/splash/data/londonLights.json" \
+      "$ROOT/src/features/scenes/splash/data/londonTraffic.json"
+    cp "$OUT/london/london-night.png" "$OUT/london/london-night-cloud.png" "$ASSETS/"
+    ;;
   app-icons)
     mkdir -p "$OUT/app-icons" "$ROOT/public/icons"
     $PY -I app-icons.py "$ROOT/src/assets/images/portraits/portrait-frank-regular.png" \
@@ -136,7 +145,7 @@ case "$1" in
     cp "$OUT"/items/*.png "$ROOT/src/assets/images/objects/"
     ;;
   *)
-    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | icons | app-icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
+    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | london | icons | app-icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
     exit 1
     ;;
 esac
