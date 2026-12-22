@@ -46,7 +46,7 @@ src/
     tutorial/         # The station tutorial: steps data, tutorialSlice, TutorialOverlay (veil, spotlight hole, typed tips)
     player/           # Frank sprite, PlayerContext, usePlayerActions, useFrankIdle (idle fidgets)
     scenes/
-      splash/                          # Title / start screen
+      splash/                          # Title / start screen: London at night from above (LondonNight: twinkling windows, traffic, drifting cloud)
       beginnings/                      # Intro scene
       greatPortlandStreetExterior/     # Street scene (rain, two-way traffic)
       greatPortlandStreetUnderground/  # Underground station platform

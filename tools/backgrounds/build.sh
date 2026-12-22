@@ -13,6 +13,8 @@
 #                                (from their sheets as drawn, in sources/eyes/)
 #   ./build.sh portraits         the SOCO's and the neighbour's talking portraits, on the circle from Frank's and Derek's,
 #                                a blink for Frank's angry one and the neighbour's drag on her cigarette
+#   ./build.sh london            the splash screen: London at night from above, its drifting cloud, and the
+#                                windows, warning lights and traffic the game animates over it
 #   ./build.sh items             sprites for things Frank can carry (banana, beer, toy car, cassette, key, lighter,
 #                                the pill bottle and the victim's work pass)
 #                                and the newspaper on the platform's bench
@@ -121,13 +123,20 @@ case "$1" in
       "$OUT/portraits/portrait-frank-angry.png" "$OUT/portraits/portrait-neighbour-drag.png" \
       "$ROOT/src/assets/images/portraits/"
     ;;
+  london)
+    mkdir -p "$OUT/london"
+    $PY -I london-night.py "$OUT/london/london-night.png" "$OUT/london/london-night-cloud.png" \
+      "$ROOT/src/features/scenes/splash/data/londonLights.json" \
+      "$ROOT/src/features/scenes/splash/data/londonTraffic.json"
+    cp "$OUT/london/london-night.png" "$OUT/london/london-night-cloud.png" "$ASSETS/"
+    ;;
   items)
     mkdir -p "$OUT/items"
     $PY -I item-sprites.py "$OUT/items"
     cp "$OUT"/items/*.png "$ROOT/src/assets/images/objects/"
     ;;
   *)
-    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
+    echo "usage: ./build.sh street | hallway | living-room | kitchen | bedroom | exterior <photo> | london | icons | items | body | soco | neighbour | pedestrians | eyes | portraits" >&2
     exit 1
     ;;
 esac
