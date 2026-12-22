@@ -6,5 +6,7 @@ export const MIN_HUD_TAP_PX = 56;
 export const hudIconScale = (gameScale) =>
   Math.max(2, Math.ceil(MIN_HUD_TAP_PX / (HUD_ICON_PX * gameScale)));
 
-// The buttons are drawn half as big again as that, still a whole multiple so the pixels stay even
-export const hudButtonScale = (gameScale) => Math.round(hudIconScale(gameScale) * 1.5);
+// With a mouse the buttons are drawn half as big again as that, still a whole multiple so the pixels
+// stay even; on a touch screen they stay at the icon scale, already big enough to tap
+export const hudButtonScale = (gameScale, touch = false) =>
+  touch ? hudIconScale(gameScale) : Math.round(hudIconScale(gameScale) * 1.5);

@@ -24,9 +24,15 @@ describe('hudButtonScale', () => {
     expect(hudButtonScale(1)).toBe(3);
   });
 
-  it('keeps to a whole number on a phone', () => {
+  it('keeps to a whole number with a mouse on a small window', () => {
+    const smallWindow = Math.min(844 / 1920, 390 / 980);
+    expect(Number.isInteger(hudButtonScale(smallWindow))).toBe(true);
+    expect(hudButtonScale(smallWindow)).toBeGreaterThan(hudIconScale(smallWindow));
+  });
+
+  it("doesn't make them any bigger on a touch screen, where the icon scale is big enough to tap", () => {
     const phoneLandscape = Math.min(844 / 1920, 390 / 980);
-    expect(Number.isInteger(hudButtonScale(phoneLandscape))).toBe(true);
-    expect(hudButtonScale(phoneLandscape)).toBeGreaterThan(hudIconScale(phoneLandscape));
+    expect(hudButtonScale(phoneLandscape, true)).toBe(hudIconScale(phoneLandscape));
+    expect(hudButtonScale(1, true)).toBe(2);
   });
 });

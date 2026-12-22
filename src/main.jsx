@@ -8,6 +8,8 @@ import { gameOffset } from './features/player/utils/playerMath'
 import './index.scss'
 import App from './App.jsx'
 
+const touchScreen = window.matchMedia('(pointer: coarse)');
+
 const updateGameScale = () => {
   const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 980);
   const offset = gameOffset(scale);
@@ -16,10 +18,11 @@ const updateGameScale = () => {
   style.setProperty('--game-left', `${offset.x}px`);
   style.setProperty('--game-top', `${offset.y}px`);
   style.setProperty('--hud-icon-scale', hudIconScale(scale));
-  style.setProperty('--hud-button-scale', hudButtonScale(scale));
+  style.setProperty('--hud-button-scale', hudButtonScale(scale, touchScreen.matches));
 };
 updateGameScale();
 window.addEventListener('resize', updateGameScale);
+touchScreen.addEventListener('change', updateGameScale);
 
 store.subscribe(() => {
   const state = store.getState();
