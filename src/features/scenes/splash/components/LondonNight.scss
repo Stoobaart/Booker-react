@@ -1,0 +1,55 @@
+.london-night {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: fadeIn 1s;
+
+  &__city {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  // Low cloud drifting over the city, a pixel at a time; the cloud art tiles both ways
+  &__cloud {
+    position: absolute;
+    inset: 0;
+    background-image: var(--cloud);
+    background-size: 1920px 980px;
+    background-repeat: repeat;
+    image-rendering: pixelated;
+    animation: london-cloud-drift 480s steps(960) infinite;
+
+    &--high {
+      opacity: 0.65;
+      transform: scaleY(-1);
+      background-position: 700px 0;
+      animation-duration: 300s;
+      animation-name: london-cloud-drift-high;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes london-cloud-drift {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: 1920px;
+  }
+}
+
+@keyframes london-cloud-drift-high {
+  from {
+    background-position-x: 700px;
+  }
+  to {
+    background-position-x: 2620px;
+  }
+}

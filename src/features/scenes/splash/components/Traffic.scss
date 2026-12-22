@@ -1,0 +1,47 @@
+.traffic {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  &__car {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 2px;
+    offset-path: var(--path);
+    offset-rotate: 0deg;
+    animation: traffic-drive var(--duration) var(--delay) linear infinite;
+
+    &--head {
+      background: #fffaf0;
+      box-shadow: 0 0 3px #fff2c8;
+    }
+
+    &--tail {
+      background: #ff3b2a;
+      box-shadow: 0 0 3px #ff2a1a;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      display: none;
+    }
+  }
+}
+
+// Fades in and out at the ends, where the road goes behind something
+@keyframes traffic-drive {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  6%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
