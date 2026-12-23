@@ -372,7 +372,7 @@ describe('DeductionBoard', () => {
         tie('note:flat-kitchen-birthday-cake', 'note:flat-bedroom-computer');
         tie('deduction:planning-for-the-future', 'deduction:unexplained-spending');
       });
-      const mostImportant = `${victim.son} is the most important person in the victim's life`;
+      const mostImportant = `${victim.son.toUpperCase()} is key`;
       expect(screen.queryByText(mostImportant)).toBeNull();
 
       act(() => tie('note:flat-kitchen-son-sam', 'deduction:unexplained-spending'));
