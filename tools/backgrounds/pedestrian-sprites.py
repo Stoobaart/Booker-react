@@ -48,7 +48,8 @@ def layer_masks(frame):
     hsv = np.array([colorsys.rgb_to_hsv(*p) for p in rgb.reshape(-1, 3)]).reshape(rgb.shape)
     hue, sat = hsv[..., 0] * 360, hsv[..., 1]
     seen = frame[..., 3] > 0
-    coat = seen & (hue >= COAT_HUES[0]) & (hue <= COAT_HUES[1]) & (sat > 0.15)
+    # near-black is the tights and shoes, however green its tint
+    coat = seen & (hue >= COAT_HUES[0]) & (hue <= COAT_HUES[1]) & (sat > 0.15) & (hsv[..., 2] > 0.1)
     # the trousers and shoes have a few greyish greens too: nothing below the hem is coat
     coat[hem_row(coat & (sat > 0.5)) + 1:] = False
     umbrella = seen & (hue >= UMBRELLA_HUES[0]) & (hue <= UMBRELLA_HUES[1]) & (sat > 0.25)

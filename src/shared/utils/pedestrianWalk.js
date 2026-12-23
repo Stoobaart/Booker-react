@@ -7,6 +7,13 @@ export const PIXEL_HEIGHT = 2717 / 6 / 100;
 const between = (random, [min, max]) => min + random() * (max - min);
 const pick = (random, list) => list[Math.floor(random() * list.length)];
 
+// weights: how often each is picked, relative to the others
+const pickWeighted = (random, list, weights) => {
+  let left = random() * weights.reduce((sum, w) => sum + w, 0);
+  const i = weights.findIndex((w) => (left -= w) < 0);
+  return list[i === -1 ? list.length - 1 : i];
+};
+
 // street: { width, offstage, lane: [top, bottom], bounds, obstacles, speed: [min, max] px/ms }.
 // From off one end to off the other, round the obstacles, on a lane picked at each end.
 export const planCrossing = (street, random = Math.random) => {
@@ -22,10 +29,11 @@ export const planCrossing = (street, random = Math.random) => {
   };
 };
 
-export const pickLook = (types, coats, umbrellas, random = Math.random) => ({
+// umbrellaWeights: how often each umbrella is picked; even if left out
+export const pickLook = (types, coats, umbrellas, random = Math.random, umbrellaWeights = umbrellas.map(() => 1)) => ({
   type: pick(random, types),
   coat: pick(random, coats),
-  umbrella: pick(random, umbrellas),
+  umbrella: pickWeighted(random, umbrellas, umbrellaWeights),
 });
 
 // depth: { top, bottom, scale, backScale }, Frank's for the scene, so they're his size where he'd be

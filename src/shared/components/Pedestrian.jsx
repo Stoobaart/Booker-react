@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePlayerBehindElement } from "../../features/player/hooks/usePlayerBehind";
-import { coatColors, umbrellaColors } from "../data/pedestrianColors";
+import { coatColors, umbrellaColors, umbrellaWeights } from "../data/pedestrianColors";
 import {
   PIXEL_HEIGHT,
   PIXEL_WIDTH,
@@ -28,7 +28,7 @@ const Pedestrian = ({ street, types, delay = 0 }) => {
   useEffect(() => {
     if (crossing) return;
     const timeout = setTimeout(() => {
-      setCrossing({ ...planCrossing(street), look: pickLook(types, coatColors, umbrellaColors), leg: 0 });
+      setCrossing({ ...planCrossing(street), look: pickLook(types, coatColors, umbrellaColors, Math.random, umbrellaWeights), leg: 0 });
     }, wait);
     return () => clearTimeout(timeout);
   }, [crossing, wait, street, types]);

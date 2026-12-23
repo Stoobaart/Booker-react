@@ -43,6 +43,18 @@ describe("pickLook", () => {
     const look = pickLook(["man", "woman"], ["black", "beige"], ["red", "blue"], sequence(0.99, 0, 0.6));
     expect(look).toEqual({ type: "woman", coat: "black", umbrella: "blue" });
   });
+
+  it("picks umbrellas by their weights", () => {
+    const umbrellas = ["black", "red", "blue"];
+    const weights = [65, 20, 15];
+    const umbrellaAt = (r) => pickLook(["man"], ["beige"], umbrellas, sequence(0, 0, r), weights).umbrella;
+    expect(umbrellaAt(0)).toBe("black");
+    expect(umbrellaAt(0.64)).toBe("black");
+    expect(umbrellaAt(0.66)).toBe("red");
+    expect(umbrellaAt(0.86)).toBe("blue");
+    expect(umbrellaAt(0.999)).toBe("blue");
+  });
+
 });
 
 describe("timing", () => {
