@@ -6,6 +6,11 @@
   --hud-pixel: calc(1px * var(--hud-button-scale, 3));
 }
 
+// Nothing to click while someone's lines are up, and they'd cover the speech
+#root:has(.talk-overlay, .npc-dialogue-portraits__speech) .hud-button {
+  visibility: hidden;
+}
+
 .hud-button {
   position: fixed;
   top: 20px;
