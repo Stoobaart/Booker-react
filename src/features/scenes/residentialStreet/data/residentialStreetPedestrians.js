@@ -1,4 +1,5 @@
 import pedestrianManSprite from "../../../../assets/images/sprites/pedestrian-man.png";
+import pedestrianWomanSprite from "../../../../assets/images/sprites/pedestrian-woman.png";
 import { FRANK_SCALE, STREET_WIDTH, obstacles } from "./residentialStreetObjects";
 import residentialStreetNPCs from "./residentialStreetNPCs";
 
@@ -9,6 +10,7 @@ const npcFootprints = new Set(residentialStreetNPCs.map((npc) => npc.footprint))
 // stride: sheet pixels walked in one cycle of its frames; scale: their size next to Frank's
 export const pedestrianTypes = [
   { id: "man", sprite: pedestrianManSprite, frames: 8, frameWidth: 60, frameHeight: 96, stride: 64, scale: 0.92 },
+  { id: "woman", sprite: pedestrianWomanSprite, frames: 8, frameWidth: 60, frameHeight: 96, stride: 64, scale: 0.88 },
 ];
 
 export const pedestrianStreet = {

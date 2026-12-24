@@ -16,3 +16,6 @@ export const umbrellaColors = [
   "brightness(1)", // white
   "sepia(1) hue-rotate(80deg) saturate(2) brightness(0.6)", // green
 ];
+
+// How often each umbrella colour is picked, in step with umbrellaColors: black is by far the most common
+export const umbrellaWeights = [65, 7, 7, 7, 7, 7];

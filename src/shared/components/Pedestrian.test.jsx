@@ -1,6 +1,6 @@
 import { act, render } from "@testing-library/react";
 import Pedestrian from "./Pedestrian";
-import { coatColors, umbrellaColors } from "../data/pedestrianColors";
+import { coatColors, umbrellaColors, umbrellaWeights } from "../data/pedestrianColors";
 import { usePlayerBehindElement } from "../../features/player/hooks/usePlayerBehind";
 import { cycleTime } from "../utils/pedestrianWalk";
 
@@ -88,6 +88,12 @@ describe("Pedestrian", () => {
     expect(layer("body").style.backgroundImage).toContain("woman.png");
     expect(layer("coat").style.filter).toBe(coatColors.at(-1));
     expect(layer("umbrella").style.filter).toBe(umbrellaColors.at(-1));
+  });
+
+  it("mostly carries a black umbrella", () => {
+    expect(umbrellaColors[0]).toBe("brightness(0.25)");
+    expect(umbrellaWeights[0] / umbrellaWeights.reduce((sum, w) => sum + w, 0)).toBeCloseTo(0.65);
+    expect(umbrellaWeights).toHaveLength(umbrellaColors.length);
   });
 
   it("is drawn at its type's scale, its walk cycle keeping pace", async () => {
