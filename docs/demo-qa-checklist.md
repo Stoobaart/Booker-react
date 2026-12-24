@@ -5,7 +5,7 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 ## P1: before the demo ships
 
 - [x] **Station street's left exit:** clicking the far-left pavement walks Frank to the edge and nothing happens; only clicks higher up work. Make the exit cover the whole pavement edge, or trigger it when Frank arrives there.
-- [ ] **Board: feedback for wrong pairings.** A string that makes nothing gets no reaction. Add a Frank line ("Doesn't tell me anything") or have the string go slack.
+- [x] **Board: feedback for wrong pairings.** A string that makes nothing gets no reaction. Add a Frank line ("Doesn't tell me anything") or have the string go slack.
 - [ ] **Board: accept the obvious pairs, or explain why not.** These made nothing, and players will try them first:
   - bills + cake
   - Financial hardship + Extravagant gifts

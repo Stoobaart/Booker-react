@@ -1,4 +1,4 @@
-import { connectionIdFor, deductionInputs, looseStrings, stringMaking } from './deductionStrings';
+import { connectionIdFor, deductionInputs, looseStrings, makesDeduction, stringMaking } from './deductionStrings';
 
 const strings = (...pairs) => pairs.map(([a, b]) => ({ id: connectionIdFor(a, b), from: a, to: b }));
 const two = { from: 'note:a', to: 'note:b' };
@@ -45,6 +45,28 @@ describe('deductionStrings', () => {
     it("counts a deduction's strings only while its post-it is on the board", () => {
       const all = strings(['note:a', 'note:b']);
       expect(ids(looseStrings(made, nodes.filter((n) => n.id !== 'deduction:three'), all))).toEqual(ids(all));
+    });
+  });
+
+  describe('makesDeduction', () => {
+    const [ab, bc, ax, cx] = strings(['note:a', 'note:b'], ['note:b', 'note:c'], ['note:a', 'note:x'], ['note:c', 'note:x']);
+
+    it('is true for the string between the two things of a deduction', () => {
+      expect(makesDeduction([two], [], ab)).toBe(true);
+    });
+
+    it("is false for a string between things that make nothing", () => {
+      expect(makesDeduction([two], [], ax)).toBe(false);
+    });
+
+    it('is false for the first strings towards a deduction of three things, true for the one that joins them all', () => {
+      expect(makesDeduction([three], [], ab)).toBe(false);
+      expect(makesDeduction([three], [ab], bc)).toBe(true);
+    });
+
+    it("is false for another string between the things of a deduction already up", () => {
+      expect(makesDeduction([three], [ab, bc], cx)).toBe(false);
+      expect(makesDeduction([three], [ab, bc], strings(['note:a', 'note:c'])[0])).toBe(false);
     });
   });
 });

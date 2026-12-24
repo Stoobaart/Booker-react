@@ -264,6 +264,66 @@ describe('DeductionBoard', () => {
       expect(nodesOf(store)[0]).toMatchObject({ x: 0.2, y: 0.5 });
     });
 
+    describe("a string that makes no deduction", () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+      });
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+      const cross = (container) => container.querySelector('.board-strings__miss');
+
+      it('shows an X for a second and a half, and the string stays', () => {
+        const { container, store } = setupPinned();
+        press(spool());
+        press(card('Derek, the station worker'));
+        press(card('Door key'));
+        expect(cross(container)).toBeInTheDocument();
+        act(() => vi.advanceTimersByTime(1499));
+        expect(cross(container)).toBeInTheDocument();
+        act(() => vi.advanceTimersByTime(1));
+        expect(cross(container)).toBeNull();
+        expect(connectionsOf(store)).toEqual([derekToKey]);
+      });
+
+      it('shows no X for a string that makes a deduction', () => {
+        const { container } = renderWithProviders(<DeductionBoard />, {
+          preloadedState: {
+            investigation: { discoveredNoteIds: ['derek-station-worker', 'newspaper-sacked-tube-worker'], isNotebookOpen: false, newNoteIds: [] },
+            inventory: { items: [], isOpen: false },
+            deduction: {
+              isBoardOpen: true,
+              boards: {
+                [CURRENT_BOARD_ID]: {
+                  nodes: [
+                    { id: 'note:derek-station-worker', kind: 'note', refId: 'derek-station-worker', x: 0.2, y: 0.5 },
+                    { id: 'note:newspaper-sacked-tube-worker', kind: 'note', refId: 'newspaper-sacked-tube-worker', x: 0.8, y: 0.5 },
+                  ],
+                  connections: [],
+                },
+              },
+            },
+          },
+        });
+        press(spool());
+        press(card('Derek, the station worker'));
+        press(card('Sacked Tube worker'));
+        expect(container.querySelector('.board-node--deduction')).toBeInTheDocument();
+        expect(cross(container)).toBeNull();
+      });
+
+      it('goes with its string if that is cut first', () => {
+        const { container, store } = setupPinned();
+        press(spool());
+        press(card('Derek, the station worker'));
+        press(card('Door key'));
+        act(() => {
+          store.dispatch({ type: 'deduction/disconnectNodes', payload: { boardId: CURRENT_BOARD_ID, connectionId: derekToKey.id } });
+        });
+        expect(cross(container)).toBeNull();
+      });
+    });
+
     it('chains another card on with a new string', () => {
       const { store } = setupPinned([derekToKey]);
       press(spool());
