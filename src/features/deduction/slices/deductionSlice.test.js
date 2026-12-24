@@ -277,6 +277,18 @@ describe('deductionSlice', () => {
       });
     });
 
+    it("asks whether he was saving, from the flat's hardship and gifts post-its", () => {
+      const FLAT = 'victims-flat';
+      const onFlat = (state, refId, x, y) => reducer(state, placeNode({ boardId: FLAT, kind: 'note', refId, x, y }));
+      const tie = (state, from, to) => reducer(state, connectNodes({ boardId: FLAT, from, to }));
+      let state = onFlat(onFlat(fresh, 'flat-hallway-bills', 0.1, 0.1), 'flat-kitchen-cupboards', 0.3, 0.1);
+      state = onFlat(onFlat(state, 'flat-kitchen-birthday-cake', 0.6, 0.1), 'flat-bedroom-computer', 0.8, 0.1);
+      state = tie(tie(state, 'note:flat-hallway-bills', 'note:flat-kitchen-cupboards'), 'note:flat-kitchen-birthday-cake', 'note:flat-bedroom-computer');
+      state = tie(state, 'deduction:financial-hardship', 'deduction:unexplained-spending');
+      expect(state.boards[FLAT].nodes.map((n) => n.id)).toContain('deduction:saving-for-gifts');
+      expect(state.madeDeductionIds).toContain('saving-for-gifts');
+    });
+
     it("can't be taken off the board by itself", () => {
       const state = reducer(connect(pinned, DEREK, PAPER), removeNode({ boardId: BOARD, nodeId: POST_IT }));
       expect(nodeIds(state)).toContain(POST_IT);
