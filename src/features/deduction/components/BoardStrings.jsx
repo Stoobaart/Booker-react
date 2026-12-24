@@ -11,6 +11,30 @@ const HANGING = [
 const NAIL = { x: 2.5, y: 2.25 };
 const HELD_LENGTH = 4;
 
+// How long the X over a string that made nothing takes to grow and fade
+export const MISS_MS = 1500;
+
+// A pixel X: red diagonals on a 9x9 grid, outlined in ink, inside an 11x11 box
+const MISS_RED = [];
+for (let i = 0; i < 9; i++) MISS_RED.push([i + 1, i + 1], [9 - i, i + 1]);
+const isRed = (x, y) => MISS_RED.some(([rx, ry]) => rx === x && ry === y);
+const MISS_INK = [];
+for (let y = 0; y < 11; y++) {
+  for (let x = 0; x < 11; x++) {
+    const nearRed = MISS_RED.some(([rx, ry]) => Math.abs(rx - x) <= 1 && Math.abs(ry - y) <= 1);
+    if (nearRed && !isRed(x, y)) MISS_INK.push([x, y]);
+  }
+}
+
+const MissCross = ({ crossRef }) => (
+  <div ref={crossRef} className="board-strings__miss" style={{ '--miss-ms': `${MISS_MS}ms` }} aria-hidden="true">
+    <svg viewBox="0 0 11 11" shapeRendering="crispEdges">
+      {MISS_INK.map(([x, y]) => <rect key={`i${x},${y}`} className="board-strings__miss-ink" x={x} y={y} width="1" height="1" />)}
+      {MISS_RED.map(([x, y]) => <rect key={`r${x},${y}`} className="board-strings__miss-red" x={x} y={y} width="1" height="1" />)}
+    </svg>
+  </div>
+);
+
 const PinHead = ({ pinRef }) => (
   <g ref={pinRef} className="board-strings__pin">
     <rect x="-0.4688em" y="-0.4688em" width="0.9375em" height="0.9375em" />
@@ -21,9 +45,11 @@ const PinHead = ({ pinRef }) => (
 // The strings on the board, drawn every frame from a rope simulation so they sag and swing.
 // held: null when not holding a string, else { from } with from null until it's tied to a node.
 // branches: strings that can't be cut, each from a node's pin to the middle of a connection ({ id, nodeId, parentId }).
-const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId, onSelect, onCut, onSpoolPress, labelFor }) => {
+// miss: { connectionId, n } while a string just tied that made nothing shows its X; n restarts it.
+const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId, miss, onSelect, onCut, onSpoolPress, labelFor }) => {
   const svgRef = useRef(null);
   const cutRef = useRef(null);
+  const missRef = useRef(null);
   const ropes = useRef(new Map());
   const elements = useRef(new Map());
 
@@ -96,6 +122,12 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
           cutRef.current.style.left = `${middle.x}px`;
           cutRef.current.style.top = `${middle.y}px`;
         }
+        if (id === miss?.connectionId && missRef.current) {
+          const middle = ropeMiddle(points);
+          missRef.current.style.left = `${middle.x}px`;
+          missRef.current.style.top = `${middle.y}px`;
+          missRef.current.style.visibility = 'visible';
+        }
       });
       const ids = new Set(active.map((s) => s.id));
       [...ropes.current.keys()].forEach((id) => ids.has(id) || ropes.current.delete(id));
@@ -103,7 +135,7 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [connections, branches, held, heldId, hangingCount, pointerRef, selectedId]);
+  }, [connections, branches, held, heldId, hangingCount, pointerRef, selectedId, miss]);
 
   const handleSpool = (e) => {
     e.stopPropagation();
@@ -129,6 +161,7 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
   );
 
   const selected = connections.find((c) => c.id === selectedId);
+  const missed = miss && connections.some((c) => c.id === miss.connectionId);
 
   return (
     <>
@@ -166,6 +199,7 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
           <PinHead />
         </svg>
       </svg>
+      {missed && <MissCross key={miss.n} crossRef={missRef} />}
       {selected && (
         <button
           ref={cutRef}

@@ -218,6 +218,55 @@ test.describe('the deductions board', () => {
       await expect(page.getByRole('dialog', { name: 'Deductions' })).toBeVisible();
     });
 
+    test('shows a red X on the middle of a string that makes nothing, which grows and fades, and keeps the string', async ({ page }) => {
+      const derek = await pinNote(page, 'Derek, the station worker', 0.2, 0.3);
+      const dialog = page.getByRole('dialog', { name: 'Deductions' });
+      const board = dialog.getByLabel('Great Portland St board');
+      await dialog.getByRole('tab', { name: 'Evidence' }).click();
+      await drag(page, await centreOf(dialog.getByRole('listitem', { name: 'Door key' })), await boardPoint(board, 0.8, 0.3));
+      await page.getByRole('button', { name: 'Red string' }).click();
+      await derek.click();
+      await board.locator('.board-node', { hasText: 'Door key' }).click();
+      const tiedAt = Date.now();
+
+      const cross = page.locator('.board-strings__miss');
+      await expect(cross).toBeVisible();
+      const middle = () => page.locator('.board-strings__hit').evaluate((path) => {
+        const p = path.getPointAtLength(path.getTotalLength() / 2);
+        const ctm = path.getScreenCTM();
+        return { x: p.x * ctm.a + ctm.e, y: p.y * ctm.d + ctm.f };
+      });
+      await expect(async () => {
+        const [at, mid] = [await centreOf(cross), await middle()];
+        expect(Math.hypot(at.x - mid.x, at.y - mid.y)).toBeLessThan(12);
+      }).toPass({ timeout: 1_000 });
+
+      const look = () => cross.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { scale: new DOMMatrix(style.transform).a, opacity: Number(style.opacity) };
+      });
+      const early = await look();
+      await page.waitForTimeout(500);
+      const grown = await look();
+      expect(grown.scale).toBeGreaterThan(early.scale);
+      await expect.poll(async () => (await look()).opacity, { timeout: 1_500 }).toBeLessThan(0.5);
+
+      await expect(cross).toHaveCount(0, { timeout: 1_500 });
+      expect(Date.now() - tiedAt).toBeGreaterThan(1_400);
+      await expect(page.locator('.board-strings [data-connection-id]')).toHaveCount(1);
+    });
+
+    test('shows no X on a string that makes a deduction', async ({ page }) => {
+      const derek = await pinNote(page, 'Derek, the station worker', 0.2, 0.3);
+      const paper = await pinNote(page, 'Sacked Tube worker', 0.8, 0.3);
+      await page.getByRole('button', { name: 'Red string' }).click();
+      await derek.click();
+      await paper.click();
+      await expect(page.locator('.board-node--deduction')).toHaveCount(1);
+      await page.waitForTimeout(300);
+      await expect(page.locator('.board-strings__miss')).toHaveCount(0);
+    });
+
     test('cuts a string clicked on, with its X', async ({ page }) => {
       const derek = await pinNote(page, 'Derek, the station worker', 0.2, 0.3);
       const paper = await pinNote(page, 'Sacked Tube worker', 0.8, 0.3);

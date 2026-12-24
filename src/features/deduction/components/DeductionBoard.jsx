@@ -18,11 +18,11 @@ import { investigationNotes } from '../../investigation/data/investigationNotes'
 import { inventoryItems } from '../../inventory/data/items';
 import { boards, boardForScene, canPinOn } from '../data/boards';
 import deductions, { deductionsById } from '../data/deductions';
-import { looseStrings, stringMaking } from '../utils/deductionStrings';
+import { connectionIdFor, looseStrings, makesDeduction, stringMaking } from '../utils/deductionStrings';
 import { clampToBoard, innerBox, isInside, toFraction, toLocal } from '../utils/boardMath';
 import BoardSidebar from './BoardSidebar';
 import BoardNode from './BoardNode';
-import BoardStrings from './BoardStrings';
+import BoardStrings, { MISS_MS } from './BoardStrings';
 import { useToggleSound } from '../../../shared/hooks/useToggleSound';
 import woodenDrawerSfx from '../../../assets/sfx/wooden-drawer.wav';
 import './DeductionBoard.scss';
@@ -57,6 +57,8 @@ const OpenBoard = () => {
   // A string picked up: { from } with from null until it's tied to a node
   const [held, setHeld] = useState(null);
   const [selectedString, setSelectedString] = useState(null);
+  // A string just tied that made no deduction: { connectionId, n }, while its X shows
+  const [miss, setMiss] = useState(null);
   // Read each frame by the strings, in board px
   const pointerRef = useRef({ x: 0, y: 0 });
 
@@ -124,9 +126,21 @@ const OpenBoard = () => {
       setHeld({ from: node.id });
       return;
     }
-    if (node.id !== held.from) dispatch(connectNodes({ boardId: board.id, from: held.from, to: node.id }));
+    const id = connectionIdFor(held.from, node.id);
+    if (node.id !== held.from && !connections.some((c) => c.id === id)) {
+      const strung = { id, from: held.from, to: node.id };
+      dispatch(connectNodes({ boardId: board.id, from: held.from, to: node.id }));
+      const boardDeductions = deductions.filter((d) => d.boardId === board.id);
+      if (!makesDeduction(boardDeductions, connections, strung)) setMiss((m) => ({ connectionId: id, n: (m?.n ?? 0) + 1 }));
+    }
     setHeld(null);
   };
+
+  useEffect(() => {
+    if (!miss) return undefined;
+    const timer = setTimeout(() => setMiss(null), MISS_MS);
+    return () => clearTimeout(timer);
+  }, [miss]);
 
   useEffect(() => {
     if (!held && !selectedString) return undefined;
@@ -216,6 +230,7 @@ const OpenBoard = () => {
     setDrag(null);
     setHeld(null);
     setSelectedString(null);
+    setMiss(null);
   };
 
   // Pressing anywhere else lets go of a held string or deselects one; only a press that does neither can close the board
@@ -306,6 +321,7 @@ const OpenBoard = () => {
               held={held}
               pointerRef={pointerRef}
               selectedId={selectedString}
+              miss={miss}
               onSelect={setSelectedString}
               onCut={(id) => {
                 dispatch(disconnectNodes({ boardId: board.id, connectionId: id }));

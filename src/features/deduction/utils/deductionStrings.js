@@ -32,3 +32,9 @@ export const looseStrings = (deductions, nodes, connections) => {
   const made = deductions.filter((d) => pinned.has(`deduction:${d.id}`)).map((d) => new Set(deductionInputs(d)));
   return connections.filter((c) => !made.some((inputs) => inputs.has(c.from) && inputs.has(c.to)));
 };
+
+// Whether tying this new string puts up a post-it that wasn't up before
+export const makesDeduction = (deductions, connections, connection) => {
+  const after = [...connections, connection];
+  return deductions.some((d) => stringMaking(d, connections) === null && stringMaking(d, after) !== null);
+};
