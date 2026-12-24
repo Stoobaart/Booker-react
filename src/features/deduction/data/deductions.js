@@ -50,6 +50,14 @@ const deductions = [
     to: "note:flat-bedroom-computer",
   },
   {
+    id: "saving-for-gifts",
+    boardId: "victims-flat",
+    // A question, not a verdict: he was broke, yet spent big
+    text: "Was he saving for these?",
+    from: "deduction:financial-hardship",
+    to: "deduction:unexplained-spending",
+  },
+  {
     id: "possible-suicide",
     boardId: "victims-flat",
     text: "Suicide",

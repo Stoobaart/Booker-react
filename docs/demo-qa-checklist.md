@@ -6,10 +6,10 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 
 - [x] **Station street's left exit:** clicking the far-left pavement walks Frank to the edge and nothing happens; only clicks higher up work. Make the exit cover the whole pavement edge, or trigger it when Frank arrives there.
 - [x] **Board: feedback for wrong pairings.** A string that makes nothing gets no reaction. Add a Frank line ("Doesn't tell me anything") or have the string go slack.
-- [ ] **Board: accept the obvious pairs, or explain why not.** These made nothing, and players will try them first:
-  - bills + cake
-  - Financial hardship + Extravagant gifts
-  - Extravagant gifts + Halden robbery
+- [x] **Board: the obvious pairs.** Players will try these first:
+  - bills + cake: no deduction; "Financial hardship" and "Extravagant gifts" already say it, and the X now answers it.
+  - Financial hardship + Extravagant gifts: "Was he saving for these?", a question rather than a verdict.
+  - Extravagant gifts + Halden robbery: deliberately no deduction. Tying Martin to the robbery is too big a jump for a careful detective after one evening, and too on the nose; the player should make that leap themselves. Watch whether testers read the X here as "he isn't involved".
 - [ ] **Board: stop post-its landing on other cards.** New post-its appear over the notes that made them; two landed on exactly the same spot, hiding one; notes dropped near the edge get pushed onto other cards. Place new ones in free space.
 - [ ] **Board: clearing space shouldn't lose deductions.** Moving an input off the board cuts its string and deletes the deduction.
 - [ ] **Show when the flat is finished.** Once the key deductions are made, have Frank say it's time for the station.

@@ -227,32 +227,44 @@ test.describe('the deductions board', () => {
       await page.getByRole('button', { name: 'Red string' }).click();
       await derek.click();
       await board.locator('.board-node', { hasText: 'Door key' }).click();
-      const tiedAt = Date.now();
 
       const cross = page.locator('.board-strings__miss');
-      await expect(cross).toBeVisible();
-      const middle = () => page.locator('.board-strings__hit').evaluate((path) => {
-        const p = path.getPointAtLength(path.getTotalLength() / 2);
+      // On the first frame it shows, as it only lasts a second and a half: where it is against the string's middle,
+      // and its animation, paused and sampled, so a slow machine can't miss it
+      const measured = await page.waitForFunction(() => {
+        const el = document.querySelector('.board-strings__miss');
+        if (!el || getComputedStyle(el).visibility !== 'visible') return null;
+        const path = document.querySelector('.board-strings__hit');
+        // The rope's middle as the board works it out, from the points the path is drawn through (rounded to px)
+        const points = path.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g).map((xy) => xy.split(' ').map(Number));
+        const before = points[Math.ceil(points.length / 2) - 1];
+        const after = points[Math.floor(points.length / 2)];
+        const p = { x: (before[0] + after[0]) / 2, y: (before[1] + after[1]) / 2 };
         const ctm = path.getScreenCTM();
-        return { x: p.x * ctm.a + ctm.e, y: p.y * ctm.d + ctm.f };
-      });
-      await expect(async () => {
-        const [at, mid] = [await centreOf(cross), await middle()];
-        expect(Math.hypot(at.x - mid.x, at.y - mid.y)).toBeLessThan(12);
-      }).toPass({ timeout: 1_000 });
+        const box = el.getBoundingClientRect();
+        const [animation] = el.getAnimations();
+        animation.pause();
+        const at = (time) => {
+          animation.currentTime = time;
+          const style = getComputedStyle(el);
+          return { scale: new DOMMatrix(style.transform).a, opacity: Number(style.opacity) };
+        };
+        const samples = { start: at(0), grown: at(600), end: at(1500) };
+        animation.play();
+        return {
+          off: Math.hypot(box.left + box.width / 2 - (p.x * ctm.a + ctm.e), box.top + box.height / 2 - (p.y * ctm.d + ctm.f)),
+          duration: animation.effect.getComputedTiming().duration,
+          ...samples,
+        };
+      }, null, { polling: 'raf' });
+      const seen = await measured.jsonValue();
+      expect(seen.off).toBeLessThan(3);
+      expect(seen.duration).toBe(1500);
+      expect(seen.grown.scale).toBeGreaterThan(seen.start.scale);
+      expect(seen.start.opacity).toBe(1);
+      expect(seen.end.opacity).toBe(0);
 
-      const look = () => cross.evaluate((el) => {
-        const style = getComputedStyle(el);
-        return { scale: new DOMMatrix(style.transform).a, opacity: Number(style.opacity) };
-      });
-      const early = await look();
-      await page.waitForTimeout(500);
-      const grown = await look();
-      expect(grown.scale).toBeGreaterThan(early.scale);
-      await expect.poll(async () => (await look()).opacity, { timeout: 1_500 }).toBeLessThan(0.5);
-
-      await expect(cross).toHaveCount(0, { timeout: 1_500 });
-      expect(Date.now() - tiedAt).toBeGreaterThan(1_400);
+      await expect(cross).toHaveCount(0, { timeout: 5_000 });
       await expect(page.locator('.board-strings [data-connection-id]')).toHaveCount(1);
     });
 
