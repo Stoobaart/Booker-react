@@ -64,6 +64,7 @@ function GreatPortlandStreetExterior() {
       description: "Walk along the street",
       position: { x: "0rem", y: "0rem" },
       size: { width: "6rem", height: "980px" },
+      zIndex: 2,
       walkTo: { x: "48px", y: "640px" },
       to: "/residential-street",
     },
@@ -101,6 +102,7 @@ function GreatPortlandStreetExterior() {
             description={nav.description}
             position={nav.position}
             size={nav.size}
+            zIndex={nav.zIndex}
             walkTo={nav.walkTo}
             to={nav.to}
           />
