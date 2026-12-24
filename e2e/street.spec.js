@@ -53,6 +53,15 @@ test('clicking anywhere from the jewellers rightwards walks Frank there, and he 
   await expect(page).toHaveURL(/great-portland-street-exterior$/);
 });
 
+test('clicking the pavement at the far left of the street leaves for the residential street', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, leftStationSave);
+  await page.goto('/great-portland-street-exterior');
+
+  await page.mouse.click(40, 640);
+  await expect(page).toHaveURL(/\/residential-street$/, { timeout: 15_000 });
+});
+
 // clicks through the neighbour's lines till her options come back or she ends the chat; returns all that was said
 const clickThroughChat = async (page) => {
   const speech = page.locator('.npc-dialogue-portraits__speech');
