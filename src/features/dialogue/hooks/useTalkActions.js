@@ -1,4 +1,5 @@
 import { useReducer, useRef, useCallback } from 'react';
+import { useT } from '../../i18n/hooks/useLanguage';
 
 const initialState = {
   sceneSequenceTracker: 0,
@@ -48,6 +49,7 @@ const reducer = (state, action) => {
 
 const useTalkActions = () => {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const t = useT();
 
   const typeWriterInterval = useRef(null);
   const typeWriterTimeout = useRef(null);
@@ -89,11 +91,12 @@ const useTalkActions = () => {
     }, timeToType);
   }, []);
 
+  // Lines come as locale keys; they're put into words as they're given, so the typing counts the right letters
   const setLinesAndSpeak = useCallback((newLines, onSpoken) => {
-    lines.current = newLines;
+    lines.current = newLines.map((line) => ({ ...line, line: t(line.line) }));
     onEnd.current = onSpoken ?? null;
     speak();
-  }, [speak]);
+  }, [speak, t]);
 
   const runNextStep = useCallback(() => {
     if (typeWriterInterval.current) {

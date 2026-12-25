@@ -9,6 +9,7 @@ import {
   selectNewNote,
 } from '../slices/investigationSlice';
 import { selectTutorialHoldsToast } from '../../tutorial/slices/tutorialSlice';
+import { useT } from '../../i18n/hooks/useLanguage';
 import './NoteToast.scss';
 
 export const NOTE_TOAST_MS = 4000;
@@ -17,12 +18,12 @@ export const NOTE_TOAST_MS = 4000;
 const toastFor = (note, investigation) => {
   if (note) {
     // clicking opens the notebook, where all of them are
-    return { key: `note:${note.id}`, label: 'Note added', title: note.title, dismiss: dismissNewNote, clear: dismissAllNewNotes };
+    return { key: `note:${note.id}`, label: 'ui.toast.noteAdded', title: note.title, dismiss: dismissNewNote, clear: dismissAllNewNotes };
   }
   if (investigation) {
     return {
       key: `investigation:${investigation.id}`,
-      label: 'New case notes',
+      label: 'ui.toast.newCaseNotes',
       title: investigation.name,
       dismiss: dismissNewInvestigation,
       tabId: investigation.id,
@@ -33,6 +34,7 @@ const toastFor = (note, investigation) => {
 
 const NoteToast = () => {
   const dispatch = useDispatch();
+  const t = useT();
   const note = useSelector(selectNewNote);
   const investigation = useSelector(selectNewInvestigation);
   // The tutorial keeps it up while it points at it
@@ -58,8 +60,8 @@ const NoteToast = () => {
   return (
     <div role="status">
       <button key={toast.key} className="note-toast" onClick={handleClick}>
-        <span className="note-toast__label">{toast.label}</span>
-        <span className="note-toast__title">{toast.title}</span>
+        <span className="note-toast__label">{t(toast.label)}</span>
+        <span className="note-toast__title">{t(toast.title)}</span>
       </button>
     </div>
   );

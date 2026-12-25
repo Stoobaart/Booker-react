@@ -4,6 +4,7 @@ import { renderWithProviders } from '../../../../test/renderWithProviders';
 import GreatPortlandStreetExterior from './GreatPortlandStreetExterior';
 import { firstExitLines, wrongWayLines } from '../data/greatPortlandStreetExteriorLines';
 import { MS_PER_LETTER } from '../../../dialogue/hooks/useTalkActions';
+import { en } from '../../../../test/english';
 
 vi.mock('../../../../shared/hooks/useMusic', () => ({ default: vi.fn() }));
 vi.mock('../../../player/components/Frank', () => ({ default: () => null }));
@@ -17,7 +18,7 @@ const renderStreet = (storyProgress) =>
   );
 
 // Long enough for the pause before Frank speaks and for his first line to type out
-const firstLineTyped = 600 + firstExitLines[0].line.length * MS_PER_LETTER + 300;
+const firstLineTyped = 600 + en(firstExitLines[0].line).length * MS_PER_LETTER + 300;
 
 describe('GreatPortlandStreetExterior', () => {
   beforeEach(() => {
@@ -31,22 +32,22 @@ describe('GreatPortlandStreetExterior', () => {
   it('has Frank say why he is here the first time he leaves the station', () => {
     const { store } = renderStreet({ arrivedAtStation: true, barrierReleased: true });
     act(() => vi.advanceTimersByTime(firstLineTyped));
-    expect(screen.getByText(firstExitLines[0].line)).toBeInTheDocument();
+    expect(screen.getByText(en(firstExitLines[0].line))).toBeInTheDocument();
     expect(store.getState().game.storyProgress.leftStation).toBe(true);
   });
 
   it('stays quiet when he has been out before', () => {
     renderStreet({ arrivedAtStation: true, barrierReleased: true, leftStation: true });
     act(() => vi.advanceTimersByTime(firstLineTyped));
-    expect(screen.queryByText(firstExitLines[0].line)).not.toBeInTheDocument();
+    expect(screen.queryByText(en(firstExitLines[0].line))).not.toBeInTheDocument();
   });
 
   it('has Frank turn back from the right-hand side of the street', () => {
     const { container, player } = renderStreet({ arrivedAtStation: true, barrierReleased: true, leftStation: true });
     fireEvent.click(container.querySelector('#to-regents-park'));
-    act(() => vi.advanceTimersByTime(wrongWayLines[0].line.length * MS_PER_LETTER + 300));
+    act(() => vi.advanceTimersByTime(en(wrongWayLines[0].line).length * MS_PER_LETTER + 300));
     expect(player.walkTo).toHaveBeenCalled();
-    expect(screen.getByText(wrongWayLines[0].line)).toBeInTheDocument();
+    expect(screen.getByText(en(wrongWayLines[0].line))).toBeInTheDocument();
   });
 
   it("keeps the wrong way out of reach until Frank's first lines have begun", () => {

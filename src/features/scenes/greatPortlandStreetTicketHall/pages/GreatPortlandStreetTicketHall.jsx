@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/hooks/useLanguage";
 import { useLocation } from "react-router-dom";
 import "./GreatPortlandStreetTicketHall.scss";
 import WalkArea from "../../../../shared/components/WalkArea";
@@ -25,6 +26,7 @@ import { reportTutorialAction } from "../../../tutorial/slices/tutorialSlice";
 const derek = greatPortlandStreetTicketHallNPCs.find((npc) => npc.id === "station-worker");
 
 function GreatPortlandStreetTicketHall() {
+  const t = useT();
   const dispatch = useDispatch();
   const location = useLocation();
   const fromExterior =
@@ -61,7 +63,7 @@ function GreatPortlandStreetTicketHall() {
         <StreetDoorway {...streetDoorway} />
         <img
           src={GreatPortlandStreetTicketHallImage}
-          alt="Great Portland Street ticket hall"
+          alt={t("ui.backgrounds.ticketHall")}
         />
       </section>
 

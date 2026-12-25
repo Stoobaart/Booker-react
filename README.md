@@ -41,6 +41,7 @@ src/
     deduction/        # The deductions cork board: deductionSlice, DeductionBoard, BoardSidebar, BoardNode, boardMath, deductions data
     dialogue/         # TalkOverlay, useTalkActions, dialogueSlice (talk options heard)
     game/             # gameSlice (scene, position, storyProgress)
+    i18n/             # Languages: locales/en and locales/it (every word of text), LanguageProvider, LanguagePicker, translate, detectLanguage
     inventory/        # inventorySlice, the evidence box (Inventory UI)
     investigation/    # Frank's notebook: note definitions, investigationSlice, Notebook, NoteToast, useInspect
     tutorial/         # The station tutorial: steps data, tutorialSlice, TutorialOverlay (veil, spotlight hole, typed tips)
@@ -83,6 +84,14 @@ Game state is persisted via Redux subscriptions to localStorage, creating an aut
 The game can be installed as an app (Chrome or Edge's install button, Safari's Add to Dock or Add to Home Screen): `public/manifest.webmanifest` opens it fullscreen, with Frank's portrait as its icon.
 
 In development (`npm run dev`), the splash screen also offers "Start from…": start points (`features/game/data/startPoints.js`) that load a ready-made save for a set point in the story, such as the flat's hallway as Frank first arrives, so a later scene can be tested without playing up to it. They replace the current save, and aren't in the built game.
+
+## Languages
+
+The game is in English and Italian. All its text is in `src/features/i18n/locales/<language>/`; the game's data holds keys into it (`"notes.flat-hallway-bills.title"`), never words, and components turn them into text with `t()` from `useT()` as they show them, so saves, story flags and ids are the same in every language and switching never touches progress. A key missing from a language falls back to English. Story facts (names, numbers) are `{placeholders}` filled from `data/storyVars.js`, and dates and sums written differently per language from each locale's `facts.js`.
+
+The game starts in the language the player chose on the start screen (English / Italiano, at the bottom), kept in localStorage `booker-settings`, apart from the save; until they choose, in the device's language, then the browser's, else English. Words in the scenes' art stay English: it's London. Translation decisions and what's worth a native speaker's review are in `docs/translation-notes-it.md`. `e2e/localisation.spec.js` plays the station and the flat in both languages, and switching half-way, and checks they end in the same save.
+
+To add a language: copy `locales/en/` to a new folder, translate it, add it to `locales/index.js` and `data/languages.js` (its name as its speakers write it); `locales.test.js` checks every key and placeholder is there.
 
 ## Investigation Notes
 

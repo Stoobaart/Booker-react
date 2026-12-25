@@ -1,16 +1,20 @@
 import { useState } from 'react';
+import { useT } from '../../i18n/hooks/useLanguage';
 import './BoardSidebar.scss';
 
 const TABS = [
-  { id: 'notes', name: 'Notes' },
-  { id: 'evidence', name: 'Evidence' },
+  { id: 'notes', name: 'ui.board.notes' },
+  { id: 'evidence', name: 'ui.board.evidence' },
 ];
 
 // What's found but not yet on the board; dragging an entry out pins it
 const BoardSidebar = ({ sections, items, hasNotes, hasItems, onStartDrag }) => {
+  const t = useT();
   const [tabId, setTabId] = useState('notes');
 
-  const entry = (kind, content, label, extra) => (
+  const entry = (kind, content, key, extra) => {
+    const label = t(key);
+    return (
     <li
       key={content.id}
       className={`board-sidebar__entry board-sidebar__entry--${kind}`}
@@ -21,22 +25,23 @@ const BoardSidebar = ({ sections, items, hasNotes, hasItems, onStartDrag }) => {
       {extra}
       <span className="board-sidebar__entry-title">{label}</span>
     </li>
-  );
+    );
+  };
 
   const notesPanel = () => {
-    if (!hasNotes) return <p className="board-sidebar__empty">Nothing noted down yet</p>;
-    if (sections.length === 0) return <p className="board-sidebar__empty">Every note is on the board</p>;
+    if (!hasNotes) return <p className="board-sidebar__empty">{t("ui.board.nothingNoted")}</p>;
+    if (sections.length === 0) return <p className="board-sidebar__empty">{t("ui.board.everyNoteOnBoard")}</p>;
     return sections.map((section) => (
       <section key={section.id} className="board-sidebar__section">
-        <h3>{section.name}</h3>
+        <h3>{t(section.name)}</h3>
         <ul>{section.notes.map((note) => entry('note', note, note.title))}</ul>
       </section>
     ));
   };
 
   const evidencePanel = () => {
-    if (!hasItems) return <p className="board-sidebar__empty">No evidence for this case yet</p>;
-    if (items.length === 0) return <p className="board-sidebar__empty">Everything is on the board</p>;
+    if (!hasItems) return <p className="board-sidebar__empty">{t("ui.board.noEvidence")}</p>;
+    if (items.length === 0) return <p className="board-sidebar__empty">{t("ui.board.everythingOnBoard")}</p>;
     return (
       <ul>
         {items.map((item) =>
@@ -48,19 +53,19 @@ const BoardSidebar = ({ sections, items, hasNotes, hasItems, onStartDrag }) => {
   return (
     <aside className="board-sidebar">
       <div className="board-sidebar__tabs" role="tablist">
-        {TABS.map((t) => (
+        {TABS.map((tab) => (
           <button
-            key={t.id}
+            key={tab.id}
             role="tab"
-            aria-selected={t.id === tabId}
-            className={`board-sidebar__tab${t.id === tabId ? ' board-sidebar__tab--active' : ''}`}
-            onClick={() => setTabId(t.id)}
+            aria-selected={tab.id === tabId}
+            className={`board-sidebar__tab${tab.id === tabId ? ' board-sidebar__tab--active' : ''}`}
+            onClick={() => setTabId(tab.id)}
           >
-            {t.name}
+            {t(tab.name)}
           </button>
         ))}
       </div>
-      <div className="board-sidebar__panel" role="tabpanel" aria-label={TABS.find((t) => t.id === tabId).name}>
+      <div className="board-sidebar__panel" role="tabpanel" aria-label={t(TABS.find((tab) => tab.id === tabId).name)}>
         {tabId === 'notes' ? notesPanel() : evidencePanel()}
       </div>
     </aside>

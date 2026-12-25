@@ -1,0 +1,63 @@
+// The tutorial talks to the player as "tu"
+export default {
+  welcome: "Londra, 2010. Tu sei Frank. Vediamo come funziona.",
+  walk: "Clicca in un punto qualsiasi del pavimento per andarci.",
+  "click-newspaper": "Il cursore indica le cose che puoi usare. Clicca sul giornale.",
+  "inspect-newspaper": {
+    icon: "La lente d'ingrandimento serve a guardare da vicino. Poi clicca su ogni articolo.",
+    paper: "Nel giornale c'è qualcosa di utile. Guarda di nuovo e clicca su ogni articolo.",
+  },
+  "note-toast": {
+    toast: "Quando trovi qualcosa di importante, qui compare un appunto. Cliccaci sopra.",
+    button: "Frank si annota quello che trova. Apri il suo taccuino.",
+  },
+  "notebook-page": "Il taccuino raccoglie tutto quello che Frank scopre, luogo per luogo.",
+  "notebook-tabs": "Ogni caso ha la sua scheda.",
+  "close-notebook": "Per ora chiudilo.",
+  "notebook-button": "Puoi riaprirlo da qui quando vuoi.",
+  "to-ticket-hall": "Sali le scale fino all'atrio biglietteria.",
+  "try-barrier": "Quella è l'uscita. Prova a passare i tornelli.",
+  "click-derek": "L'addetto di stazione potrebbe aiutarti. Clicca su di lui.",
+  "inspect-derek": {
+    icon: "Puoi esaminare anche le persone.",
+    derek: "Clicca su di lui, poi sulla lente d'ingrandimento.",
+  },
+  "talk-derek": {
+    icon: "Ora clicca sulla bocca per parlargli.",
+    derek: "Clicca su Derek, poi sulla bocca, per parlargli.",
+  },
+  "ask-barriers": {
+    chat: "Scegli cosa dice Frank. Chiedi dei tornelli.",
+    mouth: "Chiedi a Derek dei tornelli. Clicca sulla bocca per parlare.",
+    derek: "Chiedi a Derek dei tornelli. Clicca su di lui per parlare.",
+  },
+  "talk-notes": "Anche quello che ti dicono le persone finisce negli appunti.",
+  "say-goodbye": "Non si smuove. Per ora salutalo.",
+  "open-board": "È ora di riflettere. Apri la bacheca delle deduzioni.",
+  "board-sidebar": "Qui ti aspettano i tuoi appunti. Fissali sul sughero per mettere insieme i pezzi.",
+  "pin-newspaper": "Trascina in bacheca il dipendente della metro licenziato.",
+  "pin-derek": "Ora fissa Derek in bacheca.",
+  "tie-string": "Clicca sul rocchetto per prendere il filo, poi clicca su un appunto e poi sull'altro.",
+  "post-it": "Gli indizi che si collegano formano una deduzione. Le deduzioni danno a Frank cose nuove da dire.",
+  "close-board": "Chiudi la bacheca.",
+  "ask-about-clive": {
+    chat: "Chiedi a Derek di {clive}.",
+    mouth: "Chiedi a Derek di {clive}. Clicca sulla bocca per parlare.",
+    derek: "Chiedi a Derek di {clive}. Clicca su di lui per parlare.",
+  },
+  "chain-deduction": {
+    goodbye: "Salutalo, poi pensaci su.",
+    pin: "Fissa in bacheca l'appunto sulla paura di Derek.",
+    string: "Ora collega con un filo la sua paura al tuo post-it. Le deduzioni possono basarsi l'una sull'altra.",
+    open: "Derek stimava {clive}, ma ha paura di fare la sua stessa fine. Apri la bacheca.",
+  },
+  "persuade-derek": {
+    chat: "Ora convincilo.",
+    mouth: "Ora convincilo. Clicca sulla bocca per parlare.",
+    derek: "Ora convincilo. Clicca su di lui per parlare.",
+    gate: "Il cancelletto è aperto. Vai pure.",
+  },
+  finish: "Ora sai come funziona. Passa il cancelletto, Frank.",
+  openBoard: "Apri la bacheca delle deduzioni.",
+  closeBoardFirst: "Per ora chiudi la bacheca.",
+};

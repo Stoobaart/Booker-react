@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { usePlayer } from '../../features/player/context/PlayerContext';
 import NPCDialogueModal from './NPCDialogueModal';
+import { useT } from '../../features/i18n/hooks/useLanguage';
 import useInteractionMenu from '../hooks/useInteractionMenu';
 import useIdleAnimation from '../hooks/useIdleAnimation';
 import usePatrol from '../hooks/usePatrol';
@@ -22,6 +23,7 @@ const lensPosition = (feet, lens, facing) => ({
 });
 
 const NPC = ({ npc, onInspect }) => {
+  const t = useT();
   const [showMenu, setShowMenu] = useInteractionMenu();
   const [showDialogue, setShowDialogue] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -163,7 +165,7 @@ const NPC = ({ npc, onInspect }) => {
                 key={animation.name}
                 ref={spriteRef}
                 src={npc.sprite}
-                alt={npc.name}
+                alt={t(npc.name)}
                 className="npc__sprite npc__sprite--sheet"
                 data-animation={animation.name}
                 style={{
@@ -177,7 +179,7 @@ const NPC = ({ npc, onInspect }) => {
             </div>
           </div>
         ) : (
-          <img ref={spriteRef} src={npc.sprite} alt={npc.name} className="npc__sprite" />
+          <img ref={spriteRef} src={npc.sprite} alt={t(npc.name)} className="npc__sprite" />
         )}
       </div>
 

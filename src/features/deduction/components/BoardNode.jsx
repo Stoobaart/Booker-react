@@ -1,10 +1,12 @@
+import { useT } from '../../i18n/hooks/useLanguage';
 import './BoardNode.scss';
 
 const TITLES = { note: 'title', item: 'name', deduction: 'text' };
 
 // A note on an index card, an item in a polaroid or a deduction on a post-it, pinned to the board
 const BoardNode = ({ kind, content, className = '', style, onPointerDown, onRemove, nodeRef }) => {
-  const title = content[TITLES[kind]];
+  const t = useT();
+  const title = t(content[TITLES[kind]]);
 
   return (
     <div
@@ -19,7 +21,7 @@ const BoardNode = ({ kind, content, className = '', style, onPointerDown, onRemo
       {onRemove && (
         <button
           className="board-node__remove"
-          aria-label={`Take ${title} off the board`}
+          aria-label={t('ui.board.takeOff', { title })}
           // So pressing it doesn't start dragging the card
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onRemove}

@@ -3,13 +3,16 @@ import newspaper from "../../../../assets/images/objects/newspaper.png";
 // Derek's key: the paper must be the only place the player can learn this name
 export const sackedColleague = { firstName: "Clive", surname: "Hargreaves" };
 
-const notRelevant = [{ character: "frank", mood: "regular", line: "Interesting, but not particularly relevant." }];
+// Text is locale keys (i18n/locales/<lang>/scenes.js)
+const K = "scenes.platform";
+
+const notRelevant = [{ character: "frank", mood: "regular", line: `${K}.newspaper.notRelevant` }];
 
 const greatPortlandStreetUndergroundObjects = [
   {
     id: "newspaper-1",
-    name: "Newspaper",
-    description: "A folded newspaper, left on the bench",
+    name: `${K}.newspaper.name`,
+    description: `${K}.newspaper.description`,
     sprite: newspaper,
     spriteWidth: "108px",
     position: { x: "520px", y: "624px" },
@@ -19,23 +22,15 @@ const greatPortlandStreetUndergroundObjects = [
     modal: {
       type: "newspaper",
       props: {
-        title: "The Evening Standard",
-        date: "Thursday, 4 March 2010",
+        title: `${K}.newspaper.title`,
+        date: `${K}.newspaper.date`,
         articles: [
+          { headline: `${K}.newspaper.housing.headline`, body: `${K}.newspaper.housing.body`, lines: notRelevant },
+          { headline: `${K}.newspaper.cyber.headline`, body: `${K}.newspaper.cyber.body`, lines: notRelevant },
           {
-            headline: "MAYOR PROMISES THOUSANDS OF NEW HOMES",
-            body: "The Mayor of London has pledged to build thousands of new homes across the capital, as soaring house prices put a place of their own beyond most Londoners and the number sleeping rough climbs again. 'Nobody should be priced out of the city they grew up in,' the Mayor said. Housing charities welcomed the promise, but asked when the building would start.",
-            lines: notRelevant,
-          },
-          {
-            headline: "CITY FIRMS POUR MILLIONS INTO CYBER SECURITY",
-            body: "Banks and investment houses in the Square Mile are spending more than ever on protecting their computer systems, after a year of increasingly bold online attacks. Industry figures expect budgets to double by 2012. 'The modern bank robber doesn't need a mask,' said one analyst. 'He needs a laptop and a quiet afternoon.'",
-            lines: notRelevant,
-          },
-          {
-            headline: "TUBE WORKER SACKED FOR LETTING STRANDED PASSENGERS GO",
-            body: `A London Underground employee has been dismissed for opening the ticket barriers at Great Portland Street station by hand when they broke down, letting the passengers trapped inside out without paying. ${sackedColleague.firstName} ${sackedColleague.surname}, who had worked for the Underground for 19 years, said he 'wasn't going to leave people stuck down there all night'. Management said rules were rules, and the matter was now closed.`,
-            lines: [{ character: "frank", mood: "regular", line: "That happened in this station." }],
+            headline: `${K}.newspaper.sacked.headline`,
+            body: `${K}.newspaper.sacked.body`,
+            lines: [{ character: "frank", mood: "regular", line: `${K}.newspaper.thisStation` }],
             noteId: "newspaper-sacked-tube-worker",
           },
         ],
@@ -48,42 +43,42 @@ const greatPortlandStreetUndergroundObjects = [
 export const hotspots = [
   {
     id: "broken-camera",
-    name: "Broken security camera",
+    name: `${K}.broken-camera.name`,
     position: { x: "630px", y: "70px" },
     size: { width: "110px", height: "120px" },
     standAt: { x: "685px", y: "800px" },
     face: "up",
     lines: [
-      { character: "frank", mood: "regular", line: "Looks out of action." },
-      { character: "frank", mood: "regular", line: "The Underground ain't what it used to be." },
+      { character: "frank", mood: "regular", line: `${K}.broken-camera.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.broken-camera.lines.1` },
     ],
   },
   {
     id: "litter-poster",
-    name: "Litter poster",
+    name: `${K}.litter-poster.name`,
     position: { x: "1015px", y: "372px" },
     size: { width: "133px", height: "213px" },
     standAt: { x: "1081px", y: "800px" },
     face: "up",
-    lines: [{ character: "frank", mood: "regular", line: "I guess no one looks at these." }],
+    lines: [{ character: "frank", mood: "regular", line: `${K}.litter-poster.lines.0` }],
   },
   {
     id: "mind-the-gap-poster",
-    name: "Mind the gap poster",
+    name: `${K}.mind-the-gap-poster.name`,
     position: { x: "1150px", y: "372px" },
     size: { width: "125px", height: "213px" },
     standAt: { x: "1212px", y: "800px" },
     face: "up",
-    lines: [{ character: "frank", mood: "regular", line: "Mind the gap." }],
+    lines: [{ character: "frank", mood: "regular", line: `${K}.mind-the-gap-poster.lines.0` }],
   },
   {
     id: "far-posters",
-    name: "Posters",
+    name: `${K}.far-posters.name`,
     position: { x: "1555px", y: "372px" },
     size: { width: "310px", height: "213px" },
     standAt: { x: "1710px", y: "800px" },
     face: "up",
-    lines: [{ character: "frank", mood: "regular", line: "Nothing interesting." }],
+    lines: [{ character: "frank", mood: "regular", line: `${K}.far-posters.lines.0` }],
   },
 ];
 

@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/hooks/useLanguage";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
@@ -17,6 +18,7 @@ import GreatPortlandStreetExteriorImage from "../../../../assets/images/backgrou
 import rainAudio from "../../../../assets/music/rain-exterior.mp3";
 
 function GreatPortlandStreetExterior() {
+  const t = useT();
   const dispatch = useDispatch();
   const location = useLocation();
   const fromStreet = location.state?.from === "/residential-street";
@@ -78,7 +80,7 @@ function GreatPortlandStreetExterior() {
       <section className="great-portland-street-exterior background">
         <img
           src={GreatPortlandStreetExteriorImage}
-          alt="Great Portland Street Exterior"
+          alt={t("ui.backgrounds.exterior")}
         />
       </section>
 

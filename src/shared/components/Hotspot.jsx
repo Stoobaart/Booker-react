@@ -1,4 +1,5 @@
 import useInteractionMenu from '../hooks/useInteractionMenu';
+import { useT } from '../../features/i18n/hooks/useLanguage';
 import { usePlayer } from '../../features/player/context/PlayerContext';
 import { screenToGame } from '../../features/player/utils/playerMath';
 import inspectSprite from '../../assets/images/objects/inspect.png';
@@ -9,6 +10,8 @@ import './Hotspot.scss';
 // Without standAt, Frank stands at the bottom middle of the box. Its menu opens above the click.
 // With onPickup it can be picked up too.
 const Hotspot = ({ id, name, position, size, standAt, face, onInspect, onPickup }) => {
+  const t = useT();
+  const label = t(name);
   const [menuAt, setMenuAt] = useInteractionMenu(null);
   const showMenu = menuAt !== null;
   const { walkTo, pickupItem } = usePlayer();
@@ -51,17 +54,17 @@ const Hotspot = ({ id, name, position, size, standAt, face, onInspect, onPickup 
           style={{ left: menuAt.x, top: menuAt.y }}
           onClick={(e) => e.stopPropagation()}
         >
-          <button className="interaction-btn" aria-label={`Inspect ${name}`} onClick={handleInspect}>
+          <button className="interaction-btn" aria-label={t('ui.interaction.inspect', { name: label })} onClick={handleInspect}>
             <div className="inspect-icon" style={{ backgroundImage: `url(${inspectSprite})` }} />
           </button>
           {onPickup && (
-            <button className="interaction-btn" aria-label={`Pick up ${name}`} onClick={handlePickup}>
+            <button className="interaction-btn" aria-label={t('ui.interaction.pickUp', { name: label })} onClick={handlePickup}>
               <div className="collect-icon" style={{ backgroundImage: `url(${pickupSprite})` }} />
             </button>
           )}
         </div>
       )}
-      <div className="hotspot__area" role="button" aria-label={name} onClick={handleClick} />
+      <div className="hotspot__area" role="button" aria-label={label} onClick={handleClick} />
     </div>
   );
 };

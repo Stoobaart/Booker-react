@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import useTypewriter from '../../../shared/hooks/useTypewriter';
+import { useT } from '../../i18n/hooks/useLanguage';
 import { GAME_HEIGHT, GAME_WIDTH, screenRectToGame } from '../../player/utils/playerMath';
 import { TIP_HEIGHT, TIP_WIDTH, tipPlacement } from '../utils/tipPlacement';
 import tutorialSteps from '../data/tutorialSteps';
@@ -81,7 +82,9 @@ const Veil = ({ hole, blockHole }) => {
   );
 };
 
-const Tip = ({ text, number, total, hole, isInfo, onNext, onSkip }) => {
+const Tip = ({ text: textKey, number, total, hole, isInfo, onNext, onSkip }) => {
+  const t = useT();
+  const text = t(textKey);
   const { displayedText, isTyping, complete } = useTypewriter(text, { speed: 30 });
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const { left, top, arrow } = tipPlacement(hole);
@@ -96,7 +99,7 @@ const Tip = ({ text, number, total, hole, isInfo, onNext, onSkip }) => {
     <div
       className="tutorial-tip"
       role="dialog"
-      aria-label="Tutorial"
+      aria-label={t("ui.tutorial.dialog")}
       style={{ left, top, width: TIP_WIDTH, height: TIP_HEIGHT }}
       onClick={(e) => {
         swallow(e);
@@ -110,7 +113,7 @@ const Tip = ({ text, number, total, hole, isInfo, onNext, onSkip }) => {
           style={arrow.side === 'top' || arrow.side === 'bottom' ? { left: arrow.offset } : { top: arrow.offset }}
         />
       )}
-      <span className="tutorial-tip__label">Tutorial {number}/{total}</span>
+      <span className="tutorial-tip__label">{t("ui.tutorial.progress", { number, total })}</span>
       <p className="tutorial-tip__text">
         {displayedText}
         <span className="tutorial-tip__untyped">{text.slice(displayedText.length)}</span>
@@ -118,14 +121,14 @@ const Tip = ({ text, number, total, hole, isInfo, onNext, onSkip }) => {
       <div className="tutorial-tip__actions">
         {confirmingSkip ? (
           <span className="tutorial-tip__confirm">
-            Skip the tutorial?
-            <button className="tutorial-tip__link" onClick={onSkip}>Yes</button>
-            <button className="tutorial-tip__link" onClick={() => setConfirmingSkip(false)}>No</button>
+            {t("ui.tutorial.confirmSkip")}
+            <button className="tutorial-tip__link" onClick={onSkip}>{t("ui.tutorial.yes")}</button>
+            <button className="tutorial-tip__link" onClick={() => setConfirmingSkip(false)}>{t("ui.tutorial.no")}</button>
           </span>
         ) : (
-          <button className="tutorial-tip__link" onClick={() => setConfirmingSkip(true)}>Skip tutorial</button>
+          <button className="tutorial-tip__link" onClick={() => setConfirmingSkip(true)}>{t("ui.tutorial.skip")}</button>
         )}
-        {isInfo && <button className="tutorial-tip__next" onClick={handleNext}>Next ▸</button>}
+        {isInfo && <button className="tutorial-tip__next" onClick={handleNext}>{t("ui.tutorial.next")}</button>}
       </div>
     </div>
   );

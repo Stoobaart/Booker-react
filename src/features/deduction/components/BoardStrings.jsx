@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createRope, nudgeRope, ropeMiddle, ropePath, slackLength, stepRope } from '../utils/rope';
+import { useT } from '../../i18n/hooks/useLanguage';
 import './BoardStrings.scss';
 
 // Hanging from the nail, in em: offset from it and length
@@ -47,6 +48,7 @@ const PinHead = ({ pinRef }) => (
 // branches: strings that can't be cut, each from a node's pin to the middle of a connection ({ id, nodeId, parentId }).
 // miss: { connectionId, n } while a string just tied that made nothing shows its X; n restarts it.
 const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId, miss, onSelect, onCut, onSpoolPress, labelFor }) => {
+  const t = useT();
   const svgRef = useRef(null);
   const cutRef = useRef(null);
   const missRef = useRef(null);
@@ -167,7 +169,7 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
     <>
       <button
         className="board-strings__spool"
-        aria-label="Red string"
+        aria-label={t("ui.board.redString")}
         aria-pressed={Boolean(held)}
         onPointerDown={handleSpool}
       />
@@ -204,7 +206,7 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
         <button
           ref={cutRef}
           className="board-strings__cut"
-          aria-label={`Cut the string between ${labelFor(selected.from)} and ${labelFor(selected.to)}`}
+          aria-label={t('ui.board.cutString', { from: labelFor(selected.from), to: labelFor(selected.to) })}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onCut(selected.id)}
         >

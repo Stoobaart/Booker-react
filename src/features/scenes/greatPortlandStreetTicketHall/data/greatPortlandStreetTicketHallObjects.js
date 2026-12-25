@@ -21,11 +21,11 @@ export const streetDoorway = {
   size: { width: "132px", height: "140px" },
 };
 
-// Said, and noted, when Frank tries the shut barrier
+// Said, and noted, when Frank tries the shut barrier; lines are locale keys (i18n/locales/<lang>/scenes.js)
 export const barrierLocked = {
   lines: [
-    { character: "frank", mood: "angry", line: "Barrier's spat my travel card back out." },
-    { character: "frank", mood: "regular", line: "That bloke in the uniform might be able to let me through." },
+    { character: "frank", mood: "angry", line: "scenes.ticketHall.barrierLocked.0" },
+    { character: "frank", mood: "regular", line: "scenes.ticketHall.barrierLocked.1" },
   ],
   noteId: "ticket-barrier-rejected",
 };

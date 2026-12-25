@@ -1,4 +1,5 @@
 import useInteractionMenu from '../hooks/useInteractionMenu';
+import { useT } from '../../features/i18n/hooks/useLanguage';
 import { useDispatch } from 'react-redux';
 import { addItem } from '../../features/inventory/slices/inventorySlice';
 import { reportTutorialAction } from '../../features/tutorial/slices/tutorialSlice';
@@ -12,6 +13,7 @@ import './PickupItem.scss';
 const PickupItem = ({ id, name, description, sprite, spriteWidth, position, standAt, face, collectable, onInspect, onPickup }) => {
   const [showMenu, setShowMenu] = useInteractionMenu();
   const dispatch = useDispatch();
+  const t = useT();
   const { walkTo, pickupItem } = usePlayer();
 
   const handleItemClick = (e) => {
@@ -57,7 +59,7 @@ const PickupItem = ({ id, name, description, sprite, spriteWidth, position, stan
           )}
         </div>
       )}
-      <img src={sprite} alt={name} className="pickup-sprite" style={spriteWidth ? { width: spriteWidth } : undefined} />
+      <img src={sprite} alt={t(name)} className="pickup-sprite" style={spriteWidth ? { width: spriteWidth } : undefined} />
     </div>
   );
 };

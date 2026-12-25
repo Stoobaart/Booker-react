@@ -4,6 +4,9 @@ import { investigationNotes } from '../../investigation/data/investigationNotes'
 import { inventoryItems } from '../../inventory/data/items';
 import { missingTablets } from '../../scenes/victimsFlatLivingRoom/data/victim';
 import { deductionInputs } from '../utils/deductionStrings';
+import { en } from '../../../test/english';
+import { translate } from '../../i18n/utils/translate';
+import { LANGUAGES } from '../../i18n/data/languages';
 
 const exists = (nodeId) => {
   const [kind, refId] = nodeId.split(':');
@@ -32,11 +35,12 @@ describe('deductions', () => {
 
   it('works out how many pills are missing from the prescription and what was left', () => {
     expect(missingTablets).toBe(53);
-    expect(deductionsById['tablets-unaccounted-for'].text).toBe('53 missing pills');
+    expect(en(deductionsById['tablets-unaccounted-for'].text)).toBe('53 missing pills');
   });
 
-  it("doesn't name Derek in what Frank can learn before reading his name tag", () => {
-    expect(JSON.stringify(investigationNotes['derek-fears-blame'])).not.toMatch(/Derek/);
+  it.each(LANGUAGES.map(({ id }) => id))("doesn't name Derek in what Frank can learn before reading his name tag (%s)", (language) => {
+    const { title, text } = investigationNotes['derek-fears-blame'];
+    expect(`${translate(language, title)} ${translate(language, text)}`).not.toMatch(/Derek/);
   });
 
   it('builds on post-its from its own board', () => {

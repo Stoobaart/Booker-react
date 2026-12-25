@@ -7,6 +7,7 @@ import { hudButtonScale, hudIconScale } from './shared/utils/hudScale'
 import { gameOffset } from './features/player/utils/playerMath'
 import './index.scss'
 import App from './App.jsx'
+import LanguageProvider from './features/i18n/context/LanguageProvider'
 
 const touchScreen = window.matchMedia('(pointer: coarse)');
 
@@ -37,7 +38,9 @@ store.subscribe(() => {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </Provider>
   </StrictMode>,
 )

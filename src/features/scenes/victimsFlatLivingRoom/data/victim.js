@@ -1,10 +1,10 @@
-// Who the victim was, and what's written on things in his flat. Notes and deductions build their text from these.
+// Who the victim was, and what's written on things in his flat: the same in every language (i18n/data/storyVars.js).
+// His job title, the date on the bottle and the sum stolen are written per language, in each locale's `facts`.
 export const victim = {
   firstName: "Martin",
   surname: "Doyle",
   son: "Sam",
   employer: "Halden Group",
-  jobTitle: "Night Security Guard",
   staffNumber: "HG-04471",
 };
 
@@ -23,7 +23,6 @@ export const prescription = {
   owner: neighbourName,
   medicine: "Somnoral 50mg",
   pharmacy: "Pearce's Chemist, Marylebone",
-  dispensed: "Monday 1 February 2010",
   quantity: 60,
   inBottle,
   loose,
@@ -31,8 +30,5 @@ export const prescription = {
 };
 
 export const missingTablets = prescription.quantity - prescription.remaining;
-
-// The theft at his work, in the news he kept reading
-export const theft = { amount: "£4.2 million", headline: "£4.2m stolen from Halden Group vault" };
 
 export const LAPTOP_PASSWORD = victim.son;

@@ -7,10 +7,13 @@ const body = { x: "880px", y: "560px" };
 const coffeeTable = { x: "960px", y: "650px" };
 const bookshelf = { x: "1360px", y: "520px" };
 
+// Text is locale keys (i18n/locales/<lang>/npcs.js)
+const K = "npcs.soco";
+
 const victimsFlatLivingRoomNPCs = [
   {
     id: "soco",
-    name: "Scene of crime officer",
+    name: `${K}.name`,
     sprite: socoSprite,
     portrait: socoPortrait,
     portraitEyes: [
@@ -52,10 +55,10 @@ const victimsFlatLivingRoomNPCs = [
     },
     // Just his rundown, no questions: he's busy
     script: [
-      { speaker: "frank", text: "What've we got?" },
-      { speaker: "npc", text: "Looks like an overdose. Prescription bottle by the sofa, near enough empty, and a glass of water on the table." },
-      { speaker: "npc", text: "No sign of a struggle. Nothing broken, no marks on him I can see." },
-      { speaker: "npc", text: "That's first impressions, mind. We're still processing, and I'm not calling it till the post-mortem's back." },
+      { speaker: "frank", text: `${K}.script.0` },
+      { speaker: "npc", text: `${K}.script.1` },
+      { speaker: "npc", text: `${K}.script.2` },
+      { speaker: "npc", text: `${K}.script.3` },
     ],
   },
 ];
