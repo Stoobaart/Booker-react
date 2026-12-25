@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import useTypewriter from '../hooks/useTypewriter';
+import { useT } from '../../features/i18n/hooks/useLanguage';
 import {
   adjustStanding,
   chatClosed,
@@ -37,6 +38,7 @@ const beatTalk = (root, beat, standing) => {
 // With a script ([{ speaker, text }]) it plays just those lines, then closes
 const NPCDialogueModal = ({ npc, script, onClose }) => {
   const dispatch = useDispatch();
+  const t = useT();
   const heard = useSelector((state) => selectHeardTalkOptions(state, npc.id)) ?? NO_IDS;
   const standing = useSelector((state) => selectStanding(state, npc.id)) ?? NO_STANDING;
   const knowsName = useSelector((state) => !npc.nameNoteId || selectHasDiscoveredNote(state, npc.nameNoteId));
@@ -61,7 +63,8 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
   });
   const lines = talk?.lines ?? NO_OPTIONS;
   const current = talk?.lines ? lines[talk.step] : null;
-  const { displayedText, isTyping, complete } = useTypewriter(current?.text ?? '', { speed: 35 });
+  const currentText = current ? t(current.text) : '';
+  const { displayedText, isTyping, complete } = useTypewriter(currentText, { speed: 35 });
 
   useEffect(() => {
     dispatch(chatOpened());
@@ -108,7 +111,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
   const speech = current && (
     <>
       {displayedText}
-      <span className="npc-dialogue-portraits__untyped">{current.text.slice(displayedText.length)}</span>
+      <span className="npc-dialogue-portraits__untyped">{currentText.slice(displayedText.length)}</span>
     </>
   );
 
@@ -130,7 +133,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
             eyes={npc.portraitEyes}
             action={npc.portraitAction}
             talking={speaking('npc') && isTyping}
-            alt={npc.name}
+            alt={t(npc.name)}
           />
         </div>
       )}
@@ -153,7 +156,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
         {(!talk || talk.choosing) && (
           <div className="npc-dialogue" onClick={(e) => e.stopPropagation()}>
             <div className="npc-dialogue__header">
-              <span className="npc-dialogue__name">{knowsName ? npc.name : npc.unknownName}</span>
+              <span className="npc-dialogue__name">{t(knowsName ? npc.name : npc.unknownName)}</span>
               <button className="npc-dialogue__close" onClick={onClose}>
                 ✕
               </button>
@@ -168,7 +171,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
                       className="npc-dialogue__option"
                       onClick={() => chooseApproach(approach)}
                     >
-                      {approach.line}
+                      {t(approach.line)}
                     </button>
                   ))
                 : options.map((option) => (
@@ -178,7 +181,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
                       className={`npc-dialogue__option${heard.includes(option.id) ? ' npc-dialogue__option--heard' : ''}`}
                       onClick={() => setTalk(beatTalk(option, option, standing))}
                     >
-                      {option.line}
+                      {t(option.line)}
                     </button>
                   ))}
             </div>

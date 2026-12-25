@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/hooks/useLanguage";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useLocation } from "react-router-dom";
@@ -18,6 +19,7 @@ import { arrivalFromBedroom, arrivalFromKitchen, arrivalFromLivingRoom, arrivalF
 import "./VictimsFlatHallway.scss";
 
 function VictimsFlatHallway() {
+  const t = useT();
   const dispatch = useDispatch();
   const location = useLocation();
   const from = location.state?.from;
@@ -45,7 +47,7 @@ function VictimsFlatHallway() {
       <section className="victims-flat-hallway background">
         <img
           src={HallwayImage}
-          alt="A dark hallway"
+          alt={t("ui.backgrounds.hallway")}
         />
       </section>
 

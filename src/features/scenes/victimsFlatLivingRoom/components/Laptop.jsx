@@ -5,6 +5,7 @@ import { setStoryProgress } from "../../../game/slices/gameSlice";
 import { discoverNote } from "../../../investigation/slices/investigationSlice";
 import { BROWSER_NAME, CLOCK, OS_NAME, browserHistory } from "../data/laptop";
 import { LAPTOP_PASSWORD, victim } from "../data/victim";
+import { useT } from '../../../i18n/hooks/useLanguage';
 import "./Laptop.scss";
 
 export const HISTORY_NOTE_ID = "flat-living-room-browser-history";
@@ -22,6 +23,7 @@ const GateIcon = () => (
 );
 
 const LockScreen = ({ canGuess, onUnlock }) => {
+  const t = useT();
   const [guess, setGuess] = useState("");
   const [wrong, setWrong] = useState(false);
 
@@ -45,8 +47,8 @@ const LockScreen = ({ canGuess, onUnlock }) => {
         <input
           className="laptop__password"
           type="password"
-          aria-label="Password"
-          placeholder="Password"
+          aria-label={t("ui.laptop.password")}
+          placeholder={t("ui.laptop.password")}
           value={guess}
           disabled={!canGuess}
           autoFocus={canGuess}
@@ -55,49 +57,51 @@ const LockScreen = ({ canGuess, onUnlock }) => {
             setWrong(false);
           }}
         />
-        <button className="laptop__login-button" type="submit" aria-label="Log in" disabled={!canGuess}>
+        <button className="laptop__login-button" type="submit" aria-label={t("ui.laptop.logIn")} disabled={!canGuess}>
           ▶
         </button>
       </form>
-      {wrong && <div className="laptop__lock-error">The password is incorrect.</div>}
+      {wrong && <div className="laptop__lock-error">{t("ui.laptop.wrongPassword")}</div>}
       {!canGuess && (
-        <p className="laptop__frank-says">
-          It wants a password. I don't know the first thing about him yet. No point guessing blind.
-        </p>
+        <p className="laptop__frank-says">{t("ui.laptop.noClue")}</p>
       )}
     </div>
   );
 };
 
-const History = ({ onClose }) => (
-  <div className="laptop__history">
-    <div className="laptop__history-header">
-      History
-      <button className="laptop__history-close" aria-label="Close history" onClick={onClose}>
-        ✕
-      </button>
+const History = ({ onClose }) => {
+  const t = useT();
+  return (
+    <div className="laptop__history">
+      <div className="laptop__history-header">
+        {t("ui.laptop.history")}
+        <button className="laptop__history-close" aria-label={t("ui.laptop.closeHistory")} onClick={onClose}>
+          ✕
+        </button>
+      </div>
+      <ol className="laptop__history-days">
+        {browserHistory.map(({ day, visits }) => (
+          <li key={day}>
+            <h3 className="laptop__history-day">{t(day)}</h3>
+            <ol className="laptop__history-visits">
+              {visits.map((visit) => (
+                <li key={`${visit.time}-${visit.site}`} className="laptop__visit">
+                  <span className="laptop__visit-time">{visit.time}</span>
+                  <span className="laptop__visit-title">{t(visit.title)}</span>
+                  <span className="laptop__visit-site">{visit.site}</span>
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ol>
     </div>
-    <ol className="laptop__history-days">
-      {browserHistory.map(({ day, visits }) => (
-        <li key={day}>
-          <h3 className="laptop__history-day">{day}</h3>
-          <ol className="laptop__history-visits">
-            {visits.map((visit) => (
-              <li key={`${visit.time}-${visit.site}`} className="laptop__visit">
-                <span className="laptop__visit-time">{visit.time}</span>
-                <span className="laptop__visit-title">{visit.title}</span>
-                <span className="laptop__visit-site">{visit.site}</span>
-              </li>
-            ))}
-          </ol>
-        </li>
-      ))}
-    </ol>
-  </div>
-);
+  );
+};
 
 const Browser = ({ onClose }) => {
   const dispatch = useDispatch();
+  const t = useT();
   const [showHistory, setShowHistory] = useState(false);
 
   const openHistory = () => {
@@ -109,16 +113,16 @@ const Browser = ({ onClose }) => {
     <div className="laptop__window" role="dialog" aria-label={BROWSER_NAME}>
       <div className="laptop__title-bar">
         <span>{BROWSER_NAME}</span>
-        <button className="laptop__window-close" aria-label={`Close ${BROWSER_NAME}`} onClick={onClose}>
+        <button className="laptop__window-close" aria-label={t("ui.laptop.close", { name: BROWSER_NAME })} onClick={onClose}>
           ✕
         </button>
       </div>
       <div className="laptop__toolbar">
-        <button className="laptop__nav" disabled aria-label="Back">◀</button>
-        <button className="laptop__nav" disabled aria-label="Forward">▶</button>
+        <button className="laptop__nav" disabled aria-label={t("ui.laptop.back")}>◀</button>
+        <button className="laptop__nav" disabled aria-label={t("ui.laptop.forward")}>▶</button>
         <div className="laptop__address">wayfarer://start</div>
         <button className="laptop__history-button" onClick={openHistory}>
-          History
+          {t("ui.laptop.history")}
         </button>
       </div>
       <div className="laptop__page">
@@ -128,7 +132,7 @@ const Browser = ({ onClose }) => {
           <div className="laptop__start-page">
             <div className="laptop__start-logo">{BROWSER_NAME}</div>
             <div className="laptop__search" aria-hidden="true">
-              Search the web
+              {t("ui.laptop.search")}
             </div>
           </div>
         )}

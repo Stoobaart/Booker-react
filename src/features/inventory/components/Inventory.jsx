@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { closeInventory } from '../slices/inventorySlice';
 import { inventoryItems } from '../data/items';
+import { useT } from '../../i18n/hooks/useLanguage';
 import boxImage from '../../../assets/images/ui/evidence-box.png';
 import lidImage from '../../../assets/images/ui/evidence-box-lid.png';
 import lidOpenImage from '../../../assets/images/ui/evidence-box-lid-open.png';
@@ -53,6 +54,7 @@ const Inventory = ({ hidden = false }) => {
 
 const EvidenceBox = ({ closing = false }) => {
   const dispatch = useDispatch();
+  const t = useT();
   const carried = useSelector((state) => state.inventory.items);
   // Name, description and sprite from the definitions, so a save can't keep an old sprite
   const items = useMemo(
@@ -96,7 +98,7 @@ const EvidenceBox = ({ closing = false }) => {
       style={{ '--inventory-ms': `${INVENTORY_ANIMATION_MS}ms`, '--row-swap-ms': `${ROW_SWAP_MS}ms` }}
       onClick={handleClose}
     >
-      <div className="evidence-box" role="dialog" aria-label="Inventory" onClick={(e) => e.stopPropagation()}>
+      <div className="evidence-box" role="dialog" aria-label={t("ui.hud.inventory")} onClick={(e) => e.stopPropagation()}>
         <div className="evidence-box__stage">
           <img className="evidence-box__lid-open" src={lidOpenImage} alt="" />
           <img className="evidence-box__box" src={boxImage} alt="" />
@@ -107,14 +109,14 @@ const EvidenceBox = ({ closing = false }) => {
                   <button
                     key={item.id}
                     className={`inventory-item${item.id === selected?.id ? ' inventory-item--selected' : ''}`}
-                    aria-label={item.name}
+                    aria-label={t(item.name)}
                     aria-pressed={item.id === selected?.id}
                     onClick={() => setSelectedId(item.id)}
                   >
                     {item.sprite ? (
                       <img className="inventory-item__sprite" src={item.sprite} alt="" />
                     ) : (
-                      <span className="inventory-item__name">{item.name}</span>
+                      <span className="inventory-item__name">{t(item.name)}</span>
                     )}
                   </button>
                 ))}
@@ -126,7 +128,7 @@ const EvidenceBox = ({ closing = false }) => {
             <>
               <button
                 className="evidence-box__arrow evidence-box__arrow--back"
-                aria-label="Previous items"
+                aria-label={t("ui.inventory.previous")}
                 hidden={shownRow === 0}
                 onClick={() => turnTo(shownRow - 1)}
               >
@@ -134,7 +136,7 @@ const EvidenceBox = ({ closing = false }) => {
               </button>
               <button
                 className="evidence-box__arrow evidence-box__arrow--next"
-                aria-label="Next items"
+                aria-label={t("ui.inventory.next")}
                 hidden={shownRow === rowCount - 1}
                 onClick={() => turnTo(shownRow + 1)}
               >
@@ -150,12 +152,12 @@ const EvidenceBox = ({ closing = false }) => {
             {selected ? (
               <>
                 <p className="evidence-box__tag-name">
-                  {selected.name} <span className="evidence-box__tag-quantity">x{selected.quantity}</span>
+                  {t(selected.name)} <span className="evidence-box__tag-quantity">x{selected.quantity}</span>
                 </p>
-                {selected.description && <p>{selected.description}</p>}
+                {selected.description && <p>{t(selected.description)}</p>}
               </>
             ) : (
-              <p className="evidence-box__tag-empty">Your inventory is empty</p>
+              <p className="evidence-box__tag-empty">{t("ui.inventory.empty")}</p>
             )}
           </div>
         </div>

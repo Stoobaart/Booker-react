@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/hooks/useLanguage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import { setCurrentScene } from "../../../game/slices/gameSlice";
@@ -21,6 +22,7 @@ import { arrivalFromHallway, binOccluder, exits, hotspots, kitchenWindow, obstac
 import "./VictimsFlatKitchen.scss";
 
 function VictimsFlatKitchen() {
+  const t = useT();
   const dispatch = useDispatch();
 
   useMusic(rainAudio, { volume: 0.45 });
@@ -49,7 +51,7 @@ function VictimsFlatKitchen() {
         <RainyWindow {...kitchenWindow} view={windowView} />
         <img
           src={KitchenImage}
-          alt="A dingy galley kitchen under a fluorescent light"
+          alt={t("ui.backgrounds.kitchen")}
         />
       </section>
 

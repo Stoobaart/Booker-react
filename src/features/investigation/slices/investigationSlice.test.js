@@ -15,6 +15,7 @@ import reducer, {
 } from './investigationSlice';
 import { startNewGame } from '../../game/slices/gameSlice';
 import { investigationNotes } from '../data/investigationNotes';
+import { en } from '../../../test/english';
 
 const fresh = {
   discoveredNoteIds: [],
@@ -118,7 +119,7 @@ describe('investigation selectors', () => {
   });
 
   it('gives the newly opened investigation for the toast', () => {
-    expect(selectNewInvestigation(asRoot({ ...fresh, newInvestigationId: 'victims-flat' })).name).toBe("The victim's flat");
+    expect(en(selectNewInvestigation(asRoot({ ...fresh, newInvestigationId: 'victims-flat' })).name)).toBe("The victim's flat");
     expect(selectNewInvestigation(asRoot(fresh))).toBeNull();
   });
 

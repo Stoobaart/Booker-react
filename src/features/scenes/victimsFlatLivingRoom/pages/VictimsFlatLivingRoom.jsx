@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/hooks/useLanguage";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import { setCurrentScene } from "../../../game/slices/gameSlice";
@@ -22,6 +23,7 @@ import victimsFlatLivingRoomNPCs from "../data/victimsFlatLivingRoomNPCs";
 import "./VictimsFlatLivingRoom.scss";
 
 function VictimsFlatLivingRoom() {
+  const t = useT();
   const dispatch = useDispatch();
   const store = useStore();
   const [laptopOpen, setLaptopOpen] = useState(false);
@@ -58,7 +60,7 @@ function VictimsFlatLivingRoom() {
       <section className="victims-flat-living-room background">
         <img
           src={LivingRoomImage}
-          alt="A dark, old-fashioned living room"
+          alt={t("ui.backgrounds.livingRoom")}
         />
       </section>
 

@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/hooks/useLanguage";
 import { useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useLocation } from "react-router-dom";
@@ -26,6 +27,7 @@ import residentialStreetNPCs from "../data/residentialStreetNPCs";
 import "./ResidentialStreet.scss";
 
 function ResidentialStreet() {
+  const t = useT();
   const dispatch = useDispatch();
   const worldRef = useRef(null);
   const location = useLocation();
@@ -54,7 +56,7 @@ function ResidentialStreet() {
         <section className="residential-street background">
           <img
             src={ResidentialStreetImage}
-            alt="A residential street"
+            alt={t("ui.backgrounds.residentialStreet")}
           />
         </section>
 

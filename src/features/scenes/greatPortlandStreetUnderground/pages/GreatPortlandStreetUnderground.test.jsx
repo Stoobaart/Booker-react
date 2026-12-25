@@ -5,6 +5,7 @@ import { renderWithProviders } from '../../../../test/renderWithProviders';
 import GreatPortlandStreetUnderground from './GreatPortlandStreetUnderground';
 import { openNotebook } from '../../../investigation/slices/investigationSlice';
 import { hotspots } from '../data/greatPortlandStreetUndergroundObjects';
+import { en } from '../../../../test/english';
 
 vi.mock('../../../../shared/hooks/useMusic', () => ({ default: vi.fn() }));
 vi.mock('../../../player/components/Frank', () => ({ default: () => null }));
@@ -85,7 +86,7 @@ describe('GreatPortlandStreetUnderground', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Broken security camera' }));
     await userEvent.click(screen.getByRole('button', { name: 'Inspect Broken security camera' }));
     const brokenCamera = hotspots.find((hotspot) => hotspot.id === 'broken-camera');
-    expect(await screen.findByText(brokenCamera.lines[0].line, {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByText(en(brokenCamera.lines[0].line), {}, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it.each([

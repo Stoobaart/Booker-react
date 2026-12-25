@@ -25,6 +25,7 @@ import BoardNode from './BoardNode';
 import BoardStrings, { MISS_MS } from './BoardStrings';
 import { useToggleSound } from '../../../shared/hooks/useToggleSound';
 import woodenDrawerSfx from '../../../assets/sfx/wooden-drawer.wav';
+import { useT } from '../../i18n/hooks/useLanguage';
 import './DeductionBoard.scss';
 
 const DeductionBoard = () => {
@@ -37,6 +38,7 @@ const DeductionBoard = () => {
 // Remounted on each open, so it starts on the board for Frank's scene
 const OpenBoard = () => {
   const dispatch = useDispatch();
+  const t = useT();
   const tabs = useSelector(selectNotebookTabs);
   const scene = useSelector((state) => state.game?.currentScene);
   // A board shows once its investigation's notebook tab does
@@ -105,7 +107,7 @@ const OpenBoard = () => {
   const labelFor = (nodeId) => {
     const node = nodes.find((n) => n.id === nodeId);
     const content = node && contentFor(node.kind, node.refId);
-    return content?.title ?? content?.name ?? content?.text ?? nodeId;
+    return t(content?.title ?? content?.name ?? content?.text ?? nodeId);
   };
 
   const handleSpoolPress = (e) => {
@@ -256,7 +258,7 @@ const OpenBoard = () => {
       onPointerDown={handleOverlayPointerDown}
       onClick={handleOverlayClick}
     >
-      <div className="deduction-board" role="dialog" aria-label="Deductions" onClick={(e) => e.stopPropagation()}>
+      <div className="deduction-board" role="dialog" aria-label={t("ui.hud.deductions")} onClick={(e) => e.stopPropagation()}>
         <button className="deduction-board__close" onClick={handleClose}>X</button>
         <BoardSidebar
           sections={sections}
@@ -276,25 +278,25 @@ const OpenBoard = () => {
                   className={`deduction-board__tab${b.id === board.id ? ' deduction-board__tab--active' : ''}`}
                   onClick={() => switchBoard(b.id)}
                 >
-                  {b.name}
+                  {t(b.name)}
                 </button>
               ))}
             </div>
           )}
           {/* Keyed, so the strings start afresh on another board */}
-          <div key={board.id} ref={boardRef} className="deduction-board__cork" aria-label={`${board.name} board`}>
-            <span className="deduction-board__label">{board.name}</span>
+          <div key={board.id} ref={boardRef} className="deduction-board__cork" aria-label={t('ui.board.cork', { name: t(board.name) })}>
+            <span className="deduction-board__label">{t(board.name)}</span>
             <button
               className="deduction-board__tidy"
-              data-tip="Removes connections without a deduction"
-              aria-description="Removes connections without a deduction"
+              data-tip={t("ui.board.tidyTip")}
+              aria-description={t("ui.board.tidyTip")}
               disabled={held !== null || looseStrings(deductions, nodes, connections).length === 0}
               onClick={() => {
                 dispatch(removeLooseStrings({ boardId: board.id }));
                 setSelectedString(null);
               }}
             >
-              Tidy strings
+              {t('ui.board.tidy')}
             </button>
             {nodes.map((node) => {
               const content = contentFor(node.kind, node.refId);

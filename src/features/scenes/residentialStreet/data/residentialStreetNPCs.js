@@ -1,13 +1,14 @@
 import constableSprite from "../../../../assets/images/sprites/constable.png";
 
+// Text is locale keys (i18n/locales/<lang>/npcs.js)
 const residentialStreetNPCs = [
   {
     id: "constable",
-    name: "Police constable",
+    name: "npcs.constable.name",
     sprite: constableSprite,
     // Only inspected, not questioned
     talks: false,
-    inspectLines: [{ character: "frank", mood: "regular", line: "PC Bartlet, he's close to retirement." }],
+    inspectLines: [{ character: "frank", mood: "regular", line: "npcs.constable.inspect.0" }],
     // On the far side of him from the flat, clear of his footprint
     talkPosition: { x: "940px", y: "640px" },
     spriteSheet: {

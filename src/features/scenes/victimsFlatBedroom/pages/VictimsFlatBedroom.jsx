@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/hooks/useLanguage";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { setCurrentScene } from "../../../game/slices/gameSlice";
@@ -19,6 +20,7 @@ import { arrivalFromHallway, bedroomWindow, exits, fairyLights, hotspots, obstac
 import "./VictimsFlatBedroom.scss";
 
 function VictimsFlatBedroom() {
+  const t = useT();
   const dispatch = useDispatch();
 
   useMusic(rainAudio, { volume: 0.45 });
@@ -39,7 +41,7 @@ function VictimsFlatBedroom() {
         <RainyWindow {...bedroomWindow} view={windowView} />
         <img
           src={BedroomImage}
-          alt="A bedroom at night, lit by a bedside lamp, fairy lights and a computer screen"
+          alt={t("ui.backgrounds.bedroom")}
         />
         <FairyLights bulbs={fairyLights} />
       </section>

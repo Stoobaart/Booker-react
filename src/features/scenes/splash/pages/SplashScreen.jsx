@@ -12,9 +12,12 @@ import introAudio from "../../../../assets/music/intro.mp3";
 import { playSound, pauseSound } from "../../../../shared/utils/gameAudio";
 import { enterFullscreen } from "../../../../shared/utils/fullscreen";
 import LondonNight from "../components/LondonNight";
+import LanguagePicker from "../../../i18n/components/LanguagePicker";
+import { useT } from "../../../i18n/hooks/useLanguage";
 import "./SplashScreen.scss";
 
 function SplashScreen() {
+  const t = useT();
   const [gameEntered, setGameEntered] = useState(false);
   const [showLogo, setShowLogo] = useState(true);
   const [fadeOut, setFadeOut] = useState(false);
@@ -79,13 +82,13 @@ function SplashScreen() {
       {!gameEntered && (
         <div className="public-service-announcement_container">
           <h1 className="text">
-            This game is best experienced with headphones.
+            {t("ui.splash.headphones")}
           </h1>
           <button
             className="menu-btn"
             onClick={handleEnterGame}
           >
-            CONTINUE
+            {t("ui.splash.enter")}
           </button>
         </div>
       )}
@@ -117,14 +120,14 @@ function SplashScreen() {
                   className="menu-btn"
                   onClick={handleContinueGame}
                 >
-                  Continue
+                  {t("ui.splash.continue")}
                 </button>
               ) : (
                 <button
                   className="menu-btn"
                   onClick={handleStartGame}
                 >
-                  New Game
+                  {t("ui.splash.newGame")}
                 </button>
               )}
             </div>
@@ -146,6 +149,7 @@ function SplashScreen() {
               </div>
             )}
           </div>
+          <LanguagePicker />
           <img
             className="rain"
             src={rainGif}

@@ -61,22 +61,25 @@ export const openings = [
   },
 ];
 
+// Text is locale keys (i18n/locales/<lang>/scenes.js)
+const K = "scenes.kitchen";
+
 export const hotspots = [
   {
     id: "pedal-bin",
-    name: "The pedal bin",
+    name: `${K}.pedal-bin.name`,
     position: { x: "1035px", y: "580px" },
     size: { width: "85px", height: "180px" },
     standAt: { x: "955px", y: "745px" },
     face: "right",
     lines: [
-      { character: "frank", mood: "regular", line: "Two empty bottles of Scotch, the cheap stuff." },
-      { character: "frank", mood: "regular", line: "And a photograph, torn up small. Someone meant it." },
+      { character: "frank", mood: "regular", line: `${K}.pedal-bin.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.pedal-bin.lines.1` },
     ],
   },
   {
     id: "fridge",
-    name: "The fridge",
+    name: `${K}.fridge.name`,
     opens: "fridge",
     position: { x: "1195px", y: "540px" },
     size: { width: "102px", height: "420px" },
@@ -84,37 +87,37 @@ export const hotspots = [
     standAt: { x: "868px", y: "948px" },
     face: "right",
     lines: [
-      { character: "frank", mood: "regular", line: "Next to nothing in here but a birthday cake. Not from a supermarket, either." },
-      { character: "frank", mood: "regular", line: "Two tiers, blue and red, a gold star on top, candles waiting. That's from a proper cake shop." },
-      { character: "frank", mood: "regular", line: "For his lad, I'd say. Somebody spent real money on this." },
+      { character: "frank", mood: "regular", line: `${K}.fridge.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.fridge.lines.1` },
+      { character: "frank", mood: "regular", line: `${K}.fridge.lines.2` },
     ],
     noteId: "flat-kitchen-birthday-cake",
   },
   {
     id: "cupboards",
-    name: "The cupboards",
+    name: `${K}.cupboards.name`,
     opens: "cupboards",
     position: { x: "470px", y: "70px" },
     size: { width: "175px", height: "360px" },
     standAt: { x: "834px", y: "936px" },
     face: "left",
     lines: [
-      { character: "frank", mood: "regular", line: "A tin of beans, some teabags and a jar of jam. Supermarket own-brand, every one." },
-      { character: "frank", mood: "regular", line: "Things that keep. Nothing bought for the pleasure of it." },
+      { character: "frank", mood: "regular", line: `${K}.cupboards.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.cupboards.lines.1` },
     ],
     noteId: "flat-kitchen-cupboards",
   },
   {
     id: "calendar",
-    name: "The calendar",
+    name: `${K}.calendar.name`,
     position: { x: "1446px", y: "107px" },
     size: { width: "114px", height: "253px" },
     standAt: { x: "1131px", y: "1046px" },
     face: "right",
     lines: [
-      { character: "frank", mood: "regular", line: "A calendar. One date ringed in red, and a couple of things in biro." },
-      { character: "frank", mood: "regular", line: "\"S. home from Nan and Grandad's.\" And later on, \"Parents' evening, 7pm.\"" },
-      { character: "frank", mood: "regular", line: "He was writing things in for the weeks ahead, anyway." },
+      { character: "frank", mood: "regular", line: `${K}.calendar.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.calendar.lines.1` },
+      { character: "frank", mood: "regular", line: `${K}.calendar.lines.2` },
     ],
     noteId: "flat-kitchen-calendar",
   },

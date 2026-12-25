@@ -62,18 +62,21 @@ export const tableOccluder = {
 
 export const obstacles = [tableOccluder.footprint];
 
+// Text is locale keys (i18n/locales/<lang>/scenes.js)
+const K = "scenes.hallway";
+
 export const hotspots = [
   {
     id: "hall-table-post",
-    name: "The post on the hall table",
+    name: `${K}.hall-table-post.name`,
     position: { x: "1100px", y: "605px" },
     size: { width: "115px", height: "55px" },
     standAt: { x: "1020px", y: "880px" },
     face: "right",
     lines: [
-      { character: "frank", mood: "regular", line: "A week's post. Overdue bills, two of them final demands in red." },
-      { character: "frank", mood: "regular", line: "And on top, a building society letter about a child's savings account, passbook and all." },
-      { character: "frank", mood: "regular", line: "Funny thing to keep paying into when you can't pay the electric." },
+      { character: "frank", mood: "regular", line: `${K}.hall-table-post.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.hall-table-post.lines.1` },
+      { character: "frank", mood: "regular", line: `${K}.hall-table-post.lines.2` },
     ],
     noteIds: ["flat-hallway-bills", "flat-hallway-savings-account"],
   },

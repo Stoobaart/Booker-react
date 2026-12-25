@@ -1,15 +1,14 @@
 import derekSprite from "../../../../assets/images/sprites/derek.png";
 import derekPortrait from "../../../../assets/images/portraits/portrait-derek.png";
-import { sackedColleague } from "../../greatPortlandStreetUnderground/data/greatPortlandStreetUndergroundObjects";
-
-const clive = sackedColleague.firstName;
+// Text is locale keys (i18n/locales/<lang>/npcs.js)
+const K = "npcs.station-worker";
 
 const greatPortlandStreetTicketHallNPCs = [
   {
     id: "station-worker",
-    name: "Derek the station worker",
+    name: `${K}.name`,
     // Shown in the chat until Frank has read his name tag
-    unknownName: "Station worker",
+    unknownName: `${K}.unknownName`,
     nameNoteId: "derek-station-worker",
     sprite: derekSprite,
     // Sized to match Frank (1.35x in this scene) where Derek stands
@@ -34,7 +33,7 @@ const greatPortlandStreetTicketHallNPCs = [
     position: { x: "1095px", y: "672px" },
     footprint: { left: 1050, right: 1140, top: 615, bottom: 690 },
     inspectLines: [
-      { character: "frank", mood: "regular", line: 'The station worker. His name tag says "Derek".' },
+      { character: "frank", mood: "regular", line: `${K}.inspect.0` },
     ],
     inspectNoteId: "derek-station-worker",
     talkPosition: { x: "881px", y: "634px" },
@@ -42,30 +41,27 @@ const greatPortlandStreetTicketHallNPCs = [
     talkOptions: [
       {
         id: "good-evening",
-        line: "Good evening",
-        replies: ["Evenin' sir"],
+        line: `${K}.good-evening.line`,
+        replies: [`${K}.good-evening.replies.0`],
       },
       {
         id: "barriers",
-        line: "Hi, I can't get past the barriers, can you help?",
-        replies: [
-          "Barriers are on the blink mate",
-          "I'm working on it, you'll have to wait. And no, I can't manually override it as it's my neck on the line",
-        ],
+        line: `${K}.barriers.line`,
+        replies: [`${K}.barriers.replies.0`, `${K}.barriers.replies.1`],
         requiresStoryFlag: "triedBarrier",
         hiddenByStoryFlag: "barrierReleased",
         noteId: "derek-fears-blame",
       },
       {
         id: "ask-about-clive",
-        line: "I read about the guy that was fired for letting people out",
-        replies: [`Yeah, ${clive}. Upstanding bloke he was`],
+        line: `${K}.ask-about-clive.line`,
+        replies: [`${K}.ask-about-clive.replies.0`],
         requiresDeduction: "derek-knew-sacked-worker",
       },
       {
         id: "what-would-clive-do",
-        line: `C'mon, what would ${clive} do?`,
-        replies: [`You're right, rules be damned, I'm doing this for ${clive}`],
+        line: `${K}.what-would-clive-do.line`,
+        replies: [`${K}.what-would-clive-do.replies.0`],
         requiresHeard: "ask-about-clive",
         requiresDeduction: "derek-fears-ending-up-like-clive",
         hiddenByStoryFlag: "barrierReleased",
@@ -76,12 +72,12 @@ const greatPortlandStreetTicketHallNPCs = [
       },
       {
         id: "goodbye",
-        line: "Goodbye",
-        replies: ["Take care"],
+        line: `${K}.goodbye.line`,
+        replies: [`${K}.goodbye.replies.0`],
         ends: true,
       },
     ],
-    releasedLines: [{ speaker: "npc", text: "Let's just keep this between us" }],
+    releasedLines: [{ speaker: "npc", text: `${K}.released.0` }],
   },
 ];
 

@@ -1,4 +1,5 @@
 import { hotspots, obstacles } from "./residentialStreetObjects";
+import { en } from "../../../../test/english";
 
 describe("residential street hotspots", () => {
   it("has Frank stand on clear pavement for each, facing it", () => {
@@ -10,7 +11,7 @@ describe("residential street hotspots", () => {
   });
 
   it("has every front door but the boarded-up one say it's the wrong address", () => {
-    const said = (id) => hotspots.find((h) => h.id === id).lines.map(({ line }) => line);
+    const said = (id) => hotspots.find((h) => h.id === id).lines.map(({ line }) => en(line));
     const doors = hotspots.filter(({ id }) => id.startsWith("front-door-"));
     expect(doors).toHaveLength(9);
     expect(said("front-door-1")).toEqual(["Dereliction. Another cancer in London."]);

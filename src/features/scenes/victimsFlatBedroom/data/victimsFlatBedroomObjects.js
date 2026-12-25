@@ -49,66 +49,69 @@ export const chairFootprint = { left: 1139, right: 1334, top: 727, bottom: 793 }
 
 export const obstacles = [...occluders.map((o) => o.footprint), deskFootprint, chairFootprint];
 
+// Text is locale keys (i18n/locales/<lang>/scenes.js)
+const K = "scenes.bedroom";
+
 export const hotspots = [
   {
     id: "computer",
-    name: "The computer",
+    name: `${K}.computer.name`,
     position: { x: "1240px", y: "440px" },
     size: { width: "110px", height: "105px" },
     standAt: { x: "1240px", y: "820px" },
     face: "up",
     lines: [
-      { character: "frank", mood: "regular", line: "A brand new computer, screensaver still going." },
-      { character: "frank", mood: "regular", line: "That's a couple of grand, in a flat like this." },
+      { character: "frank", mood: "regular", line: `${K}.computer.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.computer.lines.1` },
     ],
     noteId: "flat-bedroom-computer",
   },
   {
     id: "posters",
-    name: "The posters",
+    name: `${K}.posters.name`,
     position: { x: "60px", y: "230px" },
     size: { width: "180px", height: "310px" },
     standAt: { x: "580px", y: "880px" },
     face: "left",
     lines: [
-      { character: "frank", mood: "regular", line: "Football, a band, a film." },
-      { character: "frank", mood: "regular", line: "A kid's room. Or somebody who never grew out of one." },
+      { character: "frank", mood: "regular", line: `${K}.posters.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.posters.lines.1` },
     ],
   },
   {
     id: "certificate",
-    name: "The certificate",
+    name: `${K}.certificate.name`,
     position: { x: "1405px", y: "335px" },
     size: { width: "75px", height: "105px" },
     standAt: { x: "1320px", y: "840px" },
     face: "right",
     lines: [
-      { character: "frank", mood: "regular", line: "A certificate, framed. Outstanding achievement, it says." },
-      { character: "frank", mood: "regular", line: "Somebody was proud of that." },
+      { character: "frank", mood: "regular", line: `${K}.certificate.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.certificate.lines.1` },
     ],
   },
   {
     id: "drawings",
-    name: "The drawings",
+    name: `${K}.drawings.name`,
     position: { x: "640px", y: "430px" },
     size: { width: "165px", height: "105px" },
     standAt: { x: "990px", y: "710px" },
     face: "left",
     lines: [
-      { character: "frank", mood: "regular", line: "Crayon drawings. A house, and a man holding a boy's hand." },
-      { character: "frank", mood: "regular", line: "Someone's kept these." },
+      { character: "frank", mood: "regular", line: `${K}.drawings.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.drawings.lines.1` },
     ],
   },
   {
     id: "schoolwork",
-    name: "The schoolwork",
+    name: `${K}.schoolwork.name`,
     position: { x: "600px", y: "590px" },
     size: { width: "240px", height: "45px" },
     standAt: { x: "720px", y: "840px" },
     face: "up",
     lines: [
-      { character: "frank", mood: "regular", line: "Exercise books. Sums, ticked in red, all the way down the page." },
-      { character: "frank", mood: "regular", line: "Somebody's homework." },
+      { character: "frank", mood: "regular", line: `${K}.schoolwork.lines.0` },
+      { character: "frank", mood: "regular", line: `${K}.schoolwork.lines.1` },
     ],
   },
 ];

@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/hooks/useLanguage";
 import { useLocation } from "react-router-dom";
 import "./GreatPortlandStreetUnderground.scss";
 import WalkArea from "../../../../shared/components/WalkArea";
@@ -31,6 +32,7 @@ const MODAL_SOUNDS = {
 };
 
 function GreatPortlandStreetUnderground() {
+  const t = useT();
   const dispatch = useDispatch();
   const location = useLocation();
   const fromTicketHall =
@@ -109,7 +111,7 @@ function GreatPortlandStreetUnderground() {
       <section className="great-portland-street background">
         <img
           src={GreatPortlandStreetUndergroundImage}
-          alt="Great Portland Street"
+          alt={t("ui.backgrounds.platform")}
         />
       </section>
 

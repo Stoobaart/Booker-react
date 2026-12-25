@@ -1,16 +1,25 @@
 import neighbourSprite from "../../../../assets/images/sprites/neighbour.png";
 import neighbourPortrait from "../../../../assets/images/portraits/portrait-neighbour.png";
 import neighbourDragPortrait from "../../../../assets/images/portraits/portrait-neighbour-drag.png";
-import { neighbour, neighbourName, victim } from "../../victimsFlatLivingRoom/data/victim";
 
 // What it takes for her to let slip the boy's name: most of Frank's five approaches nice, and no more than two pressing
 export const REVEAL_RAPPORT = 3;
 export const REVEAL_MAX_DEFENSIVENESS = 2;
 
+// Text is locale keys (i18n/locales/<lang>/npcs.js)
+const K = "npcs.neighbour";
+
+// Frank's three ways to put a question, and her reply to each: nice ones win her round, pressing ones put her on guard
+const approaches = (optionId) => [
+  { id: "nice", line: `${K}.${optionId}.nice.line`, replies: [`${K}.${optionId}.nice.reply`], effect: { rapport: 1 } },
+  { id: "neutral", line: `${K}.${optionId}.neutral.line`, replies: [`${K}.${optionId}.neutral.reply`] },
+  { id: "pressing", line: `${K}.${optionId}.pressing.line`, replies: [`${K}.${optionId}.pressing.reply`], effect: { defensiveness: 1 } },
+];
+
 const victimsFlatKitchenNPCs = [
   {
     id: "neighbour",
-    name: "Neighbour",
+    name: `${K}.name`,
     sprite: neighbourSprite,
     portrait: neighbourPortrait,
     portraitEyes: [
@@ -48,147 +57,75 @@ const victimsFlatKitchenNPCs = [
         auto: true,
         requiresStoryFlag: "neighbourClosedUp",
         ends: true,
-        lines: [{ speaker: "npc", text: "I've told you all I'm going to. Please, just leave me be." }],
+        lines: [{ speaker: "npc", text: `${K}.shut-down.0` }],
       },
       {
         id: "account",
         auto: true,
         lines: [
-          { speaker: "frank", text: "You're the one who found him?" },
-          { speaker: "npc", text: `${neighbour.firstName}. I'm across the landing. We were neighbours first, and friends after. Good friends, by the end.` },
-          { speaker: "npc", text: "Once or twice a week we'd have a pot of tea, his place or mine. A natter, nothing more." },
-          { speaker: "npc", text: "He gave me a spare key. You do, don't you, with someone you trust." },
-          { speaker: "npc", text: "I hadn't seen him for a couple of days. That's not like him. Not a peep through the wall." },
-          { speaker: "npc", text: "So I let myself in. The smell hit me in the hall. And there he was, slumped on the sofa." },
-          { speaker: "npc", text: "I knew straight off. I didn't go near him, I couldn't. I went back out and rang you lot." },
-          { speaker: "npc", text: "Last time I saw him he was round mine for a cuppa, same as ever. Nothing out of the ordinary." },
+          { speaker: "frank", text: `${K}.account.0` },
+          { speaker: "npc", text: `${K}.account.1` },
+          { speaker: "npc", text: `${K}.account.2` },
+          { speaker: "npc", text: `${K}.account.3` },
+          { speaker: "npc", text: `${K}.account.4` },
+          { speaker: "npc", text: `${K}.account.5` },
+          { speaker: "npc", text: `${K}.account.6` },
+          { speaker: "npc", text: `${K}.account.7` },
         ],
       },
       {
         id: "their-friendship",
-        line: "Ask about the two of them",
-        approaches: [
-          {
-            id: "nice",
-            line: "Sounds like you two looked out for each other.",
-            replies: ["We did. I'd take him round a plate on a Sunday, and he'd put up my shelves and fix my telly."],
-            effect: { rapport: 1 },
-          },
-          {
-            id: "neutral",
-            line: "How well did you know him?",
-            replies: ["Well enough. It was nods on the stairs to start with, then tea, then... friends."],
-          },
-          {
-            id: "pressing",
-            line: "A key to a man's flat. That's more than neighbourly.",
-            replies: ["And what's that supposed to mean? He was my friend. That's all he was."],
-            effect: { defensiveness: 1 },
-          },
-        ],
+        line: `${K}.their-friendship.line`,
+        approaches: approaches("their-friendship"),
         then: {
           lines: [
-            { speaker: "npc", text: "It crept up on us, I suppose. Eleven years across a landing. You get close." },
-            { speaker: "npc", text: "That's why he gave me the key. He trusted me, and I trusted him." },
+            { speaker: "npc", text: `${K}.their-friendship.then.0` },
+            { speaker: "npc", text: `${K}.their-friendship.then.1` },
           ],
         },
       },
       {
         id: "recent-behaviour",
-        line: "Ask how he'd been lately",
-        approaches: [
-          {
-            id: "nice",
-            line: "Had he seemed himself lately? You'd have noticed, if anyone did.",
-            replies: ["You're right, I did."],
-            effect: { rapport: 1 },
-          },
-          {
-            id: "neutral",
-            line: "Did you notice any change in him?",
-            replies: ["Now you mention it."],
-          },
-          {
-            id: "pressing",
-            line: "Something was going on with him. What was it?",
-            replies: ["Don't take that tone with me. I'm not one of your suspects."],
-            effect: { defensiveness: 1 },
-          },
-        ],
+        line: `${K}.recent-behaviour.line`,
+        approaches: approaches("recent-behaviour"),
         then: {
           lines: [
-            { speaker: "npc", text: "He'd not been right these last few weeks. On edge." },
+            { speaker: "npc", text: `${K}.recent-behaviour.then.onEdge` },
             // She says more to someone she's warmed to
             {
               speaker: "npc",
-              text: "Jumpy. Miles away half the time. He'd stop in the middle of a sentence and look at the door.",
+              text: `${K}.recent-behaviour.then.jumpy`,
               when: { minRapport: 1, maxDefensiveness: 1 },
             },
             {
               speaker: "npc",
-              text: `I asked him straight out, what's the matter, ${victim.firstName}? He laughed it off. Said it was work, said it was nothing.`,
+              text: `${K}.recent-behaviour.then.askedStraight`,
               when: { minRapport: 1, maxDefensiveness: 1 },
             },
-            { speaker: "npc", text: "I asked him about it. He said it was nothing.", unless: { minRapport: 1, maxDefensiveness: 1 } },
+            { speaker: "npc", text: `${K}.recent-behaviour.then.askedBriefly`, unless: { minRapport: 1, maxDefensiveness: 1 } },
           ],
         },
       },
       {
         id: "work",
-        line: "Ask about his work",
-        approaches: [
-          {
-            id: "nice",
-            line: "Did he ever talk to you about his job?",
-            replies: ["Now and then, over a cuppa."],
-            effect: { rapport: 1 },
-          },
-          {
-            id: "neutral",
-            line: "What did he do for a living?",
-            replies: ["He worked nights."],
-          },
-          {
-            id: "pressing",
-            line: "Where did he work? I need specifics.",
-            replies: ["Specifics? I was his neighbour, not his boss."],
-            effect: { defensiveness: 1 },
-          },
-        ],
+        line: `${K}.work.line`,
+        approaches: approaches("work"),
         then: {
           lines: [
-            { speaker: "npc", text: "Security guard, nights. Somewhere in the City, one of the money places. A bank, I think." },
-            { speaker: "npc", text: "He never said which, and I never asked what he did there. You don't, do you?" },
+            { speaker: "npc", text: `${K}.work.then.0` },
+            { speaker: "npc", text: `${K}.work.then.1` },
           ],
         },
       },
       {
         id: "family",
-        line: "Ask about his family",
-        approaches: [
-          {
-            id: "nice",
-            line: "Was there anyone he was close to? Family?",
-            replies: ["Oh, yes."],
-            effect: { rapport: 1 },
-          },
-          {
-            id: "neutral",
-            line: "Did he have any family?",
-            replies: ["He did."],
-          },
-          {
-            id: "pressing",
-            line: "There's a kid's bedroom in there. Whose is it?",
-            replies: ["His son's, obviously. You've got eyes, haven't you?"],
-            effect: { defensiveness: 1 },
-          },
-        ],
+        line: `${K}.family.line`,
+        approaches: approaches("family"),
         then: {
           lines: [
-            { speaker: "npc", text: "He's got a son. Lovely boy. I've had him round mine for squash and biscuits more times than I can count." },
-            { speaker: "npc", text: "That boy was everything to him. Everything. He'd talk about him for hours." },
-            { speaker: "npc", text: "Whatever else, he was a devoted dad. Nobody could say otherwise." },
+            { speaker: "npc", text: `${K}.family.then.0` },
+            { speaker: "npc", text: `${K}.family.then.1` },
+            { speaker: "npc", text: `${K}.family.then.2` },
           ],
         },
       },
@@ -198,47 +135,29 @@ const victimsFlatKitchenNPCs = [
         requiresHeard: ["their-friendship", "recent-behaviour", "work", "family"],
         requiresItem: "pill-bottle",
         hiddenByStoryFlag: "neighbourClosedUp",
-        line: "Show her the pill bottle",
+        line: `${K}.show-pill-bottle.line`,
         lines: [
-          { speaker: "frank", text: `This was on the table by him. It's made out to ${neighbourName}. Recognise it?` },
-          { speaker: "npc", text: "Oh... that's mine." },
-          { speaker: "npc", text: "I gave him those. He'd been having trouble sleeping, and I had a spare prescription." },
-          { speaker: "npc", text: "I gave him the whole bottle. It was unopened. I thought he'd just take one now and then, when he needed it." },
-          { speaker: "npc", text: "I never thought... I didn't think anything like this would happen." },
-          { speaker: "frank", text: "Why give him the whole bottle? Why not just a couple of tablets?" },
+          { speaker: "frank", text: `${K}.show-pill-bottle.lines.0` },
+          { speaker: "npc", text: `${K}.show-pill-bottle.lines.1` },
+          { speaker: "npc", text: `${K}.show-pill-bottle.lines.2` },
+          { speaker: "npc", text: `${K}.show-pill-bottle.lines.3` },
+          { speaker: "npc", text: `${K}.show-pill-bottle.lines.4` },
+          { speaker: "frank", text: `${K}.show-pill-bottle.lines.5` },
         ],
         noteId: "flat-kitchen-neighbours-pills",
         setsStoryFlag: "neighbourShownBottle",
         then: {
-          approaches: [
-            {
-              id: "nice",
-              line: "You were trying to help him, weren't you?",
-              replies: ["Of course I was. He'd been having trouble sleeping for a while. I had a spare prescription and thought it might help. I didn't see the harm."],
-              effect: { rapport: 1 },
-            },
-            {
-              id: "neutral",
-              line: "You thought giving him the whole bottle was appropriate?",
-              replies: ["I suppose I didn't really think it through. I wasn't using them any more. I thought he'd take one when he couldn't sleep."],
-            },
-            {
-              id: "pressing",
-              line: "You handed someone else an entire bottle of prescription medication?",
-              replies: ["I know how it sounds! I wasn't trying to hurt him. He was my friend. I was only trying to help."],
-              effect: { defensiveness: 1 },
-            },
-          ],
+          approaches: approaches("show-pill-bottle"),
           then: {
             outcomes: [
               // Won round, she lets her guard down
               {
                 when: { minRapport: REVEAL_RAPPORT, maxDefensiveness: REVEAL_MAX_DEFENSIVENESS },
                 lines: [
-                  { speaker: "npc", text: "I just wanted to help him. He was having such a hard time lately..." },
-                  { speaker: "npc", text: `And what am I supposed to tell ${victim.son}? How do I explain that I gave his dad those tablets?` },
-                  { speaker: "frank", text: `${victim.son}?` },
-                  { speaker: "npc", text: "...I've said too much. I'd like you to go now, please. I'm not saying anything else." },
+                  { speaker: "npc", text: `${K}.show-pill-bottle.revealed.0` },
+                  { speaker: "npc", text: `${K}.show-pill-bottle.revealed.1` },
+                  { speaker: "frank", text: `${K}.show-pill-bottle.revealed.2` },
+                  { speaker: "npc", text: `${K}.show-pill-bottle.revealed.3` },
                 ],
                 noteId: "flat-kitchen-son-sam",
                 setsStoryFlag: ["samNameRevealed", "neighbourClosedUp"],
@@ -246,8 +165,8 @@ const victimsFlatKitchenNPCs = [
               },
               {
                 lines: [
-                  { speaker: "npc", text: "And what am I supposed to tell his boy? I can't have him thinking I did this to his dad..." },
-                  { speaker: "npc", text: "...No. I'm not doing this, not with you. I'd like you to go now, please." },
+                  { speaker: "npc", text: `${K}.show-pill-bottle.closedUp.0` },
+                  { speaker: "npc", text: `${K}.show-pill-bottle.closedUp.1` },
                 ],
                 setsStoryFlag: "neighbourClosedUp",
                 ends: true,

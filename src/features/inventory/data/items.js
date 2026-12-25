@@ -6,22 +6,22 @@ import key from "../../../assets/images/objects/key.png";
 import lighter from "../../../assets/images/objects/lighter.png";
 import pillBottle from "../../../assets/images/objects/pill-bottle.png";
 import workPass from "../../../assets/images/objects/work-pass.png";
-import { fullName, prescription, victim } from "../../scenes/victimsFlatLivingRoom/data/victim";
 
+// Names and descriptions are locale keys (i18n/locales/<lang>/items.js).
 // From the living room. investigationId keeps evidence to its own investigation's deductions board, as with notes
 const evidence = [
   {
     id: "pill-bottle",
     investigationId: "victims-flat",
-    name: "Pill bottle",
-    description: `${prescription.medicine}, ${prescription.pharmacy}. Made out to ${prescription.owner}, ${prescription.dispensed}: ${prescription.quantity} tablets. ${prescription.inBottle} left.`,
+    name: "items.pill-bottle.name",
+    description: "items.pill-bottle.description",
     sprite: pillBottle,
   },
   {
     id: "work-pass",
     investigationId: "victims-flat",
-    name: "Work pass",
-    description: `${fullName}, ${victim.jobTitle}, ${victim.employer}. Staff number ${victim.staffNumber}.`,
+    name: "items.work-pass.name",
+    description: "items.work-pass.description",
     sprite: workPass,
   },
 ];
@@ -30,38 +30,38 @@ const evidence = [
 const placeholders = [
   {
     id: "banana",
-    name: "Banana",
-    description: "A banana, just starting to go brown.",
+    name: "items.banana.name",
+    description: "items.banana.description",
     sprite: banana,
   },
   {
     id: "beer",
-    name: "Can of beer",
-    description: "A warm can of lager. Not the time, Frank.",
+    name: "items.beer.name",
+    description: "items.beer.description",
     sprite: beer,
   },
   {
     id: "toy-car",
-    name: "Toy car",
-    description: "A little red die-cast car, the paint chipped off its bonnet.",
+    name: "items.toy-car.name",
+    description: "items.toy-car.description",
     sprite: toyCar,
   },
   {
     id: "cassette",
-    name: "Cassette tape",
-    description: "A C90 with no case. The label just says 'MIX', in biro.",
+    name: "items.cassette.name",
+    description: "items.cassette.description",
     sprite: cassette,
   },
   {
     id: "key",
-    name: "Door key",
-    description: "A brass Yale key on its own, no fob. Somebody's front door.",
+    name: "items.key.name",
+    description: "items.key.description",
     sprite: key,
   },
   {
     id: "lighter",
-    name: "Lighter",
-    description: "A blue disposable lighter, nearly out of gas.",
+    name: "items.lighter.name",
+    description: "items.lighter.description",
     sprite: lighter,
   },
 ];
