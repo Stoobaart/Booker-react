@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   closeBoard,
@@ -6,6 +6,7 @@ import {
   disconnectNodes,
   removeLooseStrings,
   moveNode,
+  settleNode,
   placeNode,
   removeNode,
   selectBoardConnections,
@@ -19,7 +20,7 @@ import { inventoryItems } from '../../inventory/data/items';
 import { boards, boardForScene, canPinOn } from '../data/boards';
 import deductions, { deductionsById } from '../data/deductions';
 import { connectionIdFor, looseStrings, makesDeduction, stringMaking } from '../utils/deductionStrings';
-import { clampToBoard, innerBox, isInside, toFraction, toLocal } from '../utils/boardMath';
+import { clampToBoard, findFreeSpot, innerBox, isInside, toFraction, toLocal } from '../utils/boardMath';
 import BoardSidebar from './BoardSidebar';
 import BoardNode from './BoardNode';
 import BoardStrings, { MISS_MS } from './BoardStrings';
@@ -99,6 +100,28 @@ const OpenBoard = () => {
     return { rect: innerBox(el.getBoundingClientRect(), el), size: { width: el.clientWidth, height: el.clientHeight } };
   };
 
+  // The cards on the board in board px, centred on their spots, leaving out those that `skip`
+  const cardsOnBoard = (skip) => {
+    const el = boardRef.current;
+    return nodes.filter((node) => !skip(node)).flatMap((node) => {
+      const card = el.querySelector(`[data-node-id="${node.id}"]`);
+      if (!card) return [];
+      return [{ x: node.x * el.clientWidth, y: node.y * el.clientHeight, width: card.offsetWidth, height: card.offsetHeight }];
+    });
+  };
+
+  // A new post-it goes in the free space nearest where it was put, before it's painted; one at a time,
+  // so each misses those settled before it
+  useLayoutEffect(() => {
+    const postIt = nodes.find((node) => node.needsSpot);
+    const card = postIt && boardRef.current?.querySelector(`[data-node-id="${postIt.id}"]`);
+    if (!card) return;
+    const { size } = boardBox();
+    const others = cardsOnBoard((node) => node.id === postIt.id || node.needsSpot);
+    const spot = findFreeSpot({ x: postIt.x, y: postIt.y }, { width: card.offsetWidth, height: card.offsetHeight }, others, size);
+    dispatch(settleNode({ boardId: board.id, nodeId: postIt.id, ...spot }));
+  });
+
   const trackPointer = (clientX, clientY) => {
     const el = boardRef.current;
     pointerRef.current = toLocal(clientX, clientY, innerBox(el.getBoundingClientRect(), el), el.clientWidth);
@@ -172,6 +195,16 @@ const OpenBoard = () => {
     return clampToBoard(pos, current.size, size);
   };
 
+  // A card the edge pushes back onto the cork goes in free space rather than onto another card;
+  // one let go of on top of another stays there
+  const dropPosition = (current, nodeId, clientX, clientY) => {
+    const pos = nodePosition(current, clientX, clientY);
+    const { rect, size } = boardBox();
+    const pointer = toFraction(clientX, clientY, rect);
+    const pushed = pos.x !== pointer.x + current.offset.x || pos.y !== pointer.y + current.offset.y;
+    return pushed ? findFreeSpot(pos, current.size, cardsOnBoard((node) => node.id === nodeId), size) : pos;
+  };
+
   const startSidebarDrag = (e, kind, refId) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -202,12 +235,12 @@ const OpenBoard = () => {
 
     const handleUp = (e) => {
       if (drag.from === 'board') {
-        const { x, y } = nodePosition(drag, e.clientX, e.clientY);
+        const { x, y } = dropPosition(drag, drag.nodeId, e.clientX, e.clientY);
         dispatch(moveNode({ boardId: board.id, nodeId: drag.nodeId, x, y }));
       } else if (isInside(toFraction(e.clientX, e.clientY, boardBox().rect))) {
         const ghost = ghostRef.current;
         const size = { width: ghost?.offsetWidth ?? 0, height: ghost?.offsetHeight ?? 0 };
-        const { x, y } = nodePosition({ offset: { x: 0, y: 0 }, size }, e.clientX, e.clientY);
+        const { x, y } = dropPosition({ offset: { x: 0, y: 0 }, size }, nodeIdFor(drag.kind, drag.refId), e.clientX, e.clientY);
         dispatch(placeNode({ boardId: board.id, kind: drag.kind, refId: drag.refId, x, y }));
       }
       setDrag(null);

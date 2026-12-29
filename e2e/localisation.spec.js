@@ -37,12 +37,19 @@ const withoutDefaults = (object) => Object.fromEntries(Object.entries(object ?? 
 
 // Where Frank stood when it saved isn't gameplay. Continue fills in a flag's false and the tutorial's null where
 // a save lacks them, which the game reads the same as missing.
+// Post-its go in the free space round cards sized by their text, so where they land depends on the language
+const withoutPostItSpots = (boards = {}) => Object.fromEntries(Object.entries(boards).map(([id, board]) => [id, {
+  ...board,
+  nodes: board.nodes.map(({ x, y, ...node }) => (node.kind === 'deduction' ? node : { ...node, x, y })),
+}]));
+
 const gameplayOf = (save) => {
   const { playerPosition: _position, playerDirection: _direction, ...game } = save.game;
   return {
     ...save,
     game: { ...game, storyProgress: withoutDefaults(game.storyProgress) },
     tutorial: withoutDefaults(save.tutorial),
+    deduction: save.deduction && { ...save.deduction, boards: withoutPostItSpots(save.deduction.boards) },
   };
 };
 

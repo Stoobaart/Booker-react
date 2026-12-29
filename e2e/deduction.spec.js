@@ -46,6 +46,15 @@ const cutString = async (page, cutName, index = 0) => {
   await cut.click();
 };
 
+// Every pair of cards on the board, by their titles, that are drawn over each other
+const overlappingCards = (board) =>
+  board.locator('.board-node').evaluateAll((cards) => {
+    const boxes = cards.map((card) => ({ title: card.textContent, box: card.getBoundingClientRect() }));
+    return boxes.flatMap((a, i) => boxes.slice(i + 1)
+      .filter((b) => a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom && b.box.top < a.box.bottom)
+      .map((b) => [a.title, b.title]));
+  });
+
 const expectNear = (point, expected) => {
   expect(point.x).toBeCloseTo(expected.x, 0);
   expect(point.y).toBeCloseTo(expected.y, 0);
@@ -330,6 +339,55 @@ test.describe('the deductions board', () => {
     await expect(paper).toBeVisible();
     await expect(dialog.getByRole('listitem', { name: 'Derek, the station worker' })).toBeVisible();
     expect((await readSave(page)).deduction.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
+  });
+
+  test('puts post-its in free space, off the cards that made them and each other', async ({ page }) => {
+    await seedSave(page, {
+      ...withCluesSave,
+      investigation: { discoveredNoteIds: [...withCluesSave.investigation.discoveredNoteIds, 'derek-fears-blame'] },
+    });
+    await page.goto('/great-portland-street');
+    await page.getByRole('button', { name: 'Deductions' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Deductions' });
+    const board = dialog.getByLabel('Great Portland St board');
+    const pin = async (name, fx, fy) => {
+      await drag(page, await centreOf(dialog.getByRole('listitem', { name, exact: true })), await boardPoint(board, fx, fy));
+      return board.locator('.board-node--note', { hasText: name });
+    };
+    const paper = await pin('Sacked Tube worker', 0.3, 0.3);
+    const derek = await pin('Derek, the station worker', 0.5, 0.3);
+    // Where the first post-it would go, under the middle of their string
+    const blame = await pin('The station worker is afraid to open the barriers manually', 0.4, 0.5);
+    const tie = async (a, b) => {
+      await page.getByRole('button', { name: 'Red string' }).click();
+      await a.click();
+      await b.click();
+    };
+
+    await tie(paper, derek);
+    const first = board.locator('.board-node--deduction', { hasText: 'Clive?' });
+    await expect(first).toBeVisible();
+    await tie(first, blame);
+    await expect(board.locator('.board-node--deduction')).toHaveCount(2);
+    expect(await overlappingCards(board)).toEqual([]);
+
+    await expect.poll(async () => (await readSave(page)).deduction.boards['great-portland-street'].nodes
+      .filter((n) => n.kind === 'deduction').map((n) => n.needsSpot ?? false)).toEqual([false, false]);
+  });
+
+  test('puts a card the edge pushes back onto the board beside the one there, not on it', async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: 'Deductions' });
+    const board = dialog.getByLabel('Great Portland St board');
+    await drag(page, await centreOf(dialog.getByRole('listitem', { name: 'Derek, the station worker' })), await boardPoint(board, 0, 0.5));
+    await drag(page, await centreOf(dialog.getByRole('listitem', { name: 'Sacked Tube worker' })), await boardPoint(board, 0, 0.5));
+    await expect(board.locator('.board-node')).toHaveCount(2);
+    expect(await overlappingCards(board)).toEqual([]);
+
+    // Dragged from the middle into the corner, onto the same card
+    const derek = board.locator('.board-node', { hasText: 'Derek, the station worker' });
+    await drag(page, await centreOf(derek), await boardPoint(board, 0.5, 0.2));
+    await drag(page, await centreOf(derek), await boardPoint(board, 0, 0.5));
+    expect(await overlappingCards(board)).toEqual([]);
   });
 
   test('keeps the cards, where they are, and their strings, through a save and Continue', async ({ page }) => {

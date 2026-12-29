@@ -6,6 +6,7 @@ export {
   closeBoard,
   placeNode,
   moveNode,
+  settleNode,
   removeNode,
   restoreBoards,
   restoreMadeDeductions,

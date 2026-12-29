@@ -4,6 +4,7 @@ import reducer, {
   closeBoard,
   placeNode,
   moveNode,
+  settleNode,
   removeNode,
   connectNodes,
   disconnectNodes,
@@ -183,6 +184,34 @@ describe('deductionSlice', () => {
       expect(postIt).toMatchObject({ id: POST_IT, kind: 'deduction', refId: 'derek-knew-sacked-worker', x: 0.4 });
       expect(postIt.y).toBeCloseTo(0.6);
       expect(selectHasMadeDeduction({ deduction: state }, 'derek-knew-sacked-worker')).toBe(true);
+    });
+
+    it('marks a new post-it to be moved into free space, until the board settles it where there is room', () => {
+      const made = connect(pinned, DEREK, PAPER);
+      expect(made.boards[BOARD].nodes.at(-1).needsSpot).toBe(true);
+      const settled = reducer(made, settleNode({ boardId: BOARD, nodeId: POST_IT, x: 0.7, y: 0.8 }));
+      expect(settled.boards[BOARD].nodes.at(-1)).toEqual({ id: POST_IT, kind: 'deduction', refId: 'derek-knew-sacked-worker', x: 0.7, y: 0.8 });
+      expect(reducer(settled, settleNode({ boardId: BOARD, nodeId: 'note:gone', x: 0, y: 0 }))).toEqual(settled);
+    });
+
+    it('keeps a post-it in its place in the drawing order when it settles', () => {
+      const made = connect(pinned, DEREK, PAPER);
+      const moved = reducer(made, moveNode({ boardId: BOARD, nodeId: PAPER, x: 0.1, y: 0.1 }));
+      const settled = reducer(moved, settleNode({ boardId: BOARD, nodeId: POST_IT, x: 0.7, y: 0.8 }));
+      expect(nodeIds(moved).at(-1)).toBe(PAPER);
+      expect(nodeIds(settled)).toEqual(nodeIds(moved));
+    });
+
+    it('takes the mark off a post-it dragged before it settled', () => {
+      const made = connect(pinned, DEREK, PAPER);
+      const moved = reducer(made, moveNode({ boardId: BOARD, nodeId: POST_IT, x: 0.7, y: 0.8 }));
+      expect(moved.boards[BOARD].nodes.at(-1).needsSpot).toBeUndefined();
+    });
+
+    it('keeps the mark on a post-it saved before it settled', () => {
+      const saved = connect(pinned, DEREK, PAPER).boards[BOARD];
+      const state = reducer(fresh, restoreBoards({ [BOARD]: saved }));
+      expect(state.boards[BOARD].nodes.find((n) => n.id === POST_IT).needsSpot).toBe(true);
     });
 
     it('puts it above the string when there is no room below', () => {
