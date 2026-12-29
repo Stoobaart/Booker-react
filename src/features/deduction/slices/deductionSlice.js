@@ -35,6 +35,7 @@ const postItSpot = (board, deduction) => {
   return { x: clamp(x, 0.1, 0.9), y: below <= 0.85 ? below : Math.max(0.15, y - POST_IT_DROP) };
 };
 
+// A new post-it needsSpot until the board, which can measure the cards, moves it into free space (settleNode).
 // A deduction's post-it is on the board exactly while strings join its inputs; it goes with any strings tied to it
 const syncDeductions = (state, boardId) => {
   const board = state.boards[boardId];
@@ -50,7 +51,7 @@ const syncDeductions = (state, boardId) => {
         const tied = stringMaking(deduction, board.connections) !== null;
         const pinned = board.nodes.some((n) => n.id === nodeId);
         if (tied && !pinned) {
-          board.nodes.push({ id: nodeId, kind: 'deduction', refId: deduction.id, ...postItSpot(board, deduction) });
+          board.nodes.push({ id: nodeId, kind: 'deduction', refId: deduction.id, ...postItSpot(board, deduction), needsSpot: true });
           if (!state.madeDeductionIds.includes(deduction.id)) state.madeDeductionIds.push(deduction.id);
         } else if (!tied && pinned) {
           board.nodes = board.nodes.filter((n) => n.id !== nodeId);
@@ -91,6 +92,16 @@ const deductionSlice = createSlice({
       if (index === -1) return;
       const [node] = nodes.splice(index, 1);
       nodes.push({ ...node, x, y });
+      delete nodes.at(-1).needsSpot;
+    },
+    // Where the board found room for a new post-it; it keeps its place in the drawing order
+    settleNode: (state, action) => {
+      const { boardId, nodeId, x, y } = action.payload;
+      const node = state.boards[boardId]?.nodes.find((n) => n.id === nodeId);
+      if (!node) return;
+      node.x = x;
+      node.y = y;
+      delete node.needsSpot;
     },
     // Off the board, so it's back in the sidebar, and its strings with it. A post-it only comes off with its string.
     removeNode: (state, action) => {
@@ -157,6 +168,7 @@ export const {
   closeBoard,
   placeNode,
   moveNode,
+  settleNode,
   removeNode,
   connectNodes,
   disconnectNodes,

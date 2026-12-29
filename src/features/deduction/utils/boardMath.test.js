@@ -1,4 +1,4 @@
-import { clampToBoard, innerBox, isInside, toFraction, toLocal } from './boardMath';
+import { clampToBoard, findFreeSpot, innerBox, isInside, toFraction, toLocal } from './boardMath';
 
 // A 1000x500 element drawn at half size, 100px in and 50px down the page
 const rect = { left: 100, top: 50, width: 500, height: 250 };
@@ -37,5 +37,52 @@ describe('boardMath', () => {
 
   it('centres a node too big for the board', () => {
     expect(clampToBoard({ x: 0.1, y: 0.9 }, { width: 2000, height: 1000 }, { width: 1000, height: 500 })).toEqual({ x: 0.5, y: 0.5 });
+  });
+
+  describe('findFreeSpot', () => {
+    const board = { width: 1000, height: 500 };
+    const size = { width: 100, height: 50 };
+    const cardAt = (x, y) => ({ x, y, width: 100, height: 50 });
+    const touches = (spot, card) =>
+      Math.abs(spot.x * board.width - card.x) < (size.width + card.width) / 2 &&
+      Math.abs(spot.y * board.height - card.y) < (size.height + card.height) / 2;
+
+    it('keeps the spot wanted when it is free', () => {
+      expect(findFreeSpot({ x: 0.5, y: 0.5 }, size, [cardAt(100, 100)], board)).toEqual({ x: 0.5, y: 0.5 });
+    });
+
+    it('moves off a card to the nearest free spot, leaving a gap', () => {
+      const card = cardAt(500, 250);
+      const spot = findFreeSpot({ x: 0.5, y: 0.5 }, size, [card], board);
+      expect(touches(spot, card)).toBe(false);
+      // Straight above or below is nearest for a card wider than it is tall
+      expect(spot.x).toBeCloseTo(0.5);
+      expect(Math.abs(spot.y * board.height - 250)).toBeLessThan(100);
+    });
+
+    it('keeps the card wholly on the board', () => {
+      const card = cardAt(50, 25);
+      const spot = findFreeSpot({ x: 0, y: 0 }, size, [card], board);
+      expect(touches(spot, card)).toBe(false);
+      expect(spot.x * board.width).toBeGreaterThanOrEqual(50);
+      expect(spot.y * board.height).toBeGreaterThanOrEqual(25);
+    });
+
+    it('puts two cards wanting the same spot apart', () => {
+      const first = findFreeSpot({ x: 0.5, y: 0.5 }, size, [], board);
+      const second = findFreeSpot({ x: 0.5, y: 0.5 }, size, [cardAt(first.x * 1000, first.y * 500)], board);
+      expect(touches(second, cardAt(first.x * 1000, first.y * 500))).toBe(false);
+    });
+
+    it('overlaps as little as it can on a full board', () => {
+      const small = { width: 200, height: 100 };
+      const big = { x: 100, y: 50, width: 180, height: 90 };
+      expect(findFreeSpot({ x: 0.9, y: 0.9 }, size, [big], small)).toEqual({ x: 0.75, y: 0.75 });
+      expect(findFreeSpot({ x: 0.1, y: 0.1 }, size, [big], small)).toEqual({ x: 0.25, y: 0.25 });
+    });
+
+    it('leaves the spot alone on a board not yet measured', () => {
+      expect(findFreeSpot({ x: 0.2, y: 0.3 }, size, [cardAt(0, 0)], { width: 0, height: 0 })).toEqual({ x: 0.2, y: 0.3 });
+    });
   });
 });
