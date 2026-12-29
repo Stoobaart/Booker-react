@@ -7,8 +7,8 @@ const TABS = [
   { id: 'evidence', name: 'ui.board.evidence' },
 ];
 
-// What's found but not yet on the board; dragging an entry out pins it
-const BoardSidebar = ({ sections, items, hasNotes, hasItems, onStartDrag }) => {
+// What's found but not yet on the board, and post-its taken off it; dragging an entry out pins it
+const BoardSidebar = ({ sections, postIts = [], items, hasNotes, hasItems, onStartDrag }) => {
   const t = useT();
   const [tabId, setTabId] = useState('notes');
 
@@ -30,13 +30,25 @@ const BoardSidebar = ({ sections, items, hasNotes, hasItems, onStartDrag }) => {
 
   const notesPanel = () => {
     if (!hasNotes) return <p className="board-sidebar__empty">{t("ui.board.nothingNoted")}</p>;
-    if (sections.length === 0) return <p className="board-sidebar__empty">{t("ui.board.everyNoteOnBoard")}</p>;
-    return sections.map((section) => (
-      <section key={section.id} className="board-sidebar__section">
-        <h3>{t(section.name)}</h3>
-        <ul>{section.notes.map((note) => entry('note', note, note.title))}</ul>
-      </section>
-    ));
+    if (sections.length === 0 && postIts.length === 0) {
+      return <p className="board-sidebar__empty">{t("ui.board.everyNoteOnBoard")}</p>;
+    }
+    return (
+      <>
+        {sections.map((section) => (
+          <section key={section.id} className="board-sidebar__section">
+            <h3>{t(section.name)}</h3>
+            <ul>{section.notes.map((note) => entry('note', note, note.title))}</ul>
+          </section>
+        ))}
+        {postIts.length > 0 && (
+          <section className="board-sidebar__section">
+            <h3>{t('ui.board.postIts')}</h3>
+            <ul>{postIts.map((deduction) => entry('deduction', deduction, deduction.text))}</ul>
+          </section>
+        )}
+      </>
+    );
   };
 
   const evidencePanel = () => {

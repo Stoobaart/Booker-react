@@ -28,6 +28,7 @@ export default {
   board: {
     notes: "Notes",
     evidence: "Evidence",
+    postIts: "Deductions",
     nothingNoted: "Nothing noted down yet",
     everyNoteOnBoard: "Every note is on the board",
     noEvidence: "No evidence for this case yet",

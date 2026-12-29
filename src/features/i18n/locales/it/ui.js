@@ -27,6 +27,7 @@ export default {
   board: {
     notes: "Appunti",
     evidence: "Prove",
+    postIts: "Deduzioni",
     nothingNoted: "Ancora nessun appunto",
     everyNoteOnBoard: "Tutti gli appunti sono in bacheca",
     noEvidence: "Ancora nessuna prova per questo caso",

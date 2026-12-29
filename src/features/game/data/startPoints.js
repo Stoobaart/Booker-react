@@ -34,12 +34,12 @@ const stationDone = {
   deduction: {
     boards: {
       "great-portland-street": {
-        // the second post-it is pinned by restoreBoards, from its string
         nodes: [
           note("newspaper-sacked-tube-worker", 0.25, 0.3),
           note("derek-station-worker", 0.65, 0.3),
           postIt("derek-knew-sacked-worker", 0.45, 0.5),
           note("derek-fears-blame", 0.75, 0.65),
+          postIt("derek-fears-ending-up-like-clive", 0.6, 0.85),
         ],
         connections: [stringFor("derek-knew-sacked-worker"), stringFor("derek-fears-ending-up-like-clive")],
       },

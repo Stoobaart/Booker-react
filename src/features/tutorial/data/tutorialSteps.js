@@ -240,6 +240,12 @@ const tutorialSteps = [
         text: `${T}.chain-deduction.pin`,
       },
       {
+        selector: BOARD_AREA,
+        ring: '[data-ref-id="deduction:derek-knew-sacked-worker"]',
+        when: (state) => isBoardOpen(state) && !onBoard("deduction:derek-knew-sacked-worker")(state),
+        text: `${T}.chain-deduction.pin-post-it`,
+      },
+      {
         selector: ".deduction-board__cork",
         ring: '[data-node-id="deduction:derek-knew-sacked-worker"]',
         when: isBoardOpen,

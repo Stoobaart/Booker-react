@@ -49,6 +49,7 @@ const OpenBoard = () => {
   const nodes = useSelector((state) => selectBoardNodes(state, board.id));
   const connections = useSelector((state) => selectBoardConnections(state, board.id));
   const carried = useSelector((state) => state.inventory.items);
+  const madeIds = useSelector((state) => state.deduction.madeDeductionIds);
   // Sprites from the definitions, since a saved sprite URL can go stale between builds
   const inventory = carried.map((item) => inventoryItems[item.id] ?? item);
   const overlayRef = useRef(null);
@@ -74,6 +75,8 @@ const OpenBoard = () => {
   const sections = boardTabs
     .map((tab) => ({ id: tab.id, name: tab.name, notes: pinnableNotes(tab).filter(notSeen('note')) }))
     .filter((section) => section.notes.length);
+  // Post-its made on this board and since taken off it
+  const postIts = deductions.filter((d) => d.boardId === board.id && madeIds?.includes(d.id)).filter(notSeen('deduction'));
   // Likewise only this investigation's evidence, and any that belongs to none
   const boardItems = inventory.filter((item) => canPinOn(board.id, 'item', item.id));
   const items = boardItems.filter(notSeen('item'));
@@ -295,8 +298,9 @@ const OpenBoard = () => {
         <button className="deduction-board__close" onClick={handleClose}>X</button>
         <BoardSidebar
           sections={sections}
+          postIts={postIts}
           items={items}
-          hasNotes={allNotes.length > 0}
+          hasNotes={allNotes.length > 0 || postIts.length > 0}
           hasItems={boardItems.length > 0}
           onStartDrag={startSidebarDrag}
         />
@@ -323,7 +327,7 @@ const OpenBoard = () => {
               className="deduction-board__tidy"
               data-tip={t("ui.board.tidyTip")}
               aria-description={t("ui.board.tidyTip")}
-              disabled={held !== null || looseStrings(deductions, nodes, connections).length === 0}
+              disabled={held !== null || looseStrings(deductions, connections).length === 0}
               onClick={() => {
                 dispatch(removeLooseStrings({ boardId: board.id }));
                 setSelectedString(null);
@@ -344,9 +348,7 @@ const OpenBoard = () => {
                   className={dragging ? 'board-node--dragging' : ''}
                   style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
                   onPointerDown={(e) => (held ? tieString(e, node) : startNodeDrag(e, node))}
-                  onRemove={held || node.kind === 'deduction'
-                    ? undefined
-                    : () => dispatch(removeNode({ boardId: board.id, nodeId: node.id }))}
+                  onRemove={held ? undefined : () => dispatch(removeNode({ boardId: board.id, nodeId: node.id }))}
                 />
               );
             })}
