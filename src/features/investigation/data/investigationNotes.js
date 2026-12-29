@@ -2,6 +2,13 @@
 // Titles and text are locale keys (i18n/locales/<lang>/notes.js). The victim's flat notes are placeholders.
 const notes = [
   {
+    // Frank's briefing outside the station, in case the player missed where he's going
+    id: "head-to-victims-flat",
+    title: "notes.head-to-victims-flat.title",
+    pinnable: false,
+    text: "notes.head-to-victims-flat.text",
+  },
+  {
     id: "flat-hallway-bills",
     investigationId: "victims-flat",
     roomId: "hallway",

@@ -48,6 +48,10 @@ export default {
     title: "The computer",
     text: "A brand new computer in the corner, a couple of grand's worth, its screensaver still running. Too much money for a flat like this.",
   },
+  "head-to-victims-flat": {
+    title: "Head to the victim's flat",
+    text: "I've been assigned a suspicious death: a man found dead at his flat, a short walk from Great Portland Street. The first officers on scene want a detective to take a look.",
+  },
   "newspaper-sacked-tube-worker": {
     title: "Sacked Tube worker",
     text: "{clive} {cliveSurname}, nineteen years on the Underground, sacked for opening the ticket barriers by hand when they broke down and letting stranded passengers out. In the Evening Standard, Thursday 4 March 2010.",

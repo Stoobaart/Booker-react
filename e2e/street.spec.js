@@ -6,10 +6,19 @@ test('Frank says why he is here the first time he leaves the station, and only t
   await page.locator('#to-street').click();
   await expect(page).toHaveURL(/\/great-portland-street-exterior$/, { timeout: 15_000 });
 
+  // No way off the street until he's said why he's here
+  const exits = page.locator('#to-underground, #to-residential-street, #to-regents-park');
+  await expect(exits).toHaveCount(0);
   const overlay = page.locator('.talk-overlay');
   await expect(overlay).toContainText('Another wet night in London.');
-  await expect.poll(async () => (await readSave(page)).game.storyProgress.leftStation).toBe(true);
+  expect((await readSave(page)).game.storyProgress.leftStation).toBeFalsy();
+  await expect(exits).toHaveCount(0);
   await dismissSpeech(page);
+  await expect(exits).toHaveCount(3);
+  // Marked, and where he's going noted, once he's said it all
+  await expect.poll(async () => (await readSave(page)).game.storyProgress.leftStation).toBe(true);
+  expect((await readSave(page)).investigation.discoveredNoteIds).toContain('head-to-victims-flat');
+  await expect(page.locator('.note-toast')).toContainText("Head to the victim's flat");
 
   await page.locator('#to-underground').click();
   await expect(page).toHaveURL(/\/great-portland-street-ticket-hall$/, { timeout: 15_000 });
@@ -187,6 +196,21 @@ test("the door at the end of the hall leads into the bedroom, and back", async (
   await expect(page).toHaveURL(/\/victims-flat-hallway$/, { timeout: 20_000 });
   await expect(page.locator('#player-container')).toHaveCSS('top', '201px');
   await expect(page.locator('#player-sprite')).toHaveClass(/down/);
+});
+
+test('Frank starts his briefing again after a reload half-way through it', async ({ page }) => {
+  await seedSave(page, barrierReleasedSave);
+  await page.goto('/great-portland-street-exterior');
+  const overlay = page.locator('.talk-overlay');
+  await expect(overlay).toContainText('Another', { timeout: 15_000 });
+  await overlay.click();
+  await overlay.click();
+  await expect(overlay).toContainText('suspicious death', { timeout: 15_000 });
+
+  await page.reload();
+  await expect(overlay).toContainText('Another', { timeout: 15_000 });
+  expect((await readSave(page)).game.storyProgress.leftStation).toBeFalsy();
+  await expect(page.locator('#to-regents-park')).toHaveCount(0);
 });
 
 test("Frank's portrait talks only while his line types out, even when he's skipped ahead", async ({ page }) => {

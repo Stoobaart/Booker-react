@@ -47,6 +47,10 @@ export default {
     title: "Il computer",
     text: "Un computer nuovo di zecca nell'angolo, roba da un paio di migliaia di sterline, con lo screensaver ancora acceso. Troppi soldi per un appartamento come questo.",
   },
+  "head-to-victims-flat": {
+    title: "Andare all'appartamento della vittima",
+    text: "Mi hanno assegnato una morte sospetta: un uomo trovato morto nel suo appartamento, a due passi da Great Portland Street. I primi agenti sul posto vogliono che un detective dia un'occhiata.",
+  },
   "newspaper-sacked-tube-worker": {
     title: "Dipendente della metro licenziato",
     text: "{clive} {cliveSurname}, diciannove anni nella metropolitana, licenziato per aver aperto a mano i tornelli guasti e aver fatto uscire i passeggeri rimasti bloccati. Sull'Evening Standard di giovedì 4 marzo 2010.",

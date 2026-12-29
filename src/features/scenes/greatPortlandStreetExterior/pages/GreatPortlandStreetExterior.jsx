@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { setCurrentScene, setStoryProgress } from "../../../game/slices/gameSlice";
+import { discoverNote } from "../../../investigation/slices/investigationSlice";
 import WalkArea from "../../../../shared/components/WalkArea";
 import Frank from "../../../player/components/Frank";
 import NavigationItem from "../../../../shared/components/NavigationItem";
@@ -41,12 +42,15 @@ function GreatPortlandStreetExterior() {
     dispatch(setCurrentScene("great-portland-street-exterior"));
   }, [dispatch]);
 
-  // The timer also stops StrictMode's second effect run speaking twice
+  // The timer also stops StrictMode's second effect run speaking twice.
+  // Not marked until he's said it all, so a reload half-way through hears it again.
   useEffect(() => {
     if (!firstExit) return undefined;
     const timer = setTimeout(() => {
-      dispatch(setStoryProgress("leftStation"));
-      setLinesAndSpeak(firstExitLines);
+      setLinesAndSpeak(firstExitLines, () => {
+        dispatch(setStoryProgress("leftStation"));
+        dispatch(discoverNote("head-to-victims-flat"));
+      });
     }, 600);
     return () => clearTimeout(timer);
   }, [dispatch, firstExit, setLinesAndSpeak]);
@@ -96,30 +100,32 @@ function GreatPortlandStreetExterior() {
         {trafficLanes.map(({ id, ...lane }) => (
           <DrivingCar key={id} {...lane} />
         ))}
-        {navItems.map((nav) => (
-          <NavigationItem
-            key={nav.id}
-            id={nav.id}
-            name={nav.name}
-            description={nav.description}
-            position={nav.position}
-            size={nav.size}
-            zIndex={nav.zIndex}
-            walkTo={nav.walkTo}
-            to={nav.to}
-          />
-        ))}
-        {/* Not before his first lines have begun, or they could start over this one */}
+        {/* No way out until he's said his first lines: one taken in the pause before them would cut them off */}
         {leftStation && (
-          <NavigationItem
-            id="to-regents-park"
-            name="Regent's Park"
-            position={{ x: "1472px", y: "0px" }}
-            size={{ width: "448px", height: "980px" }}
-            zIndex={2}
-            walkToClick
-            onBlocked={() => setLinesAndSpeak(wrongWayLines)}
-          />
+          <>
+            {navItems.map((nav) => (
+              <NavigationItem
+                key={nav.id}
+                id={nav.id}
+                name={nav.name}
+                description={nav.description}
+                position={nav.position}
+                size={nav.size}
+                zIndex={nav.zIndex}
+                walkTo={nav.walkTo}
+                to={nav.to}
+              />
+            ))}
+            <NavigationItem
+              id="to-regents-park"
+              name="Regent's Park"
+              position={{ x: "1472px", y: "0px" }}
+              size={{ width: "448px", height: "980px" }}
+              zIndex={2}
+              walkToClick
+              onBlocked={() => setLinesAndSpeak(wrongWayLines)}
+            />
+          </>
         )}
         {showTalkOverlay && (
           <TalkOverlay
