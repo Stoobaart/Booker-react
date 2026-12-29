@@ -98,6 +98,17 @@ $manila: #c9b37e;
     &:hover {
       background-color: #fffaf0;
     }
+
+    // Yellow, like the post-it it pins
+    &--deduction {
+      color: #1d2f80;
+      background-color: #f7e26b;
+      border-color: #8a7420;
+
+      &:hover {
+        background-color: #fbec94;
+      }
+    }
   }
 
   &__sprite {

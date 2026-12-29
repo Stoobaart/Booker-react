@@ -448,13 +448,12 @@ describe('DeductionBoard', () => {
       press(card('Derek, the station worker'));
 
       expect(card(POST_IT_TEXT)).toHaveClass('board-node--deduction');
-      expect(screen.queryByRole('button', { name: `Take ${POST_IT_TEXT} off the board` })).toBeNull();
       expect(container.querySelectorAll('.board-strings__rope--fixed')).toHaveLength(1);
       expect(container.querySelectorAll('[data-connection-id]')).toHaveLength(1);
       expect(store.getState().deduction.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
     });
 
-    it('takes the post-it and its string away when the string between them is cut', async () => {
+    it('keeps the post-it, loose, when the string between them is cut', async () => {
       const { container } = setupClues();
       press(screen.getByRole('button', { name: 'Red string' }));
       press(card('Sacked Tube worker'));
@@ -462,8 +461,23 @@ describe('DeductionBoard', () => {
       press(container.querySelector('.board-strings__hit'));
       await userEvent.click(screen.getByRole('button', { name: 'Cut the string between Sacked Tube worker and Derek, the station worker' }));
 
-      expect(screen.queryByText(POST_IT_TEXT)).toBeNull();
+      expect(card(POST_IT_TEXT)).toHaveClass('board-node--deduction');
       expect(container.querySelectorAll('.board-strings__rope--fixed')).toHaveLength(0);
+    });
+
+    it('takes the post-it off with its X, into the sidebar under Deductions, keeping the string that made it', async () => {
+      const { container, store } = setupClues();
+      press(screen.getByRole('button', { name: 'Red string' }));
+      press(card('Sacked Tube worker'));
+      press(card('Derek, the station worker'));
+      await userEvent.click(screen.getByRole('button', { name: `Take ${POST_IT_TEXT} off the board` }));
+
+      expect(screen.queryByText(POST_IT_TEXT, { selector: '.board-node__title' })).toBeNull();
+      const sidebar = container.querySelector('.board-sidebar');
+      expect(within(sidebar).getByRole('heading', { name: 'Deductions' })).toBeInTheDocument();
+      expect(within(sidebar).getByRole('listitem', { name: POST_IT_TEXT })).toHaveAttribute('data-ref-id', 'deduction:derek-knew-sacked-worker');
+      expect(container.querySelectorAll('[data-connection-id]')).toHaveLength(1);
+      expect(store.getState().deduction.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
     });
   });
 });

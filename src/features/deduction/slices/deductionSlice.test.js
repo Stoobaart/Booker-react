@@ -233,20 +233,48 @@ describe('deductionSlice', () => {
       expect(state.madeDeductionIds).toEqual([]);
     });
 
-    it('takes the post-it, and any string tied to it, off when its string is cut, but still remembers it', () => {
+    const takeOff = (state, nodeId) => reducer(state, removeNode({ boardId: BOARD, nodeId }));
+
+    it('keeps the post-it, and any string tied to it, when its string is cut', () => {
       let state = connect(connect(pinned, DEREK, PAPER), POST_IT, 'item:key');
       state = cut(state, STRING);
-      expect(nodeIds(state)).toEqual([PAPER, DEREK, 'item:key']);
-      expect(state.boards[BOARD].connections).toEqual([]);
+      expect(nodeIds(state)).toEqual([PAPER, DEREK, 'item:key', POST_IT]);
+      expect(state.boards[BOARD].connections.map((c) => c.id)).toEqual([[POST_IT, 'item:key'].sort().join('~')]);
+    });
+
+    it('keeps the post-it when either card comes off, and pins no second one when they are tied again', () => {
+      let state = takeOff(connect(pinned, DEREK, PAPER), DEREK);
+      expect(nodeIds(state)).toEqual([PAPER, 'item:key', POST_IT]);
+      state = connect(on(state, 'note', 'derek-station-worker', 0.5, 0.5), PAPER, DEREK);
+      expect(nodeIds(state).filter((id) => id === POST_IT)).toHaveLength(1);
       expect(state.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
     });
 
-    it('takes it off when either card comes off, and puts it back, recorded once, when they are tied again', () => {
-      let state = reducer(connect(pinned, DEREK, PAPER), removeNode({ boardId: BOARD, nodeId: DEREK }));
-      expect(nodeIds(state)).toEqual([PAPER, 'item:key']);
-      state = connect(on(state, 'note', 'derek-station-worker', 0.5, 0.5), PAPER, DEREK);
+    it('takes a post-it off by itself, with the strings tied to it, and leaves the one that made it', () => {
+      const state = takeOff(connect(connect(pinned, DEREK, PAPER), POST_IT, 'item:key'), POST_IT);
+      expect(nodeIds(state)).toEqual([PAPER, DEREK, 'item:key']);
+      expect(state.boards[BOARD].connections.map((c) => c.id)).toEqual([STRING]);
+      expect(state.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
+    });
+
+    it('pins a post-it taken off back on, once made', () => {
+      const off = takeOff(connect(pinned, DEREK, PAPER), POST_IT);
+      const state = on(off, 'deduction', 'derek-knew-sacked-worker', 0.3, 0.7);
+      expect(state.boards[BOARD].nodes.at(-1)).toEqual({ id: POST_IT, kind: 'deduction', refId: 'derek-knew-sacked-worker', x: 0.3, y: 0.7 });
+      expect(nodeIds(on(pinned, 'deduction', 'derek-knew-sacked-worker', 0.3, 0.7))).not.toContain(POST_IT);
+      expect(reducer(off, placeNode({ boardId: 'victims-flat', kind: 'deduction', refId: 'derek-knew-sacked-worker', x: 0, y: 0 })).boards['victims-flat']).toBeUndefined();
+    });
+
+    it('pins it again when its inputs are tied again while it is off the board', () => {
+      let state = cut(takeOff(connect(pinned, DEREK, PAPER), POST_IT), STRING);
+      state = connect(state, PAPER, DEREK);
       expect(nodeIds(state)).toContain(POST_IT);
       expect(state.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
+    });
+
+    it('leaves a post-it off the board while the string that made it is still tied', () => {
+      const state = connect(takeOff(connect(pinned, DEREK, PAPER), POST_IT), PAPER, 'item:key');
+      expect(nodeIds(state)).not.toContain(POST_IT);
     });
 
     describe('built on another post-it', () => {
@@ -260,17 +288,15 @@ describe('deductionSlice', () => {
         expect(state.madeDeductionIds).toEqual(['derek-knew-sacked-worker', 'derek-fears-ending-up-like-clive']);
       });
 
-      it('takes both post-its off when the first one\'s string is cut, but remembers both', () => {
+      it('keeps both post-its when the first one\'s string is cut', () => {
         const state = cut(chained(), STRING);
-        expect(nodeIds(state)).toEqual([PAPER, DEREK, 'item:key', AFRAID]);
-        expect(state.boards[BOARD].connections).toEqual([]);
-        expect(state.madeDeductionIds).toEqual(['derek-knew-sacked-worker', 'derek-fears-ending-up-like-clive']);
+        expect(nodeIds(state)).toEqual([PAPER, DEREK, 'item:key', POST_IT, AFRAID, SECOND]);
       });
 
-      it('takes only the second off when its own string is cut', () => {
-        const state = cut(chained(), [POST_IT, AFRAID].sort().join('~'));
-        expect(nodeIds(state)).toContain(POST_IT);
-        expect(nodeIds(state)).not.toContain(SECOND);
+      it('keeps the second when the first comes off, with the string between them', () => {
+        const state = takeOff(chained(), POST_IT);
+        expect(nodeIds(state)).toContain(SECOND);
+        expect(state.boards[BOARD].connections.map((c) => c.id)).toEqual([STRING]);
       });
     });
 
@@ -298,11 +324,11 @@ describe('deductionSlice', () => {
         expect(state.madeDeductionIds).toContain('son-matters-most');
       });
 
-      it('is made however the three are strung together, and comes off when they no longer are', () => {
+      it('is made however the three are strung together, and stays when they no longer are', () => {
         let state = tie(tie(bothPostIts(), PLANNING, SAM), SAM, SPENDING);
         expect(flatIds(state)).toContain(MOST_IMPORTANT);
         state = reducer(state, disconnectNodes({ boardId: FLAT, connectionId: [SAM, SPENDING].sort().join('~') }));
-        expect(flatIds(state)).not.toContain(MOST_IMPORTANT);
+        expect(flatIds(state)).toContain(MOST_IMPORTANT);
       });
     });
 
@@ -318,17 +344,19 @@ describe('deductionSlice', () => {
       expect(state.madeDeductionIds).toContain('saving-for-gifts');
     });
 
-    it("can't be taken off the board by itself", () => {
-      const state = reducer(connect(pinned, DEREK, PAPER), removeNode({ boardId: BOARD, nodeId: POST_IT }));
-      expect(nodeIds(state)).toContain(POST_IT);
-    });
-
     it('pins the post-it to a board saved with its string but before post-its', () => {
       const saved = connect(pinned, DEREK, PAPER).boards[BOARD];
       const older = { nodes: saved.nodes.filter((n) => n.id !== POST_IT), connections: saved.connections };
       const state = reducer(fresh, restoreBoards({ [BOARD]: older }));
       expect(nodeIds(state)).toContain(POST_IT);
       expect(state.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
+    });
+
+    it('leaves a post-it taken off off the board when it is restored after the deductions made', () => {
+      const off = takeOff(connect(pinned, DEREK, PAPER), POST_IT);
+      let state = reducer(fresh, restoreMadeDeductions(off.madeDeductionIds));
+      state = reducer(state, restoreBoards(off.boards));
+      expect(nodeIds(state)).not.toContain(POST_IT);
     });
 
     it('restores the deductions made, replacing any', () => {

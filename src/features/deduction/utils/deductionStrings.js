@@ -26,10 +26,9 @@ export const stringMaking = (deduction, connections) => {
   return joined.size === inputs.length ? between[0].id : null;
 };
 
-// Strings that aren't between the inputs of a deduction on the board: cutting them takes no post-it off
-export const looseStrings = (deductions, nodes, connections) => {
-  const pinned = new Set(nodes.map((n) => n.id));
-  const made = deductions.filter((d) => pinned.has(`deduction:${d.id}`)).map((d) => new Set(deductionInputs(d)));
+// Strings that aren't between the inputs of a deduction they join: none of them makes anything
+export const looseStrings = (deductions, connections) => {
+  const made = deductions.filter((d) => stringMaking(d, connections) !== null).map((d) => new Set(deductionInputs(d)));
   return connections.filter((c) => !made.some((inputs) => inputs.has(c.from) && inputs.has(c.to)));
 };
 

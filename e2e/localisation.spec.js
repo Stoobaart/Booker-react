@@ -219,7 +219,7 @@ const playStation = (language) => async (page) => {
   await page.locator('.board-strings__spool').click();
   await board.locator('[data-node-id="note:newspaper-sacked-tube-worker"]').click();
   await board.locator('[data-node-id="note:derek-station-worker"]').click();
-  await expect(board.locator('[data-node-id="deduction:derek-knew-sacked-worker"]'))
+  await expect(board.locator('[data-node-id="deduction:derek-knew-sacked-worker"]').locator('.board-node__title'))
     .toHaveText(words(language, 'deductions.derek-knew-sacked-worker'));
   await next('post-it');
   await tipSays('close-board');
@@ -350,7 +350,7 @@ const flatSecondHalf = (language) => async (page) => {
   // One that makes nothing, in any language
   await string(page, 'note:flat-bedroom-computer', 'note:flat-hallway-bills');
   await expect(page.locator('.deduction-board__cork .board-node--deduction')).toHaveCount(9);
-  await expect(page.locator('[data-node-id="deduction:son-matters-most"]')).toHaveText(words(language, 'deductions.son-matters-most', { sonCaps: 'SAM' }));
+  await expect(page.locator('[data-node-id="deduction:son-matters-most"]').locator('.board-node__title')).toHaveText(words(language, 'deductions.son-matters-most', { sonCaps: 'SAM' }));
   await page.locator('.deduction-board__close').click();
 };
 

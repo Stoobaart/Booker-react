@@ -35,31 +35,21 @@ const postItSpot = (board, deduction) => {
   return { x: clamp(x, 0.1, 0.9), y: below <= 0.85 ? below : Math.max(0.15, y - POST_IT_DROP) };
 };
 
+const tiedOn = (board, boardId) => deductions
+  .filter((deduction) => deduction.boardId === boardId && stringMaking(deduction, board.connections) !== null);
+
+// Pins a post-it for each deduction strings join the inputs of that `isNew` picks, and records it made.
+// Once up, a post-it is a card like any other: only its own X takes it off.
 // A new post-it needsSpot until the board, which can measure the cards, moves it into free space (settleNode).
-// A deduction's post-it is on the board exactly while strings join its inputs; it goes with any strings tied to it
-const syncDeductions = (state, boardId) => {
+const pinDeductions = (state, boardId, isNew) => {
   const board = state.boards[boardId];
-  if (!board) return;
   state.madeDeductionIds ??= [];
-  let changed = true;
-  while (changed) {
-    changed = false;
-    deductions
-      .filter((deduction) => deduction.boardId === boardId)
-      .forEach((deduction) => {
-        const nodeId = nodeIdFor('deduction', deduction.id);
-        const tied = stringMaking(deduction, board.connections) !== null;
-        const pinned = board.nodes.some((n) => n.id === nodeId);
-        if (tied && !pinned) {
-          board.nodes.push({ id: nodeId, kind: 'deduction', refId: deduction.id, ...postItSpot(board, deduction), needsSpot: true });
-          if (!state.madeDeductionIds.includes(deduction.id)) state.madeDeductionIds.push(deduction.id);
-        } else if (!tied && pinned) {
-          board.nodes = board.nodes.filter((n) => n.id !== nodeId);
-          board.connections = board.connections.filter((c) => c.from !== nodeId && c.to !== nodeId);
-          changed = true;
-        }
-      });
-  }
+  tiedOn(board, boardId).filter(isNew).forEach((deduction) => {
+    const id = nodeIdFor('deduction', deduction.id);
+    if (board.nodes.some((n) => n.id === id)) return;
+    board.nodes.push({ id, kind: 'deduction', refId: deduction.id, ...postItSpot(board, deduction), needsSpot: true });
+    if (!state.madeDeductionIds.includes(deduction.id)) state.madeDeductionIds.push(deduction.id);
+  });
 };
 
 const deductionSlice = createSlice({
@@ -75,10 +65,11 @@ const deductionSlice = createSlice({
     closeBoard: (state) => {
       state.isBoardOpen = false;
     },
-    // Ignores something already on the board, and a note from another investigation
+    // Ignores something already on the board, a note from another investigation, and a deduction not yet made
     placeNode: (state, action) => {
       const { boardId, kind, refId, x, y } = action.payload;
       if (!canPinOn(boardId, kind, refId)) return;
+      if (kind === 'deduction' && !state.madeDeductionIds?.includes(refId)) return;
       const board = boardFor(state, boardId);
       const id = nodeIdFor(kind, refId);
       if (board.nodes.some((node) => node.id === id)) return;
@@ -103,14 +94,13 @@ const deductionSlice = createSlice({
       node.y = y;
       delete node.needsSpot;
     },
-    // Off the board, so it's back in the sidebar, and its strings with it. A post-it only comes off with its string.
+    // Off the board, so it's back in the sidebar, and its strings with it; any post-it it made stays
     removeNode: (state, action) => {
       const { boardId, nodeId } = action.payload;
       const board = state.boards[boardId];
-      if (!board || nodeId.startsWith('deduction:')) return;
+      if (!board) return;
       board.nodes = board.nodes.filter((n) => n.id !== nodeId);
       board.connections = (board.connections ?? []).filter((c) => c.from !== nodeId && c.to !== nodeId);
-      syncDeductions(state, boardId);
     },
     // Ignores a node to itself, one not on the board, and a pair already connected
     connectNodes: (state, action) => {
@@ -119,28 +109,28 @@ const deductionSlice = createSlice({
       const id = connectionIdFor(from, to);
       const onBoard = (nodeId) => board.nodes.some((n) => n.id === nodeId);
       if (from === to || !onBoard(from) || !onBoard(to) || board.connections.some((c) => c.id === id)) return;
+      const tiedBefore = new Set(tiedOn(board, boardId).map((d) => d.id));
       board.connections.push({ id, from, to });
-      syncDeductions(state, boardId);
+      pinDeductions(state, boardId, (deduction) => !tiedBefore.has(deduction.id));
     },
     disconnectNodes: (state, action) => {
       const { boardId, connectionId } = action.payload;
       const board = state.boards[boardId];
       if (!board?.connections) return;
       board.connections = board.connections.filter((c) => c.id !== connectionId);
-      syncDeductions(state, boardId);
     },
-    // Cuts every string that hasn't made a deduction
+    // Cuts every string that doesn't make a deduction
     removeLooseStrings: (state, action) => {
       const { boardId } = action.payload;
       const board = state.boards[boardId];
       if (!board?.connections) return;
-      const loose = new Set(looseStrings(deductions, board.nodes, board.connections).map((c) => c.id));
+      const loose = new Set(looseStrings(deductions, board.connections).map((c) => c.id));
       board.connections = board.connections.filter((c) => !loose.has(c.id));
-      syncDeductions(state, boardId);
     },
     // Replaces every board with the saved ones; a board saved before strings gets none.
     // A note saved on another investigation's board (from before there was one each) goes back to the sidebar.
-    // Restore the deductions made first: a board saved before post-its gets them here, and they're recorded.
+    // Restore the deductions made first: a board saved before post-its gets those its strings make, and they're
+    // recorded; one made and taken off since stays off.
     restoreBoards: (state, action) => {
       const saved = action.payload ?? {};
       state.boards = Object.fromEntries(
@@ -151,7 +141,9 @@ const deductionSlice = createSlice({
           return [id, { nodes, connections }];
         }),
       );
-      Object.keys(state.boards).forEach((id) => syncDeductions(state, id));
+      Object.keys(state.boards).forEach((id) => {
+        pinDeductions(state, id, (deduction) => !state.madeDeductionIds?.includes(deduction.id));
+      });
     },
     restoreMadeDeductions: (state, action) => {
       state.madeDeductionIds = action.payload ?? [];

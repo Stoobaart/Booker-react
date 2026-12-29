@@ -300,7 +300,7 @@ test.describe('the deductions board', () => {
     });
   });
 
-  test('pins a post-it tied to the string between the paper and Derek, until a card comes off', async ({ page }) => {
+  test('pins a post-it tied to the string between the paper and Derek, which stays when a card comes off', async ({ page }) => {
     const dialog = page.getByRole('dialog', { name: 'Deductions' });
     const board = dialog.getByLabel('Great Portland St board');
     const pin = async (name, fx, fy) => {
@@ -314,7 +314,7 @@ test.describe('the deductions board', () => {
     await derek.click();
 
     const postIt = board.locator('.board-node--deduction');
-    await expect(postIt).toHaveText('Did Derek know the sacked Tube worker, Clive?');
+    await expect(postIt.locator('.board-node__title')).toHaveText('Did Derek know the sacked Tube worker, Clive?');
     await expect(page.locator('.board-strings__rope--fixed')).toHaveCount(1);
     await expect.poll(async () => (await readSave(page)).deduction?.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
 
@@ -330,15 +330,30 @@ test.describe('the deductions board', () => {
     expect(Math.hypot(knot.x - middle.x, knot.y - middle.y)).toBeLessThan(20);
     await page.screenshot({ path: 'test-results/deduction-post-it.png' });
 
-    await postIt.hover();
-    await expect(postIt.getByRole('button')).toHaveCount(0);
-    // Cutting the string itself is the strings test's; the unit tests cover the post-its that go with it
+    // Clearing space: Derek comes off, the post-it stays, loose
     await derek.getByRole('button', { name: 'Take Derek, the station worker off the board' }).click();
-    await expect(postIt).toHaveCount(0);
+    await expect(postIt).toBeVisible();
     await expect(page.locator('.board-strings__rope--fixed')).toHaveCount(0);
     await expect(paper).toBeVisible();
     await expect(dialog.getByRole('listitem', { name: 'Derek, the station worker' })).toBeVisible();
+
+    // The post-it comes off with its own X, waits under Deductions in the sidebar, and goes back on
+    await postIt.hover();
+    await postIt.getByRole('button', { name: 'Take Did Derek know the sacked Tube worker, Clive? off the board' }).click();
+    await expect(postIt).toHaveCount(0);
+    const entry = dialog.getByRole('listitem', { name: 'Did Derek know the sacked Tube worker, Clive?' });
+    await drag(page, await centreOf(entry), await boardPoint(board, 0.5, 0.7));
+    await expect(postIt).toBeVisible();
+    await expect(entry).toHaveCount(0);
     expect((await readSave(page)).deduction.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
+
+    // Derek tied back on: its string to the post-it is back, and there's still only the one
+    await pin('Derek, the station worker', 0.8, 0.3);
+    await page.getByRole('button', { name: 'Red string' }).click();
+    await paper.click();
+    await derek.click();
+    await expect(postIt).toHaveCount(1);
+    await expect(page.locator('.board-strings__rope--fixed')).toHaveCount(1);
   });
 
   test('puts post-its in free space, off the cards that made them and each other', async ({ page }) => {
