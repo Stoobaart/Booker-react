@@ -63,11 +63,15 @@ export default {
     wrongPassword: "The password is incorrect.",
     noClue: "It wants a password. I don't know what he'd use yet. No point guessing blind.",
     history: "History",
-    closeHistory: "Close history",
     close: "Close {name}",
     back: "Back",
     forward: "Forward",
     search: "Search the web",
+    searchButton: "Search",
+    noConnection: "No connection",
+    searchFailed: "Wayfarer couldn't search for “{query}”. This computer isn't connected to the internet.",
+    historyHint: "Pages visited recently can still be opened from History.",
+    openHistory: "Open History",
   },
   // What a screen reader says for each scene's background
   backgrounds: {

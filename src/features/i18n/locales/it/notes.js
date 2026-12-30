@@ -23,6 +23,22 @@ export default {
     title: "Interesse per il colpo alla {employer}",
     text: "La cronologia del portatile è quasi tutta notizie. Sempre la stessa storia, ancora e ancora: i {theftAmount} rubati alla {employer}, dove lavorava. Ha letto ogni articolo che è riuscito a trovare.",
   },
+  "flat-laptop-theft-transfers": {
+    title: "Come sono spariti i soldi della {employer}",
+    text: "{theftAmount} sono usciti dai conti della {employer} nella notte di lunedì 15 febbraio, con una serie di bonifici elettronici. Nessuno se n'è accorto fino al mattino.",
+  },
+  "flat-laptop-theft-no-hack": {
+    title: "Niente scasso, niente hacker",
+    text: "I bonifici sono partiti dall'interno della rete della {employer}, con credenziali autentiche. Nessun segno di un attacco dall'esterno, e nessun allarme.",
+  },
+  "flat-laptop-theft-no-arrests": {
+    title: "Interrogato il personale della {employer}",
+    text: "La polizia ha interrogato il personale della {employer}. Dopo tre settimane, nessun arresto.",
+  },
+  "flat-laptop-theft-money-gone": {
+    title: "I soldi sono spariti",
+    text: "In poche ore il denaro è stato trasferito all'estero attraverso una catena di conti, e non è stato recuperato. Le assicurazioni pagheranno.",
+  },
   "flat-kitchen-neighbours-pills": {
     title: "I sonniferi della vicina",
     text: "I sonniferi erano di {neighbourName}. {victimFirstName} non riusciva a dormire, così lei gli ha dato il flacone intero, mai aperto, pensando che ne avrebbe presa una ogni tanto.",

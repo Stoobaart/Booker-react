@@ -60,7 +60,7 @@ describe.each(LANGUAGES.map(({ id }) => id).filter((id) => id !== 'en'))('the %s
 
 describe('the story text', () => {
   // Filled in by the component showing them, not by the story's facts
-  const UI_VARS = new Set(['name', 'title', 'from', 'to', 'number', 'total']);
+  const UI_VARS = new Set(['name', 'title', 'from', 'to', 'number', 'total', 'query']);
   const known = new Set([...Object.keys(storyVars), ...Object.keys(english.facts)]);
 
   it.each(LANGUAGES.map(({ id }) => id))('only puts in facts the story has (%s)', (language) => {
