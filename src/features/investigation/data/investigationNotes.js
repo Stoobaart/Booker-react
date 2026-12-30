@@ -55,6 +55,42 @@ const notes = [
     text: "notes.flat-living-room-browser-history.text",
   },
   {
+    id: "flat-laptop-theft-transfers",
+    investigationId: "victims-flat",
+    roomId: "living-room",
+    title: "notes.flat-laptop-theft-transfers.title",
+    // What the papers say about the theft: background for the notebook, not the board
+    pinnable: false,
+    text: "notes.flat-laptop-theft-transfers.text",
+  },
+  {
+    id: "flat-laptop-theft-no-hack",
+    investigationId: "victims-flat",
+    roomId: "living-room",
+    title: "notes.flat-laptop-theft-no-hack.title",
+    // What the papers say about the theft: background for the notebook, not the board
+    pinnable: false,
+    text: "notes.flat-laptop-theft-no-hack.text",
+  },
+  {
+    id: "flat-laptop-theft-no-arrests",
+    investigationId: "victims-flat",
+    roomId: "living-room",
+    title: "notes.flat-laptop-theft-no-arrests.title",
+    // What the papers say about the theft: background for the notebook, not the board
+    pinnable: false,
+    text: "notes.flat-laptop-theft-no-arrests.text",
+  },
+  {
+    id: "flat-laptop-theft-money-gone",
+    investigationId: "victims-flat",
+    roomId: "living-room",
+    title: "notes.flat-laptop-theft-money-gone.title",
+    // What the papers say about the theft: background for the notebook, not the board
+    pinnable: false,
+    text: "notes.flat-laptop-theft-money-gone.text",
+  },
+  {
     id: "flat-kitchen-neighbours-pills",
     investigationId: "victims-flat",
     roomId: "kitchen",

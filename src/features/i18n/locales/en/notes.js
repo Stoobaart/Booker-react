@@ -24,6 +24,22 @@ export default {
     title: "Interest in {employer} robbery",
     text: "His laptop's history is mostly the news. Again and again, the same story: the {theftAmount} stolen from {employer}, where he worked. He read every article he could find.",
   },
+  "flat-laptop-theft-transfers": {
+    title: "How the {employer} money went",
+    text: "{theftAmount} left {employer}'s accounts overnight on Monday 15 February, in a string of electronic transfers. Nobody noticed until the morning.",
+  },
+  "flat-laptop-theft-no-hack": {
+    title: "No break-in, no hack",
+    text: "The transfers were made from inside {employer}'s own network, with a genuine log-in. No sign of a hack from outside, and no alarm raised.",
+  },
+  "flat-laptop-theft-no-arrests": {
+    title: "{employer} staff questioned",
+    text: "Police have questioned {employer} staff. Three weeks on, nobody has been arrested.",
+  },
+  "flat-laptop-theft-money-gone": {
+    title: "The money's gone",
+    text: "The money was sent abroad through a chain of accounts within hours, and hasn't been recovered. The insurers are paying out.",
+  },
   "flat-kitchen-neighbours-pills": {
     title: "The neighbour's pills",
     text: "The sleeping pills were {neighbourName}'s. {victimFirstName} couldn't sleep, so she gave him the whole bottle, unopened, thinking he'd take one now and then.",

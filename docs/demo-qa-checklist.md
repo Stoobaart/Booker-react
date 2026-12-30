@@ -24,7 +24,7 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 - [x] **Splash screen:** show New Game next to Continue once a save exists, with a confirm before overwriting.
 - [x] **Tutorial after a reload:** notebook and board steps showed with those windows closed, HUD clicks were swallowed, and steps 8 and 17 were skipped.
 - [x] **String spool:** make it recognisable, and move it off the top-left note slot.
-- [ ] **Laptop browser:** the search box looks typeable but isn't; history entries can't be clicked; back and forward do nothing; Escape doesn't close the laptop.
+- [x] **Laptop browser:** the search box looks typeable but isn't; history entries can't be clicked; back and forward do nothing; Escape doesn't close the laptop.
 - [ ] **Locked laptop line:** "I don't know the first thing about him" doesn't fit once you know his name, job and family. Try "I don't know what he'd use as a password".
 - [ ] **Board close X** sits on top of the evidence-box icon.
 - [ ] **Maureen's account as notes:** her key, finding the body, him being on edge, his night-guard job. Only the pills and Sam become notes.

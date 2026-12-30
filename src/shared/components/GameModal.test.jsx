@@ -25,4 +25,26 @@ describe('GameModal', () => {
     await userEvent.click(container.querySelector('.game-modal-overlay'));
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it('closes on Escape, but not while lines are up over it', async () => {
+    const onClose = vi.fn();
+    render(<GameModal onClose={onClose}><p>News</p></GameModal>);
+    const speech = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'talk-overlay' }));
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+
+    speech.remove();
+    await userEvent.keyboard('{Enter}');
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('stops listening for Escape once closed', async () => {
+    const onClose = vi.fn();
+    const { unmount } = render(<GameModal onClose={onClose}><p>News</p></GameModal>);
+    unmount();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

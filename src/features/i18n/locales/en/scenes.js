@@ -138,7 +138,7 @@ export default {
 
   // The victim's browser history, newest first, by day
   laptop: {
-    theftHeadline: "£4.2m stolen from {employer} vault",
+    theftHeadline: "£4.2m stolen from {employer} overnight",
     "3-march": {
       day: "Wednesday 3 March",
       noArrests: "{employer} theft: still no arrests, three weeks on",
@@ -147,19 +147,55 @@ export default {
     },
     "28-february": {
       day: "Sunday 28 February",
-      howTaken: "How was {theftAmount} taken from a City vault?",
+      howTaken: "How did {theftAmount} vanish from a City firm?",
       whatWeKnow: "{employer} raid: what we know so far",
       football: "Saturday's football: results and reports",
     },
     "24-february": {
       day: "Wednesday 24 February",
-      insurers: "{employer} insurers to pay out after vault theft",
+      insurers: "{employer} insurers to pay out after cyber theft",
       staffQuestioned: "{employer} theft: police question staff",
     },
     "16-february": {
       day: "Tuesday 16 February",
       overnight: "{theftAmount} gone from {employer} overnight",
       tvListings: "TV listings: tonight",
+    },
+    // What each page in the history says, by visit id (data/laptop.js)
+    // Each site's own wording, round its articles (data/laptop.js)
+    sites: {
+      herald: { tagline: "Since 1868", sections: ["News", "Politics", "Business", "Comment"] },
+      courier: { strap: "Britain's brightest paper!", kicker: "Exclusive" },
+      capital: { tagline: "Business · Markets · Money" },
+      "news-now": { breaking: "Breaking", tabs: ["Home", "UK", "World", "Money", "Weather"], mostRead: "Most read" },
+      weatherline: { title: "London: the next five days" },
+    },
+    weekdays: { wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" },
+    ads: {
+      label: "Advertisement",
+      bank: "Private banking for those who expect a little more.",
+      holiday: "Escape the rain! A week in Tenerife from £199.",
+      lotto: "Scratch and win up to £250,000!",
+      sofa: "Massive sofa sale! Nothing to pay until 2011.",
+      loan: "Short of cash? Up to £1,000 in your account today. Representative APR 1,737%.",
+      car: "Car insurance quotes in two minutes.",
+      phone: "The new slider phone. Free on a two-year contract!",
+      broadband: "Broadband up to 8Mb. Never be offline again!",
+      umbrella: "Umbrellas built for a London March.",
+    },
+    articles: {
+      "no-arrests": "Three weeks after {theftAmount} vanished from {employer}'s accounts, police have made no arrests and the money has not been traced. A source close to the inquiry admitted: 'We're no further on than the morning it happened.'",
+      "police-appeal": "Detectives have renewed their appeal over the {theftAmount} taken from {employer}. The money was sent abroad through a chain of accounts within hours and has not been recovered. Police want to hear from anyone who was near the firm's City offices in the early hours of Tuesday 16 February.",
+      weather: "Rain all week, heavy at times, with a cold wind off the river. Highs of 7°C. A dry spell is possible on Sunday, but don't count on it.",
+      "how-was-it-taken": "Security experts are baffled. {employer}'s payment systems sit behind some of the tightest defences in the City, and not one of them was breached from outside. 'Whoever did this didn't break in,' said one former fraud detective. 'They logged in.'",
+      "what-we-know": "Overnight on Monday 15 February, {theftAmount} left {employer}'s accounts in a string of electronic transfers. They were made from inside the firm's own network, with a genuine log-in. There was no sign of an outside hack, and no alarm was raised until staff arrived the next morning.",
+      football: "A dramatic afternoon in the capital: a late equaliser in north London, and a goalless draw across town that pleased nobody. Full reports and the tables inside.",
+      insurers: "{employer}'s insurers have agreed to cover the {theftAmount} moved out of its accounts, the firm said. Its chief executive thanked staff for 'staying calm and professional' and promised a review of its computer security from top to bottom.",
+      "staff-questioned": "Detectives investigating the {theftAmount} theft from {employer} have spoken to a number of the firm's employees, police said. No one has been arrested, and officers stress that staff are helping with their enquiries.",
+      "theft-reported": "{theftAmount} has been stolen from the City firm {employer} in an overnight cyber theft. The money was found to be missing when staff logged on this morning. Police are at the firm's offices.",
+      "gone-overnight": "{employer} confirmed today that {theftAmount} was moved out of its accounts some time overnight. A spokesman said the firm's systems had been shut down while police investigate.",
+      "click-of-a-mouse": "In one of the biggest thefts London has seen in years, {theftAmount} has vanished from {employer} at the click of a mouse. No masks, no guns, no getaway car: just a string of transfers in the dead of night. The firm's shares crashed on the news.",
+      "tv-listings": "Tonight: a cookery contest, a new hospital drama, the late news and a western to see you to bed. Full listings for every channel.",
     },
   },
 

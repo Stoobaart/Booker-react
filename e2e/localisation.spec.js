@@ -325,6 +325,8 @@ const flatSecondHalf = (language) => async (page) => {
   await page.locator('.laptop__icon').click();
   await page.locator('.laptop__history-button').click();
   await expect(page.locator('.laptop__history-day').first()).toHaveText(words(language, 'scenes.laptop.3-march.day'));
+  await page.locator('[data-visit-id="what-we-know"]').click();
+  await expect(page.locator('.laptop__masthead')).toHaveText('The London Herald');
   await closeModal(page);
 
   await page.locator('.deduction-board-button').click();
@@ -403,6 +405,7 @@ test.describe('played in English and in Italian', () => {
       'flat-hallway-bills', 'flat-hallway-savings-account', 'flat-living-room-prescription', 'flat-living-room-tablets',
       'flat-living-room-security-pass', 'flat-living-room-browser-history', 'flat-kitchen-neighbours-pills', 'flat-kitchen-son-sam',
       'flat-kitchen-birthday-cake', 'flat-kitchen-calendar', 'flat-kitchen-cupboards', 'flat-bedroom-computer',
+      'flat-laptop-theft-no-hack',
     ]));
     expect(english.inventory.items.map((item) => item.id)).toEqual(['pill-bottle', 'work-pass']);
 
