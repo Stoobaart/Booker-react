@@ -195,6 +195,27 @@ describe("NPC", () => {
       expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 
+    it("gives a click on the drawn sprite to a hotspot under it, and shows no pointer there", () => {
+      isSpriteHit.mockReturnValue(true);
+      const hotspot = document.createElement("div");
+      hotspot.className = "hotspot__area";
+      const onHotspotClick = vi.fn();
+      hotspot.addEventListener("click", onHotspotClick);
+      document.body.appendChild(hotspot);
+      document.elementsFromPoint = vi.fn(() => [getSprite("Busker"), below, hotspot]);
+
+      renderWithProviders(<NPC npc={staticNpc} />);
+      const npc = getSprite("Busker").closest(".npc");
+      fireEvent.mouseMove(npc, { clientX: 320, clientY: 640 });
+      expect(npc).not.toHaveClass("npc--hovered");
+      fireEvent.click(getSprite("Busker"), { clientX: 320, clientY: 640 });
+
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+      expect(onHotspotClick).toHaveBeenCalledOnce();
+      expect(onBelowClick).not.toHaveBeenCalled();
+      hotspot.remove();
+    });
+
     it("only shows the pointer cursor over the drawn sprite", () => {
       renderWithProviders(<NPC npc={staticNpc} />);
       const npc = getSprite("Busker").closest(".npc");
@@ -381,6 +402,33 @@ describe("NPC depth", () => {
       act(() => vi.advanceTimersByTime(5000));
       expect(getSprite("SOCO")).toHaveAttribute("data-animation", "still");
       expect(npcEl(container)).toHaveClass("npc--facing-left");
+    });
+
+    it("with a depth, is drawn bigger further forward, growing as it walks, its camera flash with it", () => {
+      const spots = [photographer.patrol.spots[0], { ...photographer.patrol.spots[1], y: "850px" }];
+      // Frank's scale here runs from 0.5 at the back (600) to 1.4 at the front (900): 0.8 at 700, 1.25 at 850
+      const npc = {
+        ...photographer,
+        depth: { top: 600, bottom: 900, scale: 1, backScale: 0.5, sizedAt: 700 },
+        patrol: { ...photographer.patrol, spots },
+      };
+      const { container } = renderWithProviders(<NPC npc={npc} />);
+      const frame = () => container.querySelector(".npc__sprite-frame");
+      expect(frame().style.width).toBe("10rem");
+      expect(frame().style.transition).toBe("none");
+
+      act(() => vi.advanceTimersByTime(20000));
+      // jsdom works the calc out
+      expect(frame().style.width).toBe("calc(15.625rem)");
+      expect(frame().style.height).toBe("calc(31.25rem)");
+      expect(frame().style.transition).toMatch(/^width \d+ms linear, height \d+ms linear$/);
+
+      act(() => vi.advanceTimersByTime(5000));
+      expect(getSprite("SOCO")).toHaveAttribute("data-animation", "still");
+      act(() => vi.advanceTimersByTime(3000));
+      const flash = screen.getByTestId("camera-flash");
+      expect(parseFloat(flash.style.left)).toBeCloseTo(468.75);
+      expect(parseFloat(flash.style.top)).toBeCloseTo(412.5);
     });
 
     it("with a footprint, has Frank walk round it wherever it is", () => {
