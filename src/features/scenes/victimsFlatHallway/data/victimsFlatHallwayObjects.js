@@ -1,7 +1,7 @@
 import hallTable from "../../../../assets/images/backgrounds/victims-flat-hallway-table.png";
 
-// His feet are below the screen
-export const arrivalFromStreet = { x: "984px", y: "826px" };
+// His feet are below the screen, and he's left of the hall table, so he doesn't stand over it
+export const arrivalFromStreet = { x: "790px", y: "826px" };
 
 export const arrivalFromLivingRoom = { x: "684px", y: "357px" };
 

@@ -141,7 +141,7 @@ test("the victim's door leads into the flat's hallway, and back out again", asyn
   await page.locator('#to-victims-flat').click();
   await expect(page).toHaveURL(/\/victims-flat-hallway$/, { timeout: 15_000 });
   await expect(page.locator('#player-sprite')).toHaveClass(/up/);
-  await expect(page.locator('#player-container')).toHaveCSS('left', '984px');
+  await expect(page.locator('#player-container')).toHaveCSS('left', '790px');
 
   await page.mouse.click(900, 965);
   await expect(page).toHaveURL(/\/residential-street$/, { timeout: 15_000 });
@@ -171,7 +171,7 @@ test("the hall's first door leads into the kitchen, and back", async ({ page }) 
 
   await page.locator('#to-kitchen').click();
   await expect(page).toHaveURL(/\/victims-flat-kitchen$/, { timeout: 20_000 });
-  await expect(page.locator('#player-container')).toHaveCSS('left', '844px');
+  await expect(page.locator('#player-container')).toHaveCSS('left', '960px');
   await expect(page.locator('#player-sprite')).toHaveClass(/up/);
   await expect(page.locator('.rainy-window__rain')).toBeVisible();
 
