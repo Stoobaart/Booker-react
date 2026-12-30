@@ -10,6 +10,7 @@ import NavigationItem from "../../../../shared/components/NavigationItem";
 import DrivingCar from "../../../../shared/components/DrivingCar";
 import RainOverlay from "../../../../shared/components/RainOverlay";
 import RainSplashes from "../../../../shared/components/RainSplashes";
+import { STREET_WALK_SPEED } from "../../../player/utils/playerMath";
 import { trafficLanes } from "../data/greatPortlandStreetExteriorTraffic";
 import { firstExitLines, wrongWayLines } from "../data/greatPortlandStreetExteriorLines";
 import useMusic from "../../../../shared/hooks/useMusic";
@@ -94,6 +95,7 @@ function GreatPortlandStreetExterior() {
         <Frank
           scale={0.65}
           backScale={0.9}
+          speed={STREET_WALK_SPEED}
           startPosition={fromStreet ? { x: "0rem", y: "12rem" } : { x: "44.5%", y: "12rem" }}
           direction={fromStreet ? "right" : ""}
         />

@@ -37,13 +37,14 @@ Feature-based, not type-based. Each feature folder has subfolders as needed:
 - A scene wider than the screen (`residentialStreet`) puts its background and foreground in a `.scene-world` div as wide as the scene and calls `useSideScroll(worldRef, width)`; everything in it is positioned in scene px. Keep `RainOverlay` and other screen-fixed layers outside it.
 - A rainy scene has `RainOverlay` (falling rain, over everything) and `RainSplashes` (drops landing) as the first child of its foreground, with `top` at the scene's ground line (and `width` if it side-scrolls), so it's under Frank and other foreground objects.
 - Player actions (`walk`, `walkTo`, `teleport`, `pickupItem`) come from `PlayerContext`.
+- Frank crosses the floor at `calculateWalkTime` (4 ms a game px) divided by his `speed` prop (on `#player-container` as `data-speed`): `STREET_WALK_SPEED`, 1.4, on the two long streets (the station's and the residential one), else 1. His walk cycle is a fixed CSS animation and doesn't change with it.
 - Frank's depth scaling is the `--depth-scale` CSS variable on `#player-container`, which resizes `.player-frame`. Don't scale him with a `transform`: under his drop-shadow filter that blurs the pixel art in Safari.
 - `frank.png` is a 16x13 grid of 60x100 frames, one animation per row (rows listed in `Frank.scss`), drawn as a background on the frame-sized `#player-sprite`.
 
 ## State & saving
 - Story flags live in `gameSlice.storyProgress`; set with `setStoryProgress('flagName')`. Add new flags to `initialState` with a `false` default.
 - Read `storyProgress` with optional chaining (`storyProgress?.flag`) — old saves may lack new keys.
-- Redux state auto-saves to localStorage (`booker-save`) via the subscriber in `main.jsx` using `buildSaveData()` from `saveGame.js`, so keep the store serialisable.
+- Redux state auto-saves to localStorage (`booker-save`) via `startAutoSave` (`shared/utils/autoSave.js`, started in `main.jsx`) using `buildSaveData()` from `saveGame.js`, so keep the store serialisable. Frank's position is read from his container when it saves; walking changes no state, so it also saves as each leg of a walk ends.
 - Continue restores a save with `restoreSave(dispatch, save)` (`shared/utils/restoreSave.js`, with `routeForScene` for where to go): it resets the game, then dispatches the `restore*` actions (`restoreGameState`, `restoreInventory`, `restoreNotes`, `restoreOpenedInvestigations`, `restoreHeardTalkOptions`, `restoreStanding`, `restoreMadeDeductions`, `restoreBoards`, `restoreTutorial`), which replace state rather than add to it. Restore any new saved state there.
 - Start points (`features/game/data/startPoints.js`) are whole saves for starting at a set point in the story, offered on the splash screen under `npm run dev` only ("Start from…"; it replaces the current save). Each holds everything a player must have done by then: when a story flag, note, deduction or talk option is added before a start point, add it to that point's save too. `startPoints.test.js` checks every id it names exists.
 - Export slice actions individually.
