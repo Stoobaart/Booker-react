@@ -1,4 +1,4 @@
-import { test, expect, seedSave, continueGame, arrivedAtStationSave, barrierReleasedSave, dismissSpeech } from './fixtures';
+import { test, expect, seedSave, continueGame, arrivedAtStationSave, barrierReleasedSave, dismissSpeech, readSave } from './fixtures';
 
 const framePosition = (page) =>
   page.locator('#player-container').evaluate((el) => ({ left: el.offsetLeft, top: el.offsetTop }));
@@ -102,6 +102,48 @@ test('New Game starts from scratch even when an old game is still in memory', as
 
   await expect(page).toHaveURL(/\/great-portland-street$/);
   await expect(page.locator('.underground-train')).toHaveCount(1);
+});
+
+test('with a save, New Game sits beside Continue and asks before replacing it', async ({ page }) => {
+  await seedSave(page, barrierReleasedSave);
+  await page.getByRole('button', { name: 'CONTINUE' }).click();
+  await page.locator('.logo_overlay').click();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'New Game' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('Your saved game will be lost.');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+  expect((await readSave(page)).game.storyProgress.barrierReleased).toBe(true);
+
+  await page.getByRole('button', { name: 'New Game' }).click();
+  await page.getByRole('button', { name: 'Start new game' }).click();
+  await expect(page).toHaveURL(/\/great-portland-street$/);
+  await expect(page.locator('.underground-train')).toHaveCount(1);
+  await expect.poll(async () => (await readSave(page))?.game.storyProgress.barrierReleased).toBe(false);
+});
+
+test("the start screen's buttons take no clicks for a moment after the logo is skipped, and the title stays put for New Game's question", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, barrierReleasedSave);
+  await page.getByRole('button', { name: 'CONTINUE' }).click();
+  await page.locator('.logo_overlay').click();
+  const continueButton = page.getByRole('button', { name: 'Continue' });
+  const box = await continueButton.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/$/);
+
+  const titleTop = () => page.locator('.start-screen .title').evaluate((el) => el.getBoundingClientRect().top);
+  await page.waitForTimeout(2000);
+  const before = await titleTop();
+  await page.getByRole('button', { name: 'New Game' }).click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  expect(await titleTop()).toBe(before);
+
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await continueButton.click();
+  await expect(page).toHaveURL(/\/great-portland-street$/);
 });
 
 test("Frank's size matches where his feet are after walking to an exit", async ({ page }) => {

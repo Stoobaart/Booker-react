@@ -4,6 +4,9 @@ export default {
     enter: "CONTINUA",
     continue: "Continua",
     newGame: "Nuova partita",
+    confirmNewGame: "Iniziare una nuova partita? La partita salvata andrà persa.",
+    startNewGame: "Inizia nuova partita",
+    cancel: "Annulla",
     language: "Lingua",
   },
   hud: {

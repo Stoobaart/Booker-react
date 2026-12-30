@@ -1,7 +1,7 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import SplashScreen from './SplashScreen';
+import SplashScreen, { MENU_DELAY_MS } from './SplashScreen';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import { saveGame, loadGame } from '../../../../shared/utils/saveGame';
 import { fakeFullscreen } from '../../../../test/fakeFullscreen';
@@ -39,12 +39,34 @@ const renderSplash = () => {
   );
 };
 
-const reachStartScreen = async (container) => {
+const reachStartScreen = async (container, { waitForMenu = true } = {}) => {
   await userEvent.click(screen.getByRole('button', { name: 'CONTINUE' }));
   await userEvent.click(container.querySelector('.logo_overlay'));
+  if (waitForMenu) act(() => vi.advanceTimersByTime(MENU_DELAY_MS));
 };
 
 describe('SplashScreen', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('takes no clicks on the menu until the start screen has had time to appear', async () => {
+    saveGame(savedGame);
+    const { container } = renderSplash();
+    await reachStartScreen(container, { waitForMenu: false });
+    const menu = container.querySelector('.start-screen__menu');
+    expect(menu).toHaveAttribute('inert');
+
+    act(() => vi.advanceTimersByTime(MENU_DELAY_MS - 100));
+    expect(menu).toHaveAttribute('inert');
+    act(() => vi.advanceTimersByTime(100));
+    expect(menu).not.toHaveAttribute('inert');
+  });
+
   it('goes fullscreen when the player clicks CONTINUE', async () => {
     const fake = fakeFullscreen();
     try {
@@ -81,6 +103,46 @@ describe('SplashScreen', () => {
     expect(store.getState().deduction.boards).toEqual({});
     expect(store.getState().dialogue.heardTalkOptions).toEqual({});
     expect(screen.getByText('Underground')).toBeInTheDocument();
+  });
+
+  describe('New Game with a save', () => {
+    beforeEach(() => {
+      saveGame(savedGame);
+    });
+
+    it('offers New Game beside Continue', async () => {
+      const { container } = renderSplash();
+      await reachStartScreen(container);
+      expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'New Game' })).toBeInTheDocument();
+    });
+
+    it('asks first, and Cancel leaves the save alone', async () => {
+      const { container, store } = renderSplash();
+      await reachStartScreen(container);
+      await userEvent.click(screen.getByRole('button', { name: 'New Game' }));
+
+      expect(screen.getByRole('alertdialog')).toHaveTextContent('Your saved game will be lost.');
+      expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument();
+      expect(loadGame().game).toEqual(savedGame.game);
+      expect(store.getState().game.storyProgress.arrivedAtStation).toBe(true);
+    });
+
+    it('starts afresh once confirmed', async () => {
+      const { container, store } = renderSplash();
+      await reachStartScreen(container);
+      await userEvent.click(screen.getByRole('button', { name: 'New Game' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Start new game' }));
+
+      expect(store.getState().game.storyProgress.arrivedAtStation).toBe(false);
+      expect(store.getState().inventory.items).toEqual([]);
+      expect(store.getState().deduction.boards).toEqual({});
+      expect(screen.getByText('Underground')).toBeInTheDocument();
+    });
   });
 
   describe('Continue', () => {

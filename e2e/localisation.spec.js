@@ -417,10 +417,10 @@ test.describe('played in English and in Italian', () => {
       await page.locator('.public-service-announcement_container .menu-btn').click();
       await page.locator('.logo_overlay').click();
       await page.getByRole('button', { name: 'Italiano' }).click();
-      await expect(page.locator('.btns-container .menu-btn')).toHaveText('Continua');
+      await expect(page.locator('.btns-container .menu-btn')).toHaveText(['Continua', 'Nuova partita']);
       expect(await readSave(page)).toEqual(before);
       expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETTINGS_KEY)).toEqual({ language: 'it' });
-      await page.locator('.btns-container .menu-btn').click();
+      await page.getByRole('button', { name: 'Continua' }).click();
       await expect(page).toHaveURL(/victims-flat-kitchen$/, { timeout: 15_000 });
       await flatSecondHalf('it')(page);
     });
