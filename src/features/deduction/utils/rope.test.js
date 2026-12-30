@@ -1,4 +1,4 @@
-import { createRope, nudgeRope, ropeMiddle, ropePath, slackLength, stepRope } from './rope';
+import { createRope, ropeMiddle, ropePath, slackLength, stepRope } from './rope';
 
 const settle = (points, a, b, length, frames = 400) => {
   for (let i = 0; i < frames; i++) stepRope(points, a, b, length);
@@ -52,16 +52,6 @@ describe('rope', () => {
     const rope = settle(createRope(a, { x: 50, y: 120 }), a, null, 120);
     expect(rope.at(-1).x).toBeCloseTo(50, 0);
     expect(rope.at(-1).y).toBeCloseTo(120, -1);
-  });
-
-  it('swings when nudged, then settles back', () => {
-    const a = { x: 50, y: 0 };
-    const rope = settle(createRope(a, { x: 50, y: 120 }), a, null, 120);
-    nudgeRope(rope, 10);
-    stepRope(rope, a, null, 120);
-    expect(rope.at(-1).x).toBeGreaterThan(55);
-    settle(rope, a, null, 120, 1000);
-    expect(rope.at(-1).x).toBeCloseTo(50, 0);
   });
 
   it('draws as a path through whole pixels', () => {

@@ -133,9 +133,9 @@ const pin = async (page, refId, fx, fy) => {
 
 // Ties a string between two nodes; pressed straight on each, as post-its can land over other cards
 const string = async (page, a, b) => {
-  await page.locator('.board-strings__spool').click();
+  await page.locator('.string-spool').click();
   for (const nodeId of [a, b]) await page.locator(`[data-node-id="${nodeId}"]`).dispatchEvent('pointerdown');
-  await expect(page.locator('.board-strings__spool')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.string-spool')).toHaveAttribute('aria-pressed', 'false');
 };
 
 // --- The station: the tutorial and Derek's barrier, as a new player plays it ---
@@ -216,7 +216,7 @@ const playStation = (language) => async (page) => {
   await tipSays('pin-derek');
   await pin(page, 'note:derek-station-worker', 0.75, 0.3);
   await tipSays('tie-string');
-  await page.locator('.board-strings__spool').click();
+  await page.locator('.string-spool').click();
   await board.locator('[data-node-id="note:newspaper-sacked-tube-worker"]').click();
   await board.locator('[data-node-id="note:derek-station-worker"]').click();
   await expect(board.locator('[data-node-id="deduction:derek-knew-sacked-worker"]').locator('.board-node__title'))
@@ -235,7 +235,7 @@ const playStation = (language) => async (page) => {
   await tipSays('chain-deduction.pin');
   await pin(page, 'note:derek-fears-blame', 0.3, 0.75);
   await tipSays('chain-deduction.string');
-  await page.locator('.board-strings__spool').click();
+  await page.locator('.string-spool').click();
   await board.locator('[data-node-id="deduction:derek-knew-sacked-worker"]').click();
   await board.locator('[data-node-id="note:derek-fears-blame"]').click();
   await expect(board.locator('.board-node--deduction')).toHaveCount(2);
