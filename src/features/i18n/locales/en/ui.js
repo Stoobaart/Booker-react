@@ -5,6 +5,9 @@ export default {
     enter: "CONTINUE",
     continue: "Continue",
     newGame: "New Game",
+    confirmNewGame: "Start a new game? Your saved game will be lost.",
+    startNewGame: "Start new game",
+    cancel: "Cancel",
     language: "Language",
   },
   hud: {

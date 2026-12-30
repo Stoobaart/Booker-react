@@ -21,7 +21,7 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 - [x] **Frank's room entry points:** he arrives over the hallway's post table and in front of Maureen in the kitchen.
 - [x] **SOCO's patrol** covers a living-room hotspot, so clicking it opens his menu.
 - [x] **Residential street:** shorten the walk (about five long walks to the flat) or speed Frank up; save his position, since Continue puts him back at the entrance.
-- [ ] **Splash screen:** show New Game next to Continue once a save exists, with a confirm before overwriting.
+- [x] **Splash screen:** show New Game next to Continue once a save exists, with a confirm before overwriting.
 - [ ] **Tutorial after a reload:** notebook and board steps showed with those windows closed, HUD clicks were swallowed, and steps 8 and 17 were skipped.
 - [ ] **String spool:** make it recognisable, and move it off the top-left note slot.
 - [ ] **Laptop browser:** the search box looks typeable but isn't; history entries can't be clicked; back and forward do nothing; Escape doesn't close the laptop.

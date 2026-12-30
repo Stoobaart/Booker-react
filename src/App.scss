@@ -149,9 +149,14 @@ body {
   align-items: center;
   justify-content: center;
 
+  // The title's foot stays put whatever the menu under it holds (New Game's question)
   .title-and-btns {
+    height: 100%;
+    display: grid;
+    grid-template-rows: 45fr 55fr;
 
     .title {
+      align-self: end;
       color: darkred;
       text-shadow: 2px 2px #ff0000;
       font-size: 6rem;
@@ -163,8 +168,30 @@ body {
     .btns-container {
       width: fit-content;
       margin: 2rem auto;
+      display: flex;
+      gap: 1.5rem;
       animation: fadeIn 5s;
       -webkit-animation: fadeIn 5s;
+    }
+
+    .new-game-confirm {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+
+      &__text {
+        margin: 0;
+        color: #fff;
+        font-size: 1.375rem;
+        text-align: center;
+        text-shadow: 3px 3px #000;
+      }
+
+      &__btns {
+        display: flex;
+        gap: 1.5rem;
+      }
     }
   }
 
