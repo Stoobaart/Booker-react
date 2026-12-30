@@ -4,8 +4,8 @@ import fridgeDoor from "../../../../assets/images/backgrounds/victims-flat-kitch
 import cupboardsInside from "../../../../assets/images/backgrounds/victims-flat-kitchen-cupboards-inside.png";
 import cupboardsDoor from "../../../../assets/images/backgrounds/victims-flat-kitchen-cupboards-door.png";
 
-// His feet are just below the screen
-export const arrivalFromHallway = { x: "844px", y: "606px" };
+// His feet are just below the screen, and he's right of the neighbour, so he doesn't hide her
+export const arrivalFromHallway = { x: "960px", y: "606px" };
 
 // Position printed by tools/backgrounds/victims-flat-kitchen.py
 export const kitchenWindow = {

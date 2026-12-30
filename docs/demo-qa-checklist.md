@@ -18,7 +18,7 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 ## P2: gameplay and usability
 
 - [x] **Briefing:** mark `leftStation` once the lines are spoken, not when they start (`GreatPortlandStreetExterior.jsx:46`, `setLinesAndSpeak(lines, onSpoken)`). Add a "Head to the victim's flat" note to the notebook's General tab as a backup.
-- [ ] **Frank's room entry points:** he arrives over the hallway's post table and in front of Maureen in the kitchen.
+- [x] **Frank's room entry points:** he arrives over the hallway's post table and in front of Maureen in the kitchen.
 - [ ] **SOCO's patrol** covers a living-room hotspot, so clicking it opens his menu.
 - [ ] **Residential street:** shorten the walk (about five long walks to the flat) or speed Frank up; save his position, since Continue puts him back at the entrance.
 - [ ] **Splash screen:** show New Game next to Continue once a save exists, with a confirm before overwriting.
