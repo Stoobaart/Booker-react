@@ -59,13 +59,6 @@ export const stepRope = (points, a, b, length, { gravity = 0.45, damping = 0.96,
   return points;
 };
 
-// Shakes it, as if flicked
-export const nudgeRope = (points, strength) => {
-  points.forEach((p, i) => {
-    p.px -= strength * (i / (points.length - 1));
-  });
-};
-
 // Whole px, so it's drawn like pixel art
 export const ropePath = (points) =>
   points.map((p, i) => `${i ? 'L' : 'M'}${Math.round(p.x)} ${Math.round(p.y)}`).join(' ');

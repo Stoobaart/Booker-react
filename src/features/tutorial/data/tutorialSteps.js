@@ -14,7 +14,9 @@ const isNotebookOpen = (state) => Boolean(state.investigation?.isNotebookOpen);
 
 const BOARD_BUTTON = ".deduction-board-button";
 const BOARD_AREA = [".board-sidebar", ".deduction-board__cork"];
-const SPOOL = ".board-strings__spool";
+const SPOOL = ".string-spool";
+// Tying a string: the spool is on the ledge, under the cork
+const CORK_AND_SPOOL = [".deduction-board__cork", SPOOL];
 
 // Tips are locale keys (i18n/locales/<lang>/tutorial.js)
 const T = "tutorial";
@@ -205,7 +207,7 @@ const tutorialSteps = [
     scene: TICKET_HALL,
     kind: "action",
     targets: [
-      { selector: ".deduction-board__cork", ring: SPOOL, when: isBoardOpen, text: `${T}.tie-string` },
+      { selector: CORK_AND_SPOOL, ring: SPOOL, when: isBoardOpen, text: `${T}.tie-string` },
       openBoard,
     ],
     passedWhen: madeDeduction("derek-knew-sacked-worker"),
@@ -253,7 +255,7 @@ const tutorialSteps = [
         text: `${T}.chain-deduction.pin-post-it`,
       },
       {
-        selector: ".deduction-board__cork",
+        selector: CORK_AND_SPOOL,
         ring: '[data-node-id="deduction:derek-knew-sacked-worker"]',
         when: isBoardOpen,
         text: `${T}.chain-deduction.string`,

@@ -2,7 +2,7 @@
 
 usage: ui-icons.py <evidence-box-icon.png> <notebook.png> <cursor dir> <cork-board.png>
 
-The fullscreen button's two icons go in the cursor dir too.
+The fullscreen button's two icons and the deductions board's string spool go in the cursor dir too.
 """
 import sys
 
@@ -167,6 +167,55 @@ def cork_board(path):
     outline_and_save(px, path)
 
 
+def string_spool(path, path_held):
+    """The deductions board's spool of red string, on its side on the ledge, its right end turned a little to show the
+    hole; its loose end hangs over the ledge's front, gone while Frank holds it."""
+    wood, wood_light, wood_dark, hole = (204, 158, 98, 255), (232, 194, 136, 255), (156, 110, 62, 255), (74, 44, 22, 255)
+    red, red_light, red_dark = (192, 40, 42, 255), (240, 88, 76, 255), (130, 22, 26, 255)
+    px = canvas()
+
+    # The thread wound between the ends, lit from above, its turns fine lines slanting a little across it
+    rect(px, 4, 5, 13, 20, red)
+    rect(px, 4, 5, 4, 20, red_light)
+    rect(px, 13, 5, 13, 20, red_dark)
+    for y in range(5, 13):
+        for x in range(6, 20):
+            if (x + y // 3) % 3 == 0:
+                dot(px, y, x, red_dark if y > 5 else red)
+
+    # The left end, edge on, its corners rounded
+    rect(px, 2, 1, 15, 4, wood)
+    rect(px, 1, 2, 16, 3, wood)
+    rect(px, 2, 1, 15, 1, wood_light)
+    rect(px, 1, 2, 1, 3, wood_light)
+    rect(px, 16, 2, 16, 3, wood_dark)
+    rect(px, 3, 4, 14, 4, wood_dark)
+
+    # The right end, turned to show its face and the hole through the middle
+    rect(px, 2, 21, 15, 26, wood)
+    rect(px, 1, 22, 16, 25, wood)
+    rect(px, 2, 21, 15, 21, wood_light)
+    rect(px, 1, 22, 1, 25, wood_light)
+    rect(px, 16, 22, 16, 25, wood_dark)
+    rect(px, 3, 26, 14, 26, wood_dark)
+    rect(px, 7, 23, 10, 24, hole)
+    rect(px, 6, 23, 6, 24, wood_dark)
+
+    held = [row[:] for row in px]
+
+    # The loose end, off the bottom of the thread and over the ledge, a little frayed at the tip
+    for y, x in ((14, 9), (15, 9), (16, 9), (17, 10), (18, 10), (19, 10), (20, 10), (21, 11), (22, 11), (23, 11)):
+        dot(px, y, x, red)
+    dot(px, 24, 10, red_light)
+    dot(px, 24, 12, red_light)
+
+    # Both the same size, cropped round the spool with its loose end, so one lies exactly over the other
+    image = outlined(px)
+    box = image.getbbox()
+    image.crop(box).save(path)
+    outlined(held).crop(box).save(path_held)
+
+
 CURSOR_PAPER, CURSOR_SHADE = (232, 223, 200, 255), (196, 180, 142, 255)
 
 
@@ -311,6 +360,7 @@ if __name__ == "__main__":
     notebook(sys.argv[2])
     out = sys.argv[3]
     cork_board(sys.argv[4])
+    string_spool(f"{out}/string-spool.png", f"{out}/string-spool-held.png")
     fullscreen(f"{out}/fullscreen-enter.png", True)
     fullscreen(f"{out}/fullscreen-exit.png", False)
     cursor(CURSOR_ARROW, f"{out}/cursor-arrow.png", f"{out}/cursor-arrow@2x.png")
