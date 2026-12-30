@@ -2,8 +2,8 @@ import { test, expect, readSave, dismissSpeech, arrivedAtStationSave, barrierRel
 import en from '../src/features/i18n/locales/en/index.js';
 import it from '../src/features/i18n/locales/it/index.js';
 
-// Each investigation is played in English, then in Italian (and switching half-way), by ids and classes alone,
-// never by the words on screen; then the saves are compared. The language changes what's read, never what's done.
+// The station and the neighbour pressed too hard are played in English, then in Italian, by ids and classes alone,
+// never by the words on screen; then the saves are compared. The flat's the same is in playsTheSame.test.jsx. The language changes what's read, never what's done.
 const LOCALES = { en, it };
 const SETTINGS_KEY = 'booker-settings';
 
@@ -264,102 +264,38 @@ const atTheFlatSave = {
   },
 };
 
-// Up to asking the neighbour everything nicely: the bottle isn't shown yet
-const flatFirstHalf = (language) => async (page) => {
-  await page.goto('/victims-flat-hallway');
-  await inspect(page, 'hall-table-post');
-  await expect(page.locator('.notebook-button')).toHaveAttribute('aria-label', words(language, 'ui.hud.notebook'));
-
-  await page.locator('#to-living-room').click();
-  await expect(page).toHaveURL(/living-room$/, { timeout: 20_000 });
-  // His rundown, whenever he's standing still
-  const soco = page.locator('[data-id="soco"]');
-  await expect(async () => {
-    await expect(soco.locator('.npc__sprite')).toHaveAttribute('data-animation', 'still');
-    const frame = await soco.locator('.npc__sprite-frame').boundingBox();
-    await page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height * 0.4);
-    await soco.locator('.talk-icon').click({ timeout: 2_000 });
-  }).toPass({ timeout: 45_000 });
-  await expect(page.locator('.npc-dialogue-portraits__speech--frank')).toHaveText(words(language, 'npcs.soco.script.0'), { timeout: 15_000 });
-  await clickThroughChat(page);
-  for (const id of ['victim-body', 'glass', 'tablets', 'family-photograph', 'bedding']) await inspect(page, id);
-  await pickUp(page, 'pill-bottle');
-  await pickUp(page, 'id-card');
-  await openLaptop(page);
-  await expect(page.locator('.laptop__password')).toBeDisabled();
-  await expect(page.locator('.laptop__frank-says')).toHaveText(words(language, 'ui.laptop.noClue'));
-  await closeModal(page);
-
-  await goTo(page, 'kitchen');
-  for (const id of ['pedal-bin', 'fridge', 'cupboards', 'calendar']) await inspect(page, id);
-  await talkTo(page, 'neighbour');
-  await clickThroughChat(page);
-  await expect(page.locator('.npc-dialogue__name')).toHaveText(words(language, 'npcs.neighbour.name'));
-  for (const topic of ['their-friendship', 'recent-behaviour', 'work', 'family']) {
-    await page.locator(`[data-option-id="${topic}"]`).click();
-    await choose(page, `${topic}:nice`);
-  }
-  await page.locator('.npc-dialogue__close').click();
-  await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
-};
-
-const flatSecondHalf = (language) => async (page) => {
-  await talkTo(page, 'neighbour');
-  await expect(page.locator('[data-option-id="show-pill-bottle"]')).toHaveText(words(language, 'npcs.neighbour.show-pill-bottle.line'), { timeout: 15_000 });
-  await choose(page, 'show-pill-bottle');
-  await choose(page, 'show-pill-bottle:nice');
-  await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
-  // she says no more
-  await talkTo(page, 'neighbour');
-  await clickThroughChat(page);
-  await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
-
-  await goTo(page, 'bedroom');
-  for (const id of ['computer', 'posters', 'certificate', 'drawings', 'schoolwork']) await inspect(page, id);
-
-  await goTo(page, 'living-room');
-  await openLaptop(page);
-  // The password is the boy's name in every language
-  await page.locator('.laptop__password').fill('Sam');
-  await page.locator('.laptop__login-button').click();
-  await page.locator('.laptop__icon').click();
-  await page.locator('.laptop__history-button').click();
-  await expect(page.locator('.laptop__history-day').first()).toHaveText(words(language, 'scenes.laptop.3-march.day'));
-  await page.locator('[data-visit-id="what-we-know"]').click();
-  await expect(page.locator('.laptop__masthead')).toHaveText('The London Herald');
-  await closeModal(page);
-
-  await page.locator('.deduction-board-button').click();
-  await expect(page.locator('.deduction-board__label')).toHaveText(words(language, 'investigations.victims-flat.name'));
-  const cards = [
-    'item:pill-bottle', 'note:flat-living-room-tablets', 'note:flat-living-room-browser-history', 'item:work-pass',
-    'note:flat-kitchen-cupboards', 'note:flat-hallway-bills', 'note:flat-kitchen-birthday-cake', 'note:flat-bedroom-computer',
-    'note:flat-hallway-savings-account', 'note:flat-kitchen-calendar', 'note:flat-kitchen-son-sam', 'note:flat-kitchen-neighbours-pills',
-  ];
-  // Clear of the edges: a card dropped at one is kept on the board by its size, and cards are taller in some languages
-  for (const [i, refId] of cards.entries()) await pin(page, refId, 0.14 + (i % 4) * 0.24, 0.24 + Math.floor(i / 4) * 0.26);
-
-  await string(page, 'item:pill-bottle', 'note:flat-living-room-tablets');
-  await string(page, 'note:flat-living-room-browser-history', 'item:work-pass');
-  await string(page, 'note:flat-kitchen-cupboards', 'note:flat-hallway-bills');
-  await string(page, 'note:flat-kitchen-birthday-cake', 'note:flat-bedroom-computer');
-  await string(page, 'deduction:financial-hardship', 'deduction:unexplained-spending');
-  await string(page, 'deduction:tablets-unaccounted-for', 'deduction:financial-hardship');
-  await string(page, 'note:flat-hallway-savings-account', 'note:flat-kitchen-calendar');
-  await string(page, 'deduction:planning-for-the-future', 'deduction:unexplained-spending');
-  await string(page, 'deduction:unexplained-spending', 'note:flat-kitchen-son-sam');
-  await string(page, 'note:flat-kitchen-neighbours-pills', 'deduction:tablets-unaccounted-for');
-  // One that makes nothing, in any language
-  await string(page, 'note:flat-bedroom-computer', 'note:flat-hallway-bills');
-  await expect(page.locator('.deduction-board__cork .board-node--deduction')).toHaveCount(9);
-  await expect(page.locator('[data-node-id="deduction:son-matters-most"]').locator('.board-node__title')).toHaveText(words(language, 'deductions.son-matters-most', { sonCaps: 'SAM' }));
-  await page.locator('.deduction-board__close').click();
-};
-
-const FLAT_DEDUCTIONS = [
-  'tablets-unaccounted-for', 'victim-linked-to-theft', 'financial-hardship', 'unexplained-spending', 'saving-for-gifts',
-  'possible-suicide', 'planning-for-the-future', 'son-matters-most', 'innocent-neighbour',
+// Late in the flat: every clue found and pinned, the bottle carried, the laptop open, the neighbour not yet asked
+const FLAT_CARDS = [
+  'item:pill-bottle', 'note:flat-living-room-tablets', 'note:flat-living-room-browser-history', 'item:work-pass',
+  'note:flat-kitchen-cupboards', 'note:flat-hallway-bills', 'note:flat-kitchen-birthday-cake', 'note:flat-bedroom-computer',
+  'note:flat-hallway-savings-account', 'note:flat-kitchen-calendar', 'note:flat-kitchen-son-sam', 'note:flat-kitchen-neighbours-pills',
 ];
+const lateInTheFlatSave = {
+  ...atTheFlatSave,
+  game: {
+    ...atTheFlatSave.game,
+    currentScene: 'victims-flat-kitchen',
+    storyProgress: { ...atTheFlatSave.game.storyProgress, samNameRevealed: true, laptopUnlocked: true },
+  },
+  inventory: { items: [{ id: 'pill-bottle', quantity: 1 }, { id: 'work-pass', quantity: 1 }] },
+  investigation: {
+    discoveredNoteIds: FLAT_CARDS.filter((id) => id.startsWith('note:')).map((id) => id.slice(5)),
+    openedInvestigationIds: ['great-portland-street', 'victims-flat'],
+  },
+  deduction: {
+    boards: {
+      // Clear of the edges: a card dropped at one is kept on the board by its size, and cards are taller in some languages
+      'victims-flat': {
+        nodes: FLAT_CARDS.map((id, i) => {
+          const [kind, refId] = id.split(':');
+          return { id, kind, refId, x: 0.14 + (i % 4) * 0.24, y: 0.24 + Math.floor(i / 4) * 0.26 };
+        }),
+        connections: [],
+      },
+    },
+    madeDeductionIds: [],
+  },
+};
 
 // Pressed hard all the way: she closes up without naming the boy, and the laptop stays locked
 const flatPressed = () => async (page) => {
@@ -392,30 +328,56 @@ test.describe('played in English and in Italian', () => {
     expect(gameplayOf(italian)).toEqual(gameplayOf(english));
   });
 
-  test("the victim's flat: every clue, the neighbour, the laptop and every deduction, the same in both, and when switching half-way", async ({ browser }) => {
-    test.setTimeout(900_000);
-    const playAll = (language) => async (page) => {
-      await flatFirstHalf(language)(page);
-      await flatSecondHalf(language)(page);
-    };
-    const english = await inLanguage(browser, 'en', atTheFlatSave, playAll('en'));
-    expect(english.deduction.madeDeductionIds).toEqual(expect.arrayContaining(FLAT_DEDUCTIONS));
-    expect(english.game.storyProgress).toMatchObject({ samNameRevealed: true, neighbourClosedUp: true, laptopUnlocked: true });
-    expect(english.investigation.discoveredNoteIds).toEqual(expect.arrayContaining([
-      'flat-hallway-bills', 'flat-hallway-savings-account', 'flat-living-room-prescription', 'flat-living-room-tablets',
-      'flat-living-room-security-pass', 'flat-living-room-browser-history', 'flat-kitchen-neighbours-pills', 'flat-kitchen-son-sam',
-      'flat-kitchen-birthday-cake', 'flat-kitchen-calendar', 'flat-kitchen-cupboards', 'flat-bedroom-computer',
-      'flat-laptop-theft-no-hack',
-    ]));
-    expect(english.inventory.items.map((item) => item.id)).toEqual(['pill-bottle', 'work-pass']);
+  // That it plays the same in both is played out in src/features/i18n/playsTheSame.test.jsx; here, that the
+  // busiest screens of the flat still work with the longer Italian words in them
+  test("the flat's chat, laptop and board can all be used in Italian", async ({ browser }) => {
+    test.setTimeout(180_000);
+    const save = await inLanguage(browser, 'it', lateInTheFlatSave, async (page) => {
+      await page.goto('/victims-flat-kitchen');
+      await talkTo(page, 'neighbour');
+      await clickThroughChat(page);
+      await expect(page.locator('.npc-dialogue__name')).toHaveText(words('it', 'npcs.neighbour.name'));
+      await expect(page.locator('[data-option-id="work"]')).toHaveText(words('it', 'npcs.neighbour.work.line'));
+      await page.locator('[data-option-id="work"]').click();
+      await choose(page, 'work:nice');
+      await page.locator('.npc-dialogue__close').click();
+      await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
 
-    const italian = await inLanguage(browser, 'it', atTheFlatSave, playAll('it'));
-    expect(gameplayOf(italian)).toEqual(gameplayOf(english));
+      await goTo(page, 'living-room');
+      await openLaptop(page);
+      await page.locator('.laptop__icon').click();
+      await page.locator('.laptop__history-button').click();
+      await expect(page.locator('.laptop__history-day').first()).toHaveText(words('it', 'scenes.laptop.3-march.day'));
+      await page.locator('[data-visit-id="what-we-know"]').click();
+      await expect(page.locator('.laptop__masthead')).toHaveText('The London Herald');
+      await page.getByRole('button', { name: words('it', 'ui.laptop.back') }).click();
+      await page.locator('[data-visit-id="staff-questioned"]').click();
+      await page.locator('.laptop__most-read [data-visit-id="tv-listings"]').click();
+      await closeModal(page);
 
-    // Half in English, back to the title screen, Italian chosen, Continue, the rest in Italian
-    const switched = await inLanguage(browser, 'en', atTheFlatSave, async (page) => {
-      await flatFirstHalf('en')(page);
+      await page.locator('.deduction-board-button').click();
+      await expect(page.locator('.deduction-board__label')).toHaveText(words('it', 'investigations.victims-flat.name'));
+      await string(page, 'item:pill-bottle', 'note:flat-living-room-tablets');
+      await string(page, 'note:flat-kitchen-cupboards', 'note:flat-hallway-bills');
+      await expect(page.locator('[data-node-id="deduction:financial-hardship"]').locator('.board-node__title'))
+        .toHaveText(words('it', 'deductions.financial-hardship'));
+      await page.locator('.deduction-board__close').click();
+    });
+    expect(save.deduction.madeDeductionIds).toEqual(['tablets-unaccounted-for', 'financial-hardship']);
+    expect(save.investigation.discoveredNoteIds).toEqual(expect.arrayContaining(['flat-laptop-theft-no-hack', 'flat-laptop-theft-no-arrests']));
+    expect(save.dialogue.heardTalkOptions.neighbour).toEqual(expect.arrayContaining(['account', 'work']));
+  });
+
+  test('switching to Italian half-way through the flat keeps the save, and Continue carries on in Italian', async ({ browser }) => {
+    test.setTimeout(120_000);
+    await inLanguage(browser, 'en', lateInTheFlatSave, async (page) => {
+      await page.goto('/victims-flat-kitchen');
+      await talkTo(page, 'neighbour');
+      await clickThroughChat(page);
+      await expect(page.locator('.npc-dialogue__name')).toHaveText(words('en', 'npcs.neighbour.name'));
+      await page.locator('.npc-dialogue__close').click();
       const before = await readSave(page);
+
       await page.goto('/');
       await page.locator('.public-service-announcement_container .menu-btn').click();
       await page.locator('.logo_overlay').click();
@@ -423,11 +385,14 @@ test.describe('played in English and in Italian', () => {
       await expect(page.locator('.btns-container .menu-btn')).toHaveText(['Continua', 'Nuova partita']);
       expect(await readSave(page)).toEqual(before);
       expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETTINGS_KEY)).toEqual({ language: 'it' });
+
       await page.getByRole('button', { name: 'Continua' }).click();
       await expect(page).toHaveURL(/victims-flat-kitchen$/, { timeout: 15_000 });
-      await flatSecondHalf('it')(page);
+      await talkTo(page, 'neighbour');
+      await expect(page.locator('.npc-dialogue__name')).toHaveText(words('it', 'npcs.neighbour.name'));
+      await expect(page.locator('[data-option-id="their-friendship"]')).toHaveText(words('it', 'npcs.neighbour.their-friendship.line'));
+      expect(gameplayOf(await readSave(page))).toEqual(gameplayOf(before));
     });
-    expect(gameplayOf(switched)).toEqual(gameplayOf(english));
   });
 
   test('the neighbour pressed too hard closes up the same way in both', async ({ browser }) => {
