@@ -43,7 +43,7 @@ describe('NoteToast', () => {
     expect(screen.getByText('Note added')).toBeInTheDocument();
 
     act(() => {
-      store.dispatch(completeTutorialStep('note-toast'));
+      store.dispatch(completeTutorialStep('close-notebook'));
     });
     act(() => {
       vi.advanceTimersByTime(NOTE_TOAST_MS);

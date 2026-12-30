@@ -33,11 +33,11 @@ describe('currentStep', () => {
       heard: ['barriers'],
       deductions: ['derek-knew-sacked-worker'],
     });
-    expect(idAt(state)).toBe('post-it');
+    expect(idAt({ ...state, deduction: { ...state.deduction, isBoardOpen: true } })).toBe('post-it');
   });
 
   it('never goes back behind the furthest step done', () => {
-    expect(idAt(stateWith({ tutorial: { doneStepId: 'open-board' } }))).toBe('board-sidebar');
+    expect(idAt(stateWith({ tutorial: { doneStepId: 'close-notebook' } }))).toBe('notebook-button');
   });
 
   it('is over once skipped', () => {
@@ -87,6 +87,47 @@ describe('pickTarget', () => {
 
   it('takes a target with no selector as it is', () => {
     expect(pickTarget({ targets: [{ text: 'hi' }] }, {}, () => false).text).toBe('hi');
+  });
+});
+
+describe('a step that needs a window open', () => {
+  const ticketHall = { scene: 'great-portland-street-ticket-hall', storyProgress: { triedBarrier: true } };
+  const open = (state, slice, key, value) => ({ ...state, [slice]: { ...state[slice], [key]: value } });
+
+  it('shows opening the notebook while it is shut, and carries on once it is open', () => {
+    const notes = ['newspaper-sacked-tube-worker'];
+    ['note-toast', 'notebook-page'].forEach((doneStepId) => {
+      const state = stateWith({ tutorial: { doneStepId }, notes });
+      expect(idAt(state)).toBe('note-toast');
+      expect(idAt(open(state, 'investigation', 'isNotebookOpen', true))).toBe(tutorialSteps[tutorialSteps.findIndex((s) => s.id === doneStepId) + 1].id);
+    });
+  });
+
+  it("shows talking to Derek while his chat is shut, past what's already been asked", () => {
+    const state = stateWith({
+      ...ticketHall,
+      tutorial: { doneStepId: 'inspect-derek' },
+      notes: ['newspaper-sacked-tube-worker', 'derek-station-worker'],
+      heard: ['barriers'],
+    });
+    expect(idAt(state)).toBe('talk-derek');
+    expect(idAt(open(state, 'dialogue', 'openChats', 1))).toBe('talk-notes');
+  });
+
+  it("shows opening the board while it's shut, even once a lasting fact has passed the steps before", () => {
+    const state = stateWith({ ...ticketHall, tutorial: { doneStepId: 'open-board' } });
+    expect(idAt(state)).toBe('open-board');
+    expect(idAt(open(state, 'deduction', 'isBoardOpen', true))).toBe('board-sidebar');
+
+    const madeIt = stateWith({ ...ticketHall, tutorial: { doneStepId: 'pin-derek' }, deductions: ['derek-knew-sacked-worker'] });
+    expect(idAt(madeIt)).toBe('open-board');
+    expect(idAt(open(madeIt, 'deduction', 'isBoardOpen', true))).toBe('post-it');
+  });
+
+  it('names a step before it as the one that opens its window', () => {
+    tutorialSteps.forEach((step, index) => {
+      if (step.needs) expect(tutorialSteps.findIndex((s) => s.id === step.needs.from)).toBeLessThan(index);
+    });
   });
 });
 

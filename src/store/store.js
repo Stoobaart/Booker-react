@@ -5,18 +5,18 @@ import investigationReducer from '../features/investigation/slices/investigation
 import dialogueReducer from '../features/dialogue/slices/dialogueSlice';
 import deductionReducer from '../features/deduction/slices/deductionSlice';
 import tutorialReducer from '../features/tutorial/slices/tutorialSlice';
-import { loadGame } from '../shared/utils/saveGame';
+import { loadGame, preloadFromSave } from '../shared/utils/saveGame';
 
-const savedState = loadGame();
+const reducer = {
+  inventory: inventoryReducer,
+  game: gameReducer,
+  investigation: investigationReducer,
+  dialogue: dialogueReducer,
+  deduction: deductionReducer,
+  tutorial: tutorialReducer,
+};
 
 export const store = configureStore({
-  reducer: {
-    inventory: inventoryReducer,
-    game: gameReducer,
-    investigation: investigationReducer,
-    dialogue: dialogueReducer,
-    deduction: deductionReducer,
-    tutorial: tutorialReducer,
-  },
-  preloadedState: savedState || undefined,
+  reducer,
+  preloadedState: preloadFromSave(reducer, loadGame()),
 });

@@ -1,4 +1,6 @@
-import { saveGame, loadGame, hasSaveGame, buildSaveData } from './saveGame';
+import { saveGame, loadGame, hasSaveGame, buildSaveData, preloadFromSave } from './saveGame';
+import dialogueReducer, { chatOpened } from '../../features/dialogue/slices/dialogueSlice';
+import tutorialReducer from '../../features/tutorial/slices/tutorialSlice';
 
 const state = {
   game: {
@@ -124,5 +126,24 @@ describe('buildSaveData', () => {
     saveGame(buildSaveData(state));
     expect(loadGame().deduction.boards).toEqual(state.deduction.boards);
     expect(loadGame().deduction.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
+  });
+});
+
+describe('preloadFromSave', () => {
+  const reducers = { dialogue: dialogueReducer, tutorial: tutorialReducer };
+
+  it("puts what was saved over each slice's defaults, so what isn't saved still has them", () => {
+    const preloaded = preloadFromSave(reducers, { dialogue: { heardTalkOptions: { neighbour: ['work'] } } });
+    expect(preloaded.dialogue).toEqual({ heardTalkOptions: { neighbour: ['work'] }, standing: {}, openChats: 0 });
+    expect(preloaded.tutorial).toEqual({ doneStepId: null, skipped: false });
+  });
+
+  it('counts a chat opened after a reload', () => {
+    const preloaded = preloadFromSave(reducers, { dialogue: { heardTalkOptions: {} } });
+    expect(dialogueReducer(preloaded.dialogue, chatOpened()).openChats).toBe(1);
+  });
+
+  it('leaves the store to start afresh with no save', () => {
+    expect(preloadFromSave(reducers, null)).toBeUndefined();
   });
 });
