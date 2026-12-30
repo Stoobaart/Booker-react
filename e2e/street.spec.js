@@ -570,6 +570,7 @@ test("won round, the neighbour lets slip the son's name, which unlocks the lapto
   await page.getByRole('button', { name: 'History' }).click();
   await expect(page.locator('.laptop__history')).toContainText('Halden Group');
   await page.screenshot({ path: 'test-results/laptop-history.png' });
+  await page.locator('[data-visit-id="theft-reported"]').click();
   await expect.poll(async () => (await readSave(page)).investigation.discoveredNoteIds)
     .toContain('flat-living-room-browser-history');
   await closeLaptop();

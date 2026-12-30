@@ -20,6 +20,8 @@
 #   ./build.sh items             sprites for things Frank can carry (banana, beer, toy car, cassette, key, lighter,
 #                                the pill bottle and the victim's work pass)
 #                                and the newspaper on the platform's bench
+#   ./build.sh laptop            the pictures on the victim's laptop's web pages: each article's photo, the forecast
+#                                icons and the fake ads' pictures
 # Working files (including the .full.png / .big.png previews) go in out/, which git ignores.
 set -e
 cd "$(dirname "$0")"
@@ -87,6 +89,11 @@ case "$1" in
     git -C "$ROOT" show "db922cb^:src/assets/images/backgrounds/great-portland-street-exterior.png" > "$OUT/old-exterior.png"
     $PY -I great-portland-street-exterior.py "$2" "$OUT/old-exterior.png" "$OUT/exterior.png"
     cp "$OUT/exterior.png" "$ASSETS/great-portland-street-exterior.png"
+    ;;
+  laptop)
+    mkdir -p "$OUT/laptop" "$ROOT/src/assets/images/laptop"
+    $PY -I laptop-pages.py "$OUT/laptop"
+    cp "$OUT"/laptop/*.png "$ROOT/src/assets/images/laptop/"
     ;;
   icons)
     mkdir -p "$OUT/ui"
