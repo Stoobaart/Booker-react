@@ -40,11 +40,11 @@ export const screenRectToGame = (rect) => {
 export const followCamera = (playerX, worldWidth, viewWidth = GAME_WIDTH) =>
   Math.max(0, Math.min(playerX - viewWidth / 2, worldWidth - viewWidth));
 
-export const calculateWalkTime = (xDiff, yDiff) => {
-  const distance = Math.abs(xDiff) + Math.abs(yDiff);
-  const multiplier = 4;
-  return distance * multiplier;
-};
+// 4ms per game px of Manhattan distance; `speed` divides it (Frank's on the long streets)
+// Frank crosses the long outdoor streets (the station's and the residential one) this much faster
+export const STREET_WALK_SPEED = 1.4;
+
+export const calculateWalkTime = (xDiff, yDiff, speed = 1) => ((Math.abs(xDiff) + Math.abs(yDiff)) * 4) / speed;
 
 export const getWalkDirection = (xDiff, yDiff) => {
   return Math.abs(xDiff) > Math.abs(yDiff)

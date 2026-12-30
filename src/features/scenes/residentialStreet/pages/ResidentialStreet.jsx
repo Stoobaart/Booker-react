@@ -20,6 +20,7 @@ import useMusic from "../../../../shared/hooks/useMusic";
 import useSideScroll from "../../../../shared/hooks/useSideScroll";
 import ResidentialStreetImage from "../../../../assets/images/backgrounds/residential-street.png";
 import rainAudio from "../../../../assets/music/rain-exterior.mp3";
+import { STREET_WALK_SPEED } from "../../../player/utils/playerMath";
 import { FRANK_SCALE, GROUND_TOP, STREET_WIDTH, arrivalFromFlat, arrivalFromStation, exits, hotspots, lampsOccluder, obstacles } from "../data/residentialStreetObjects";
 import { trafficLanes } from "../data/residentialStreetTraffic";
 import { pedestrianStreet, pedestrianTypes, pedestrians } from "../data/residentialStreetPedestrians";
@@ -66,6 +67,7 @@ function ResidentialStreet() {
           <Frank
             scale={FRANK_SCALE.scale}
             backScale={FRANK_SCALE.backScale}
+            speed={STREET_WALK_SPEED}
             startPosition={fromFlat ? arrivalFromFlat : arrivalFromStation}
             direction={fromFlat ? "down" : "left"}
           />

@@ -1,4 +1,4 @@
-import { test, expect, seedSave, readSave, dismissSpeech, barrierReleasedSave } from './fixtures.js';
+import { test, expect, seedSave, readSave, dismissSpeech, continueGame, barrierReleasedSave } from './fixtures.js';
 
 test('Frank says why he is here the first time he leaves the station, and only then', async ({ page }) => {
   await seedSave(page, barrierReleasedSave);
@@ -35,6 +35,33 @@ const leftStationSave = {
     storyProgress: { ...barrierReleasedSave.game.storyProgress, leftStation: true },
   },
 };
+
+test("Frank crosses the two long streets 40% faster than he walks indoors, with the same walk cycle", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, leftStationSave);
+  // ms per game px of his first leg, from the transition set as he sets off
+  const msPerPx = async (route, x, y) => {
+    await page.goto(route);
+    await page.waitForTimeout(1500);
+    const from = await page.locator('#player-container').evaluate((el) => [el.offsetLeft, el.offsetTop]);
+    await page.mouse.click(x, y);
+    const { left, top, ms, cycle } = await page.locator('#player-container').evaluate((el) => ({
+      left: parseFloat(el.style.left),
+      top: parseFloat(el.style.top),
+      ms: parseFloat(el.style.transition.match(/top (\d+(?:\.\d+)?)ms/)[1]),
+      cycle: getComputedStyle(document.getElementById('player-sprite')).animationDuration,
+    }));
+    return { rate: ms / (Math.abs(left - from[0]) + Math.abs(top - from[1])), cycle };
+  };
+
+  const station = await msPerPx('/great-portland-street-exterior', 1100, 650);
+  const residential = await msPerPx('/residential-street', 700, 640);
+  const hallway = await msPerPx('/victims-flat-hallway', 900, 760);
+  expect(station.rate).toBeCloseTo(4 / 1.4, 1);
+  expect(residential.rate).toBeCloseTo(4 / 1.4, 1);
+  expect(hallway.rate).toBeCloseTo(4, 1);
+  expect(new Set([station.cycle, residential.cycle, hallway.cycle])).toEqual(new Set(['1.2s']));
+});
 
 test('clicking anywhere from the jewellers rightwards walks Frank there, and he says it is the wrong way', async ({ page }) => {
   await seedSave(page, leftStationSave);
@@ -128,6 +155,28 @@ test('the left of the street leads to a long residential street that scrolls wit
   await expect(page).toHaveURL(/\/great-portland-street-exterior$/, { timeout: 15_000 });
   await expect(page.locator('#player-container')).toHaveCSS('left', '0px');
   await expect(page.locator('#player-sprite')).toHaveClass(/right/);
+});
+
+test('Continue puts Frank back where he stopped on the residential street, not at the end he came in', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, { ...leftStationSave, game: { ...leftStationSave.game, currentScene: 'residential-street' } });
+  await page.goto('/residential-street');
+  const left = () => page.locator('#player-container').evaluate((el) => el.style.left);
+  await page.waitForTimeout(1000);
+  const cameIn = await left();
+
+  await page.mouse.click(100, 640);
+  await expect(page.locator('#player-sprite')).toHaveClass(/walk/);
+  await expect(page.locator('#player-sprite')).not.toHaveClass(/walk/, { timeout: 15_000 });
+  const stopped = await left();
+  expect(stopped).not.toBe(cameIn);
+  // Walking changes no state, but where he stopped is saved
+  await expect.poll(async () => (await readSave(page)).game.playerPosition?.x).toBe(stopped);
+
+  await continueGame(page);
+  await expect(page).toHaveURL(/\/residential-street$/, { timeout: 15_000 });
+  await expect.poll(left).toBe(stopped);
+  await expect.poll(() => cameraX(page)).toBeLessThan(3840);
 });
 
 test("the victim's door leads into the flat's hallway, and back out again", async ({ page }) => {

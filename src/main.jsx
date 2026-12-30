@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { store } from './store/store'
-import { saveGame, buildSaveData } from './shared/utils/saveGame'
+import { startAutoSave } from './shared/utils/autoSave'
 import { hudButtonScale, hudIconScale } from './shared/utils/hudScale'
 import { gameOffset } from './features/player/utils/playerMath'
 import './index.scss'
@@ -25,15 +25,7 @@ updateGameScale();
 window.addEventListener('resize', updateGameScale);
 touchScreen.addEventListener('change', updateGameScale);
 
-store.subscribe(() => {
-  const state = store.getState();
-  if (!state.game.currentScene) return;
-
-  saveGame(buildSaveData(state, {
-    containerEl: document.getElementById('player-container'),
-    spriteEl: document.getElementById('player-sprite'),
-  }));
-});
+startAutoSave(store);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -79,7 +79,7 @@ The game uses a fixed-resolution canvas (1920x980px) to maintain consistent pixe
 
 ## Save System
 
-Game state is persisted via Redux subscriptions to localStorage, creating an automatic persistence layer for all gameplay progress. The system captures scene state, player position, inventory, the notes found, the deductions boards, how far the tutorial got, and narrative flags, enabling full session restoration through a single entry point on game initialization.
+Game state is persisted to localStorage on every Redux change, and as Frank finishes each leg of a walk (`shared/utils/autoSave.js`), creating an automatic persistence layer for all gameplay progress. The system captures scene state, player position, inventory, the notes found, the deductions boards, how far the tutorial got, and narrative flags, enabling full session restoration through a single entry point on game initialization.
 
 The game can be installed as an app (Chrome or Edge's install button, Safari's Add to Dock or Add to Home Screen): `public/manifest.webmanifest` opens it fullscreen, with Frank's portrait as its icon.
 

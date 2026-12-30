@@ -8,7 +8,8 @@ import frankSprite from "../../../assets/images/sprites/frank.png";
 import "./Frank.scss";
 
 // backScale: his size at the back of the walk area, relative to scale
-const Frank = ({ scale = 1, backScale = DEPTH_SCALE_BACK, startPosition, direction = "" }) => {
+// speed: how much faster than usual he crosses the floor, for the long streets; his walk cycle stays the same
+const Frank = ({ scale = 1, backScale = DEPTH_SCALE_BACK, speed = 1, startPosition, direction = "" }) => {
   const initialized = useRef(false);
   const savedPosition = useSelector(selectPlayerPosition);
   const savedDirection = useSelector((state) => state.game.playerDirection);
@@ -59,6 +60,7 @@ const Frank = ({ scale = 1, backScale = DEPTH_SCALE_BACK, startPosition, directi
       id="player-container"
       data-base-scale={scale}
       data-back-scale={backScale}
+      data-speed={speed}
     >
       <div className="player-frame">
         <div

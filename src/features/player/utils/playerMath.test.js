@@ -101,6 +101,10 @@ describe('calculateWalkTime', () => {
     expect(calculateWalkTime(-100, -50)).toBe(600);
     expect(calculateWalkTime(0, 0)).toBe(0);
   });
+
+  it('divides by a speed', () => {
+    expect(calculateWalkTime(100, 50, 1.5)).toBe(400);
+  });
 });
 
 describe('getWalkDirection', () => {

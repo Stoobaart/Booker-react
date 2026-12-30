@@ -123,7 +123,7 @@ const usePlayerActions = () => {
       const [legLeft, legTop] = legs[i];
       const xDiff = legLeft - fromLeft;
       const yDiff = legTop - fromTop;
-      const timeToWalk = calculateWalkTime(xDiff, yDiff);
+      const timeToWalk = calculateWalkTime(xDiff, yDiff, parseFloat(containerEl.dataset.speed) || 1);
       const depthScale = calculateDepthScale(containerEl, legTop);
       containerEl.style.top = `${legTop}px`;
       containerEl.style.left = `${legLeft}px`;
