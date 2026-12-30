@@ -25,6 +25,7 @@ const stationDone = {
       "derek-station-worker",
       "derek-fears-blame",
       "derek-opened-barrier",
+      "head-to-victims-flat",
     ],
     openedInvestigationIds: ["great-portland-street"],
   },
