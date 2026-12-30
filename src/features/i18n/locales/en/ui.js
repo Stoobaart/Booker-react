@@ -61,7 +61,7 @@ export default {
     password: "Password",
     logIn: "Log in",
     wrongPassword: "The password is incorrect.",
-    noClue: "It wants a password. I don't know the first thing about him yet. No point guessing blind.",
+    noClue: "It wants a password. I don't know what he'd use yet. No point guessing blind.",
     history: "History",
     closeHistory: "Close history",
     close: "Close {name}",
