@@ -54,6 +54,16 @@ export const buildSaveData = (state, { containerEl, spriteEl } = {}) => {
   };
 };
 
+// The store's starting state from a save: each slice's own defaults under what was saved, which leaves out what isn't
+// saved (whether a chat or the board is open, say)
+export const preloadFromSave = (reducers, save) =>
+  save
+    ? Object.fromEntries(Object.entries(reducers).map(([key, reducer]) => [
+      key,
+      { ...reducer(undefined, { type: '@@booker/init' }), ...save[key] },
+    ]))
+    : undefined;
+
 export const loadGame = () => {
   try {
     const data = localStorage.getItem(SAVE_KEY);

@@ -188,6 +188,46 @@ test('the tutorial walks a new player through the platform and Derek until the g
   await expect(page).toHaveURL(/great-portland-street-exterior$/, { timeout: 15_000 });
 });
 
+// No window is open after a reload, so a save left in one picks up at the step that opens it, and goes on from there
+test('after a reload part-way through the notebook, a chat or the board, it asks for it open again, then carries on', async ({ page }) => {
+  test.setTimeout(120_000);
+  await seedSave(page, {
+    ...freshStationSave,
+    investigation: { discoveredNoteIds: ['newspaper-sacked-tube-worker'] },
+    tutorial: { doneStepId: 'notebook-page', skipped: false },
+  });
+  await page.goto('/great-portland-street');
+  await tipSays(page, 'Open his notebook');
+  await page.getByRole('button', { name: 'Notebook' }).click();
+  await next(page, 'Each case gets its own tab');
+  await tipSays(page, 'Close it for now');
+  await page.locator('.notebook__close').click();
+  await tipSays(page, 'Open it again any time');
+
+  const ticketHall = {
+    ...freshStationSave,
+    game: { ...freshStationSave.game, currentScene: 'great-portland-street-ticket-hall', storyProgress: { arrivedAtStation: true, triedBarrier: true } },
+    investigation: { discoveredNoteIds: ['newspaper-sacked-tube-worker', 'derek-station-worker', 'derek-fears-blame'] },
+    dialogue: { heardTalkOptions: { 'station-worker': ['barriers'] } },
+  };
+  await seedSave(page, { ...ticketHall, tutorial: { doneStepId: 'ask-barriers', skipped: false } });
+  await page.goto('/great-portland-street-ticket-hall');
+  await tipSays(page, 'Click Derek, then the mouth');
+  await talkToDerek(page);
+  await next(page, 'noted down too');
+  await tipSays(page, 'Say goodbye');
+  await say(page, 'goodbye');
+  await tipSays(page, 'Open your deductions board');
+
+  await page.getByRole('button', { name: 'Deductions' }).click();
+  await tipSays(page, 'Your notes wait here');
+  await page.reload();
+  await tipSays(page, 'Open your deductions board');
+  await page.getByRole('button', { name: 'Deductions' }).click();
+  await next(page, 'Your notes wait here');
+  await tipSays(page, 'Drag the sacked Tube worker');
+});
+
 test('skipping the tutorial asks first, and stays skipped after a reload', async ({ page }) => {
   await seedSave(page, freshStationSave);
   await page.goto('/great-portland-street');

@@ -32,6 +32,8 @@ const openBoard = { selector: BOARD_BUTTON, text: `${T}.openBoard` };
 // In order. A step's targets are tried in turn: the first whose `when` passes and that is on screen is highlighted.
 // `info` steps wait for Next; `action` ones for `doneWhen` (checked while it's the current step) or `doneOn` (a tutorial action).
 // `passedWhen` is a lasting fact that means the player is past this step, so a save made mid-way picks up after it.
+// `needs` is a window (notebook, chat, board) a step shows things in: while it's shut (none is open after a reload) the
+// step that opens it, `from`, is shown instead, and this one carries on once it's open.
 const tutorialSteps = [
   {
     id: "welcome",
@@ -76,12 +78,14 @@ const tutorialSteps = [
   },
   {
     id: "notebook-page",
+    needs: { open: isNotebookOpen, from: "note-toast" },
     scene: PLATFORM,
     kind: "info",
     targets: [{ selector: ".notebook__page", text: `${T}.notebook-page` }],
   },
   {
     id: "notebook-tabs",
+    needs: { open: isNotebookOpen, from: "note-toast" },
     scene: PLATFORM,
     kind: "info",
     targets: [{ selector: ".notebook__tabs", text: `${T}.notebook-tabs` }],
@@ -149,6 +153,7 @@ const tutorialSteps = [
   },
   {
     id: "talk-notes",
+    needs: { open: isChatOpen, from: "talk-derek" },
     scene: TICKET_HALL,
     kind: "info",
     holdsToast: true,
@@ -170,6 +175,7 @@ const tutorialSteps = [
   },
   {
     id: "board-sidebar",
+    needs: { open: isBoardOpen, from: "open-board" },
     scene: TICKET_HALL,
     kind: "info",
     targets: [{ selector: ".board-sidebar", text: `${T}.board-sidebar` }],
@@ -206,6 +212,7 @@ const tutorialSteps = [
   },
   {
     id: "post-it",
+    needs: { open: isBoardOpen, from: "open-board" },
     scene: TICKET_HALL,
     kind: "info",
     targets: [{
