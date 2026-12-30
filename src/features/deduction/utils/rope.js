@@ -12,8 +12,8 @@ export const createRope = (a, b, count = ROPE_POINTS) =>
     return { x, y, px: x, py: y };
   });
 
-// Always a little longer than the gap, so it sags
-export const slackLength = (a, b) => Math.hypot(b.x - a.x, b.y - a.y) * 1.01 + 6;
+// A touch shorter than the gap: its own weight stretches it into a shallow hang, near taut
+export const slackLength = (a, b) => Math.hypot(b.x - a.x, b.y - a.y) * 0.995;
 
 export const stepRope = (points, a, b, length, { gravity = 0.45, damping = 0.96, iterations = 16 } = {}) => {
   points.forEach((p) => {

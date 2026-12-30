@@ -29,6 +29,14 @@ describe('rope', () => {
     });
   });
 
+  it('hangs shallow, near taut, across a long gap', () => {
+    const a = { x: 0, y: 100 };
+    const b = { x: 500, y: 100 };
+    const rope = settle(createRope(a, b), a, b, slackLength(a, b));
+    expect(ropeMiddle(rope).y - 100).toBeGreaterThan(15);
+    expect(ropeMiddle(rope).y - 100).toBeLessThan(50);
+  });
+
   it('follows an anchor that moves', () => {
     const a = { x: 0, y: 0 };
     let b = { x: 100, y: 0 };
