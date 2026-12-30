@@ -402,6 +402,42 @@ test('the SOCO stands, photographs the body, moves spot every 20 seconds, and st
   await expect(page.locator('.camera-flash')).toHaveCount(0);
 });
 
+test("clicks on the family photo where the SOCO's head is over it go to the photo, even with Frank behind him", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, leftStationSave);
+  await page.goto('/victims-flat-living-room');
+
+  const soco = page.locator('.npc', { has: page.getByAltText('Scene of crime officer') });
+  const sprite = soco.getByAltText('Scene of crime officer');
+  // At his spot in front of the coffee table, his head is in front of the family photo
+  await expect.poll(() => soco.evaluate((el) => el.style.left), { timeout: 30_000 }).toBe('790px');
+  await expect(sprite).toHaveAttribute('data-animation', 'still', { timeout: 10_000 });
+
+  // By position, as a player clicks: Playwright won't click an element the SOCO's box lies over
+  const photo = page.locator('[data-hotspot="family-photograph"]');
+  const area = await photo.locator('.hotspot__area').boundingBox();
+  const middle = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+  await page.mouse.click(middle.x, middle.y);
+  // Looking at it puts Frank behind him, so the SOCO is drawn over Frank
+  await photo.locator('.inspect-icon').click();
+  await dismissSpeech(page);
+  await expect(soco).toHaveClass(/npc--over-player/);
+  await expect(sprite).toHaveAttribute('data-animation', 'still', { timeout: 10_000 });
+
+  expect(await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest('.npc')), middle)).toBe(true);
+  await page.mouse.click(middle.x, middle.y);
+  await expect(photo.locator('.inspect-icon')).toBeVisible();
+  await expect(soco.locator('.talk-icon')).toHaveCount(0);
+
+  // He can still be clicked anywhere else on him
+  await page.mouse.click(middle.x, middle.y);
+  await expect(photo.locator('.inspect-icon')).toHaveCount(0);
+  const frame = await soco.locator('.npc__sprite-frame').boundingBox();
+  await page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height * 0.85);
+  await expect(soco.locator('.talk-icon')).toBeVisible();
+});
+
 test("won round, the neighbour lets slip the son's name, which unlocks the laptop, and she'll say no more", async ({ page }) => {
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 1920, height: 980 });

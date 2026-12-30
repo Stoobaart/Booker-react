@@ -20,7 +20,7 @@ const victimsFlatLivingRoomNPCs = [
       { x: 22, y: 41, width: 4, height: 3 },
       { x: 31, y: 41, width: 8, height: 3 },
     ],
-    // 56x91 frames at 5.25x, a touch taller than Frank; drawn facing right
+    // 56x91 frames at 5.25x; drawn facing right
     spriteSheet: {
       columns: 14,
       rows: 3,
@@ -35,6 +35,9 @@ const victimsFlatLivingRoomNPCs = [
       lens: { x: 79, y: -404 },
     },
     position: { x: "1260px", y: "745px" },
+    // Frank's perspective for the room (its walk area, his scales), so further forward he's drawn bigger. At 765 his
+    // sheet is its own size, which makes him Frank's height wherever he stands (both are 86 sheet px tall)
+    depth: { top: 676, bottom: 972, scale: 1.34, backScale: 0.72, sizedAt: 765 },
     // Every 20 seconds moves to the other spot; a few seconds after getting there takes one or two photos
     patrol: {
       interval: 20000,

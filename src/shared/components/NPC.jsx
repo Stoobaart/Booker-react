@@ -9,6 +9,7 @@ import usePatrol from '../hooks/usePatrol';
 import usePhotoShoot from '../hooks/usePhotoShoot';
 import CameraFlash from './CameraFlash';
 import { isSpriteHit } from '../utils/spriteHitTest';
+import { depthScaleAt } from '../utils/pedestrianWalk';
 import { getFacingDirection } from '../../features/player/utils/playerMath';
 import usePlayerBehind from '../../features/player/hooks/usePlayerBehind';
 import { reportTutorialAction } from '../../features/tutorial/slices/tutorialSlice';
@@ -17,10 +18,14 @@ import talkSprite from '../../assets/images/objects/talk.png';
 import './NPC.scss';
 
 // lens: where the camera is, from the feet of a sprite drawn facing right
-const lensPosition = (feet, lens, facing) => ({
-  x: parseFloat(feet.x) + (facing === 'left' ? -lens.x : lens.x),
-  y: parseFloat(feet.y) + lens.y,
+const lensPosition = (feet, lens, facing, size = 1) => ({
+  x: parseFloat(feet.x) + (facing === 'left' ? -lens.x : lens.x) * size,
+  y: parseFloat(feet.y) + lens.y * size,
 });
+
+// depth: Frank's perspective for the scene ({ top, bottom, scale, backScale }) and sizedAt, the feet y at which the
+// sprite sheet is drawn its given size; nearer or further back, it's drawn bigger or smaller, as Frank is
+const sizeAt = (feetY, depth) => (depth ? depthScaleAt(feetY, depth) / depthScaleAt(depth.sizedAt, depth) : 1);
 
 const NPC = ({ npc, onInspect }) => {
   const t = useT();
@@ -43,15 +48,20 @@ const NPC = ({ npc, onInspect }) => {
   // position.y is the NPC's feet
   const feetY = parseFloat(position.y) * (position.y.endsWith('rem') ? 16 : 1);
   const playerBehind = usePlayerBehind(feetY);
+  const size = sizeAt(feetY, npc.depth);
 
   const interactive = npc.interactive !== false;
   // facing left, its frame is flipped
   const mirrored = patrol?.facing === 'left';
-  const isOnSprite = (e) => interactive && isSpriteHit(spriteRef.current, e.clientX, e.clientY, mirrored);
+  // A hotspot under the sprite wins: drawn over Frank, the NPC mustn't take clicks meant for what's behind them
+  const hotspotUnder = (e) =>
+    document.elementsFromPoint?.(e.clientX, e.clientY).find((el) => el.classList?.contains('hotspot__area'));
+  const isOnSprite = (e) =>
+    interactive && isSpriteHit(spriteRef.current, e.clientX, e.clientY, mirrored) && !hotspotUnder(e);
 
-  // Clicks on the sprite's transparent pixels go to whatever is underneath
+  // Clicks on the sprite's transparent pixels, or on a hotspot, go to whatever is underneath
   const passThrough = (e) => {
-    const below = document
+    const below = hotspotUnder(e) ?? document
       .elementsFromPoint(e.clientX, e.clientY)
       .find((el) => !e.currentTarget.contains(el));
     below?.dispatchEvent(
@@ -158,7 +168,12 @@ const NPC = ({ npc, onInspect }) => {
           <div className="npc__shadow">
             <div
               className="npc__sprite-frame"
-              style={{ width: spriteSheet.width, height: spriteSheet.height }}
+              // Sized, not scaled, so the pixels stay sharp; grows or shrinks as it walks, in step
+              style={{
+                width: size === 1 ? spriteSheet.width : `calc(${spriteSheet.width} * ${size})`,
+                height: size === 1 ? spriteSheet.height : `calc(${spriteSheet.height} * ${size})`,
+                transition: patrol?.walking ? `width ${patrol.legMs}ms linear, height ${patrol.legMs}ms linear` : 'none',
+              }}
             >
               {/* Keyed so the CSS animation restarts from frame 0 on each change */}
               <img
@@ -186,7 +201,7 @@ const NPC = ({ npc, onInspect }) => {
       {photo.subject && (
         <CameraFlash
           key={photo.shot}
-          from={lensPosition(position, spriteSheet.lens, patrol.facing)}
+          from={lensPosition(position, spriteSheet.lens, patrol.facing, size)}
           to={photo.subject}
           delay={spriteSheet.photograph.flashAt}
         />
