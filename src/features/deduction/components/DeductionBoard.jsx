@@ -24,6 +24,7 @@ import { clampToBoard, findFreeSpot, innerBox, isInside, toFraction, toLocal } f
 import BoardSidebar from './BoardSidebar';
 import BoardNode from './BoardNode';
 import BoardStrings, { MISS_MS } from './BoardStrings';
+import StringSpool from './StringSpool';
 import { useToggleSound } from '../../../shared/hooks/useToggleSound';
 import woodenDrawerSfx from '../../../assets/sfx/wooden-drawer.wav';
 import { useT } from '../../i18n/hooks/useLanguage';
@@ -364,9 +365,11 @@ const OpenBoard = () => {
                 dispatch(disconnectNodes({ boardId: board.id, connectionId: id }));
                 setSelectedString(null);
               }}
-              onSpoolPress={handleSpoolPress}
               labelFor={labelFor}
             />
+          </div>
+          <div className="deduction-board__ledge">
+            <StringSpool held={held !== null} onPress={handleSpoolPress} />
           </div>
         </div>
       </div>

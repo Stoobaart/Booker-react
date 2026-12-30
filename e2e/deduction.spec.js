@@ -211,6 +211,29 @@ test.describe('the deductions board', () => {
       await expect.poll(async () => Math.max(...(await endsOffPins(page)))).toBeLessThan(4);
     });
 
+    test('takes string off a spool on the ledge, over any card in the corner, whose loose end goes while held', async ({ page }) => {
+      const spool = page.getByRole('button', { name: 'Red string' });
+      const cork = await page.getByLabel('Great Portland St board').boundingBox();
+      const box = await spool.boundingBox();
+      expect(box.y).toBeLessThan(cork.y + cork.height);
+      expect(box.y + box.height).toBeGreaterThan(cork.y + cork.height);
+
+      // A card dropped in the corner goes under it
+      const inSpool = { x: box.x + box.width / 2, y: (box.y + cork.y + cork.height) / 2 };
+      await pinNote(page, 'Derek, the station worker', (inSpool.x - cork.x) / cork.width, (inSpool.y - cork.y) / cork.height);
+      const hit = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.string-spool'), inSpool);
+      expect(hit).toBe(true);
+      const art = spool.locator('img');
+      await expect(art).toHaveAttribute('src', /string-spool\./);
+
+      await spool.click();
+      await expect(spool).toHaveAttribute('aria-pressed', 'true');
+      await expect(art).toHaveAttribute('src', /string-spool-held/);
+      await spool.click();
+      await expect(spool).toHaveAttribute('aria-pressed', 'false');
+      await expect(art).toHaveAttribute('src', /string-spool\./);
+    });
+
     test('lets go of a string tied to one card when the cork is clicked', async ({ page }) => {
       const derek = await pinNote(page, 'Derek, the station worker', 0.25, 0.4);
       const paper = await pinNote(page, 'Sacked Tube worker', 0.7, 0.6);
@@ -372,7 +395,7 @@ test.describe('the deductions board', () => {
     const paper = await pin('Sacked Tube worker', 0.3, 0.3);
     const derek = await pin('Derek, the station worker', 0.5, 0.3);
     // Where the first post-it would go, under the middle of their string
-    const blame = await pin('The station worker is afraid to open the barriers manually', 0.4, 0.5);
+    const blame = await pin('The station worker is afraid to open the barriers manually', 0.4, 0.6);
     const tie = async (a, b) => {
       await page.getByRole('button', { name: 'Red string' }).click();
       await a.click();

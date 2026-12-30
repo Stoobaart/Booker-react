@@ -107,6 +107,8 @@ $cork-light: #cf9d68;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    // Everything pinned stays under the ledge and its spool, even while dragged
+    isolation: isolate;
     background-color: $cork;
     background-image:
       radial-gradient($cork-dark 0.0625em, transparent 0.0938em),
@@ -122,6 +124,19 @@ $cork-light: #cf9d68;
       0 0 0 0.375em $frame-light,
       0 0 0 0.5625em $ink,
       0.75em 0.75em 0 0.5625em rgba(0, 0, 0, 0.45);
+  }
+
+  // A wooden ledge along the bottom of the frame, standing out from it, where the spool sits
+  &__ledge {
+    position: relative;
+    z-index: 4;
+    flex: none;
+    // Its top, seen from above, then its front
+    height: 2em;
+    margin: 0.5625em -0.75em 0;
+    background: linear-gradient($frame-light 0 1em, $ink 1em 1.1875em, $frame 1.1875em);
+    border: 0.1875em solid $ink;
+    box-shadow: 0.75em 0.5em 0 rgba(0, 0, 0, 0.45);
   }
 
   &__label {

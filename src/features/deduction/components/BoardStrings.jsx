@@ -1,15 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { createRope, nudgeRope, ropeMiddle, ropePath, slackLength, stepRope } from '../utils/rope';
+import { createRope, ropeMiddle, ropePath, slackLength, stepRope } from '../utils/rope';
 import { useT } from '../../i18n/hooks/useLanguage';
 import './BoardStrings.scss';
 
-// Hanging from the nail, in em: offset from it and length
-const HANGING = [
-  { dx: -0.25, length: 5 },
-  { dx: 0, length: 6.25 },
-  { dx: 0.25, length: 5.5 },
-];
-const NAIL = { x: 2.5, y: 2.25 };
 const HELD_LENGTH = 4;
 
 // How long the X over a string that made nothing takes to grow and fade
@@ -47,7 +40,7 @@ const PinHead = ({ pinRef }) => (
 // held: null when not holding a string, else { from } with from null until it's tied to a node.
 // branches: strings that can't be cut, each from a node's pin to the middle of a connection ({ id, nodeId, parentId }).
 // miss: { connectionId, n } while a string just tied that made nothing shows its X; n restarts it.
-const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId, miss, onSelect, onCut, onSpoolPress, labelFor }) => {
+const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId, miss, onSelect, onCut, labelFor }) => {
   const t = useT();
   const svgRef = useRef(null);
   const cutRef = useRef(null);
@@ -61,7 +54,6 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
     elements.current.set(id, parts);
   };
 
-  const hangingCount = held ? HANGING.length - 1 : HANGING.length;
   const heldId = held && `held:${held.from}`;
 
   useEffect(() => {
@@ -86,10 +78,6 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
       branches.forEach((branch) => {
         const a = pinOf(branch.nodeId);
         if (a) list.push({ id: branch.id, a, parentId: branch.parentId });
-      });
-      HANGING.slice(0, hangingCount).forEach((h, i) => {
-        const a = { x: (NAIL.x + h.dx) * em, y: NAIL.y * em };
-        list.push({ id: `hang:${i}`, a, b: null, length: h.length * em });
       });
       if (held) {
         const pointer = pointerRef.current;
@@ -137,13 +125,7 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [connections, branches, held, heldId, hangingCount, pointerRef, selectedId, miss]);
-
-  const handleSpool = (e) => {
-    e.stopPropagation();
-    ropes.current.forEach((points, id) => id.startsWith('hang:') && nudgeRope(points, 3));
-    onSpoolPress(e);
-  };
+  }, [connections, branches, held, heldId, pointerRef, selectedId, miss]);
 
   const rope = (id, { hit = false, className = '' } = {}) => (
     <g key={id} className={`board-strings__rope ${className}`} data-connection-id={hit ? id : undefined}>
@@ -167,14 +149,7 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
 
   return (
     <>
-      <button
-        className="board-strings__spool"
-        aria-label={t("ui.board.redString")}
-        aria-pressed={Boolean(held)}
-        onPointerDown={handleSpool}
-      />
       <svg ref={svgRef} className={`board-strings${held ? ' board-strings--holding' : ''}`} aria-hidden="true">
-        {HANGING.slice(0, hangingCount).map((_, i) => rope(`hang:${i}`, { className: 'board-strings__rope--hanging' }))}
         {connections.map((c) => (
           <g key={c.id}>
             {rope(c.id, { hit: true, className: c.id === selectedId ? 'board-strings__rope--selected' : '' })}
@@ -197,9 +172,6 @@ const BoardStrings = ({ connections, branches = [], held, pointerRef, selectedId
             {held.from && <PinHead pinRef={register(heldId, 'pinA')} />}
           </g>
         )}
-        <svg className="board-strings__nail" x={`${NAIL.x}em`} y={`${NAIL.y}em`} overflow="visible">
-          <PinHead />
-        </svg>
       </svg>
       {missed && <MissCross key={miss.n} crossRef={missRef} />}
       {selected && (
