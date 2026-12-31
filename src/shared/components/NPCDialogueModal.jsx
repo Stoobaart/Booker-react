@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import useTypewriter from '../hooks/useTypewriter';
+import useNpcName from '../hooks/useNpcName';
 import { useT } from '../../features/i18n/hooks/useLanguage';
 import {
   adjustStanding,
@@ -11,7 +12,7 @@ import {
   selectHeardTalkOptions,
   selectStanding,
 } from '../../features/dialogue/slices/dialogueSlice';
-import { discoverNote, selectHasDiscoveredNote } from '../../features/investigation/slices/investigationSlice';
+import { discoverNote } from '../../features/investigation/slices/investigationSlice';
 import { setStoryProgress } from '../../features/game/slices/gameSlice';
 import {
   NO_STANDING,
@@ -41,7 +42,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
   const t = useT();
   const heard = useSelector((state) => selectHeardTalkOptions(state, npc.id)) ?? NO_IDS;
   const standing = useSelector((state) => selectStanding(state, npc.id)) ?? NO_STANDING;
-  const knowsName = useSelector((state) => !npc.nameNoteId || selectHasDiscoveredNote(state, npc.nameNoteId));
+  const name = useNpcName(npc);
   const storyProgress = useSelector((state) => state.game.storyProgress);
   const madeDeductionIds = useSelector((state) => state.deduction?.madeDeductionIds);
   const discoveredNoteIds = useSelector((state) => state.investigation?.discoveredNoteIds);
@@ -133,7 +134,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
             eyes={npc.portraitEyes}
             action={npc.portraitAction}
             talking={speaking('npc') && isTyping}
-            alt={t(npc.name)}
+            alt={name}
           />
         </div>
       )}
@@ -156,7 +157,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
         {(!talk || talk.choosing) && (
           <div className="npc-dialogue" onClick={(e) => e.stopPropagation()}>
             <div className="npc-dialogue__header">
-              <span className="npc-dialogue__name">{t(knowsName ? npc.name : npc.unknownName)}</span>
+              <span className="npc-dialogue__name">{name}</span>
               <button className="npc-dialogue__close" onClick={onClose}>
                 ✕
               </button>

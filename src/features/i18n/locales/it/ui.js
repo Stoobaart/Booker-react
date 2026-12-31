@@ -19,6 +19,7 @@ export default {
   interaction: {
     inspect: "Esamina: {name}",
     pickUp: "Raccogli: {name}",
+    talk: "Parla: {name}",
   },
   notebook: {
     empty: "Ancora nessun appunto",
