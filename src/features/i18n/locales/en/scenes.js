@@ -96,7 +96,7 @@ export default {
       name: "The tablets",
       lines: [
         "Tablets. {loose} loose on the table, little white ones.",
-        "Same as the {inBottle} left in that pill bottle. {remaining}, all told.",
+        "Same as in that bottle by his hand: {inBottle} left in there. {remaining}, all told.",
       ],
     },
     "id-card": {

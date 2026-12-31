@@ -36,8 +36,8 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 - [x] Accessible labels on NPC talk and inspect buttons (Maureen, the SOCO, the constable); hotspot buttons have them.
 - [x] Consistent post-it wording: "He worked at Halden Group as a night guard." is a full sentence among two- or three-word post-its.
 - [x] Note text should match what Frank says: the savings note says "he'd just opened" it, the bills note mentions the electric being cut off; Frank says neither.
-- [ ] Check why "Broken ticket barriers" never appears in the board's sidebar.
-- [ ] The pill count line mentions the bottle before it's been inspected.
+- [x] Check why "Broken ticket barriers" never appears in the board's sidebar.
+- [x] The pill count line mentions the bottle before it's been inspected.
 - [x] Hide the HUD while the chat options box is open (it overlapped Derek's portrait).
 - [ ] Sharpen the ticket hall background to match the other scenes.
 - [ ] Match the intro figure's coat (brown) to Frank's in-game jacket (blue).
@@ -46,6 +46,6 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 ## Narrative
 
 - [ ] PC Bartlet lets Frank straight in; give him a line at the tape.
-- [ ] "He worked at Halden Group as a night guard." restates the work pass. Make it an inference, e.g. "Did he have inside access?"
+- [x] "He worked at Halden Group as a night guard." restates the work pass. Make it an inference, e.g. "Did he have inside access?" *Decided against: shortened to "Night guard at Halden" (#98).*
 - [ ] "Culpable neighbour?" is harsh for a character painted as grieving and well-meaning, unless the suspicion pays off later.
 - [ ] Tutorial step 26 spells out Derek's motive, teaching players the board hands them answers. Let them reach it themselves.
