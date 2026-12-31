@@ -1,4 +1,4 @@
-import { test, expect, seedSave, barrierReleasedSave, dismissSpeech } from './fixtures';
+import { test, expect, seedSave, arrivedAtStationSave, barrierReleasedSave, dismissSpeech } from './fixtures';
 
 // Already been outside, so Frank doesn't stop to talk on the way out of the station
 const leftStationSave = {
@@ -23,6 +23,25 @@ test('the HUD buttons go while Frank is talking, and come back after', async ({ 
   }
 
   await dismissSpeech(page);
+  await expect(notebook).toBeVisible();
+});
+
+test("the HUD buttons stay away the whole time a chat is open, its options box included", async ({ page }) => {
+  await seedSave(page, arrivedAtStationSave);
+  await page.goto('/great-portland-street-ticket-hall');
+  const notebook = page.getByRole('button', { name: 'Notebook' });
+  await expect(notebook).toBeVisible();
+
+  await page.locator('[data-id="station-worker"]').click();
+  await page.getByRole('button', { name: 'Talk to Station worker' }).click();
+  await expect(page.locator('.npc-dialogue')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.npc-dialogue-portraits__speech')).toHaveCount(0);
+  for (const name of ['Notebook', 'Inventory', 'Deductions', 'Full screen']) {
+    await expect(page.getByRole('button', { name })).toBeHidden();
+  }
+
+  await page.locator('.npc-dialogue__close').click();
+  await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
   await expect(notebook).toBeVisible();
 });
 

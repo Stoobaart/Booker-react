@@ -38,7 +38,7 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 - [x] Note text should match what Frank says: the savings note says "he'd just opened" it, the bills note mentions the electric being cut off; Frank says neither.
 - [ ] Check why "Broken ticket barriers" never appears in the board's sidebar.
 - [ ] The pill count line mentions the bottle before it's been inspected.
-- [ ] Hide the HUD while the chat options box is open (it overlapped Derek's portrait).
+- [x] Hide the HUD while the chat options box is open (it overlapped Derek's portrait).
 - [ ] Sharpen the ticket hall background to match the other scenes.
 - [ ] Match the intro figure's coat (brown) to Frank's in-game jacket (blue).
 - [ ] Rename the deduction id `innocent-neighbour`; its post-it reads "Culpable neighbour?".
