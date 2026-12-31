@@ -43,6 +43,26 @@ export default {
     title: "I sonniferi della vicina",
     text: "I sonniferi erano di {neighbourName}. {victimFirstName} non riusciva a dormire, così lei gli ha dato il flacone intero, mai aperto, pensando che ne avrebbe presa una ogni tanto.",
   },
+  "flat-kitchen-neighbours-key": {
+    title: "La chiave della vicina",
+    text: "{neighbourName}, dirimpettaia di pianerottolo, era una buona amica di {victimFirstName}: un tè una o due volte a settimana. Lui le aveva dato una chiave di scorta.",
+  },
+  "flat-kitchen-found-him": {
+    title: "L'ha trovato lei",
+    text: "Da un paio di giorni non lo sentiva più, così {neighbourFirstName} è entrata con la chiave. Lui era accasciato sul divano. Non si è avvicinata e ha chiamato la polizia. L'ultima volta che l'aveva visto, davanti a un tè, le era sembrato quello di sempre.",
+  },
+  "flat-kitchen-on-edge": {
+    title: "Nervoso",
+    text: "Nelle ultime settimane {victimFirstName} era nervoso. Quando la vicina gliel'ha chiesto, ha detto che non era niente.",
+  },
+  "flat-kitchen-on-edge-over-work": {
+    title: "Nervoso, per il lavoro",
+    text: "Da settimane {victimFirstName} era nervoso: agitato, con la testa altrove, si interrompeva a metà frase per guardare la porta. Quando lei gliel'ha chiesto chiaro e tondo, ci ha riso sopra e ha detto che era il lavoro.",
+  },
+  "flat-kitchen-nights-in-the-city": {
+    title: "Turni di notte nella City",
+    text: "Secondo la vicina faceva la guardia di sicurezza di notte, da qualche parte nella City: \"uno di quei posti dove girano i soldi\". Non ha mai detto quale.",
+  },
   "flat-kitchen-son-sam": {
     title: "Suo figlio, {son}",
     text: "Sconvolta per la storia delle pillole, la vicina si è lasciata sfuggire il nome del figlio: {son}. Si è chiusa a riccio nell'istante stesso in cui si è sentita dirlo.",

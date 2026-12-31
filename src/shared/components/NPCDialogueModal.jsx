@@ -90,7 +90,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
       setTalk({ ...talk, step: talk.step + 1 });
     } else {
       const { root, beat } = talk;
-      if (beat.noteId) dispatch(discoverNote(beat.noteId));
+      [].concat(beat.noteId ?? [], beat.noteIds ?? []).forEach((id) => dispatch(discoverNote(id)));
       [].concat(beat.setsStoryFlag ?? []).forEach((flag) => dispatch(setStoryProgress(flag)));
       if (beat.then) {
         setTalk(beatTalk(root, beat.then, standing));
