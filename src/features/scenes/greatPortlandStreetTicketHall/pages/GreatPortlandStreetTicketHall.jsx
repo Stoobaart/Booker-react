@@ -78,9 +78,6 @@ function GreatPortlandStreetTicketHall() {
           }
           direction={fromExterior ? "down" : "up"}
         />
-        {occluders.map((occluder) => (
-          <Occluder key={occluder.id} {...occluder} />
-        ))}
         {showTalkOverlay && (
           <TalkOverlay
             portrait={portrait}
@@ -96,6 +93,10 @@ function GreatPortlandStreetTicketHall() {
             npc={npc}
             onInspect={npc.inspectLines && (() => inspect({ lines: npc.inspectLines, noteId: npc.inspectNoteId }))}
           />
+        ))}
+        {/* after the NPCs, so the right pillar covers Derek */}
+        {occluders.map((occluder) => (
+          <Occluder key={occluder.id} {...occluder} />
         ))}
         {showReleasedLines && (
           <NPCDialogueModal
@@ -113,6 +114,7 @@ function GreatPortlandStreetTicketHall() {
           description="Go through the ticket barriers to Great Portland Street"
           position={{ x: "50rem", y: "17rem" }}
           size={{ width: "13.5rem", height: "18rem" }}
+          walkTo={{ x: "930px", y: "640px" }}
           to="/great-portland-street-exterior"
           onBlocked={barrierReleased ? undefined : () => {
             dispatch(setStoryProgress("triedBarrier"));
@@ -127,6 +129,8 @@ function GreatPortlandStreetTicketHall() {
             description="Head back down to the platform"
             position={exit.position}
             size={exit.size}
+            zIndex={2}
+            walkToClick={exit.walkToClick}
             to="/great-portland-street"
           />
         ))}

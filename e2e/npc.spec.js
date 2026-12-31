@@ -264,7 +264,7 @@ test('talking Derek round for Clive opens the gate, he asks Frank to keep quiet,
   await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
   await expect(page.locator('.npc-dialogue-portraits')).toHaveCount(0);
   await expect(gate).toHaveClass(/ticket-gate--opening/);
-  await expect(gate).toHaveCSS('background-position-x', '-520px');
+  await expect(gate).toHaveCSS('background-position-x', '-660px');
   expect(await page.evaluate(() => window.__gateSounds)).toEqual([{ className: 'ticket-gate ticket-gate--opening', x: '0px' }]);
   await expect(speech(page, 'npc')).toHaveText("Let's just keep this between us.");
   await expect(page.locator('.npc-dialogue')).toHaveCount(0);
@@ -290,7 +290,7 @@ test('Derek stands by the ticket gates showing one animated sprite frame', async
   const box = await frame.boundingBox();
   expect(box.width).toBeCloseTo(270, 0);
   expect(box.height).toBeCloseTo(488, 0);
-  expect(box.x + box.width / 2).toBeCloseTo(1095, 0);
+  expect(box.x + box.width / 2).toBeCloseTo(1140, 0);
   expect(box.y + box.height).toBeCloseTo(672, 0);
 
   const sprite = derek(page).locator('.npc__sprite');
@@ -324,8 +324,8 @@ test('Frank walks behind Derek when he stands further back than him', async ({ p
   const npc = derek(page);
   await expect(npc).not.toHaveClass(/npc--over-player/);
 
-  // Behind Derek's footprint (y 615-690)
-  await page.mouse.click(1200, 600);
+  // Between the gates and the right pillar, behind Derek's feet (y 672)
+  await page.mouse.click(1200, 655);
   await expect(npc).toHaveClass(/npc--over-player/, { timeout: 15_000 });
   await expect(npc).toHaveCSS('z-index', '4');
 
@@ -344,7 +344,7 @@ test('Frank walks round Derek rather than through him', async ({ page }) => {
   await page.mouse.click(950, 680);
   await expect.poll(async () => (await feet())[0], { timeout: 15_000 }).toBeCloseTo(950, -1);
 
-  // Straight across would cross Derek's footprint (x 1050-1140, y 615-690)
+  // Straight across would cross Derek's footprint (x 1095-1185, y 615-690)
   await page.mouse.click(1250, 680);
   const seen = [];
   for (let i = 0; i < 120; i++) {
@@ -353,7 +353,7 @@ test('Frank walks round Derek rather than through him', async ({ page }) => {
     await page.waitForTimeout(50);
   }
   expect(seen.at(-1)[0]).toBeCloseTo(1250, -1);
-  const through = seen.filter(([x, y]) => x > 1050 && x < 1140 && y > 615 && y < 690);
+  const through = seen.filter(([x, y]) => x > 1095 && x < 1185 && y > 615 && y < 690);
   expect(through).toEqual([]);
 });
 
