@@ -30,7 +30,7 @@ describe('Notebook', () => {
     const page = screen.getByRole('tabpanel');
     expect([...page.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Hallway', 'Kitchen']);
     expect(screen.getByText('Upcoming family commitments')).toBeInTheDocument();
-    expect(screen.getByText(/none of it opened/)).toBeInTheDocument();
+    expect(screen.getByText(/two of them final demands in red/)).toBeInTheDocument();
   });
 
   it("opens on the tab for the scene Frank is in, and switches tabs", async () => {

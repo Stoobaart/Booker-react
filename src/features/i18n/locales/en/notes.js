@@ -2,11 +2,11 @@
 export default {
   "flat-hallway-bills": {
     title: "Unpaid bills",
-    text: "A week of post on the hall table, none of it opened: overdue bills, two of them final demands in red, one threatening to cut off the electric.",
+    text: "A week's post on the hall table: overdue bills, two of them final demands in red. He couldn't pay the electric.",
   },
   "flat-hallway-savings-account": {
     title: "A child's savings account",
-    text: "A building society letter confirming a child's savings account he'd just opened, passbook and all. Money put by for a kid, while his own bills went unpaid.",
+    text: "A building society letter about a child's savings account, passbook and all. He kept paying into it while he couldn't pay the electric.",
   },
   "flat-living-room-prescription": {
     title: "The prescription",

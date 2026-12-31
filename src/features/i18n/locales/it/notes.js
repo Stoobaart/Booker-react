@@ -1,11 +1,11 @@
 export default {
   "flat-hallway-bills": {
     title: "Bollette non pagate",
-    text: "Una settimana di posta sul tavolino dell'ingresso, tutta ancora chiusa: bollette scadute, due delle quali ultimi solleciti in rosso, e una che minaccia di staccare la luce.",
+    text: "La posta di una settimana sul tavolino dell'ingresso: bollette scadute, due delle quali ultimi solleciti in rosso. Non riusciva a pagare la luce.",
   },
   "flat-hallway-savings-account": {
     title: "Un conto di risparmio per un bambino",
-    text: "Una lettera della cassa di risparmio che conferma un conto per un bambino, aperto da poco, con tanto di libretto. Soldi messi da parte per un ragazzino, mentre le sue bollette restavano da pagare.",
+    text: "Una lettera della cassa di risparmio su un conto per un bambino, con tanto di libretto. Continuava a versarci soldi mentre non riusciva a pagare la luce.",
   },
   "flat-living-room-prescription": {
     title: "La ricetta",

@@ -35,7 +35,7 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 - [x] Derek's punctuation: "Barriers are on the blink, mate", "Upstanding bloke, he was", "Let's just keep this between us."
 - [x] Accessible labels on NPC talk and inspect buttons (Maureen, the SOCO, the constable); hotspot buttons have them.
 - [ ] Consistent post-it wording: "He worked at Halden Group as a night guard." is a full sentence among two- or three-word post-its.
-- [ ] Note text should match what Frank says: the savings note says "he'd just opened" it, the bills note mentions the electric being cut off; Frank says neither.
+- [x] Note text should match what Frank says: the savings note says "he'd just opened" it, the bills note mentions the electric being cut off; Frank says neither.
 - [ ] Check why "Broken ticket barriers" never appears in the board's sidebar.
 - [ ] The pill count line mentions the bottle before it's been inspected.
 - [ ] Hide the HUD while the chat options box is open (it overlapped Derek's portrait).
