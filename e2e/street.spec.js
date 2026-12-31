@@ -554,7 +554,11 @@ test("won round, the neighbour lets slip the son's name, which unlocks the lapto
   expect(said).toContain('Sam?');
   await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
   const save = await readSave(page);
-  expect(save.investigation.discoveredNoteIds).toEqual(expect.arrayContaining(['flat-kitchen-neighbours-pills', 'flat-kitchen-son-sam']));
+  expect(save.investigation.discoveredNoteIds).toEqual(expect.arrayContaining([
+    'flat-kitchen-neighbours-key', 'flat-kitchen-found-him', 'flat-kitchen-on-edge-over-work', 'flat-kitchen-nights-in-the-city',
+    'flat-kitchen-neighbours-pills', 'flat-kitchen-son-sam',
+  ]));
+  expect(save.investigation.discoveredNoteIds).not.toContain('flat-kitchen-on-edge');
   expect(save.game.storyProgress).toMatchObject({ neighbourShownBottle: true, samNameRevealed: true, neighbourClosedUp: true });
 
   // she won't talk any more
@@ -617,6 +621,8 @@ test("pressed too hard, the neighbour shuts down without naming the son, for goo
   await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
   const save = await readSave(page);
   expect(save.investigation.discoveredNoteIds).not.toContain('flat-kitchen-son-sam');
+  expect(save.investigation.discoveredNoteIds).toEqual(expect.arrayContaining(['flat-kitchen-neighbours-key', 'flat-kitchen-on-edge']));
+  expect(save.investigation.discoveredNoteIds).not.toContain('flat-kitchen-on-edge-over-work');
   expect(save.game.storyProgress.neighbourClosedUp).toBe(true);
   expect(save.game.storyProgress.samNameRevealed).toBeFalsy();
 

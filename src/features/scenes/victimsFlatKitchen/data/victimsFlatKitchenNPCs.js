@@ -72,6 +72,7 @@ const victimsFlatKitchenNPCs = [
           { speaker: "npc", text: `${K}.account.6` },
           { speaker: "npc", text: `${K}.account.7` },
         ],
+        noteIds: ["flat-kitchen-neighbours-key", "flat-kitchen-found-him"],
       },
       {
         id: "their-friendship",
@@ -88,21 +89,25 @@ const victimsFlatKitchenNPCs = [
         id: "recent-behaviour",
         line: `${K}.recent-behaviour.line`,
         approaches: approaches("recent-behaviour"),
+        // She says more to someone she's warmed to, and the note says what she said
         then: {
-          lines: [
-            { speaker: "npc", text: `${K}.recent-behaviour.then.onEdge` },
-            // She says more to someone she's warmed to
+          outcomes: [
             {
-              speaker: "npc",
-              text: `${K}.recent-behaviour.then.jumpy`,
               when: { minRapport: 1, maxDefensiveness: 1 },
+              lines: [
+                { speaker: "npc", text: `${K}.recent-behaviour.then.onEdge` },
+                { speaker: "npc", text: `${K}.recent-behaviour.then.jumpy` },
+                { speaker: "npc", text: `${K}.recent-behaviour.then.askedStraight` },
+              ],
+              noteId: "flat-kitchen-on-edge-over-work",
             },
             {
-              speaker: "npc",
-              text: `${K}.recent-behaviour.then.askedStraight`,
-              when: { minRapport: 1, maxDefensiveness: 1 },
+              lines: [
+                { speaker: "npc", text: `${K}.recent-behaviour.then.onEdge` },
+                { speaker: "npc", text: `${K}.recent-behaviour.then.askedBriefly` },
+              ],
+              noteId: "flat-kitchen-on-edge",
             },
-            { speaker: "npc", text: `${K}.recent-behaviour.then.askedBriefly`, unless: { minRapport: 1, maxDefensiveness: 1 } },
           ],
         },
       },
@@ -115,6 +120,7 @@ const victimsFlatKitchenNPCs = [
             { speaker: "npc", text: `${K}.work.then.0` },
             { speaker: "npc", text: `${K}.work.then.1` },
           ],
+          noteId: "flat-kitchen-nights-in-the-city",
         },
       },
       {

@@ -26,8 +26,8 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 - [x] **String spool:** make it recognisable, and move it off the top-left note slot.
 - [x] **Laptop browser:** the search box looks typeable but isn't; history entries can't be clicked; back and forward do nothing; Escape doesn't close the laptop.
 - [x] **Locked laptop line:** "I don't know the first thing about him" doesn't fit once you know his name, job and family. Try "I don't know what he'd use as a password".
-- [ ] **Board close X** sits on top of the evidence-box icon.
-- [ ] **Maureen's account as notes:** her key, finding the body, him being on edge, his night-guard job. Only the pills and Sam become notes.
+- [x] **Board close X** sits on top of the evidence-box icon. *Not a bug: the overlay blocks the HUD while the board is open; a stray second click after closing reaches the icon under the X, as in most apps.*
+- [x] **Maureen's account as notes:** her key, finding the body, him being on edge, his night-guard job. Only the pills and Sam become notes.
 
 ## P3: polish
 

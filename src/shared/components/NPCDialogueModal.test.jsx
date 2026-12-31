@@ -197,6 +197,18 @@ describe('NPCDialogueModal', () => {
     expect(notes()).toEqual(['derek-fears-blame']);
   });
 
+  it('notes each of an option\'s noteIds, in order, once it has played to the end', async () => {
+    const noting = { ...npc, talkOptions: [{ id: 'who', line: 'Who?', replies: ['Me.'], noteIds: ['derek-station-worker', 'derek-fears-blame'] }] };
+    const { store } = renderWithProviders(<NPCDialogueModal npc={noting} onClose={() => {}} />);
+    await userEvent.click(option('Who?'));
+    await typeOut();
+    await userEvent.click(overlay());
+    await typeOut();
+    await userEvent.click(overlay());
+    expect(store.getState().investigation.discoveredNoteIds).toEqual(['derek-station-worker', 'derek-fears-blame']);
+    expect(store.getState().investigation.newNoteIds).toEqual(['derek-station-worker', 'derek-fears-blame']);
+  });
+
   it('sets an option\'s setsStoryFlag once it has played to the end', async () => {
     const releasing = { ...npc, talkOptions: [{ id: 'clive', line: 'For Clive?', replies: ['Go on.'], setsStoryFlag: 'barrierReleased', ends: true }] };
     const { store } = renderWithProviders(<NPCDialogueModal npc={releasing} onClose={() => {}} />);

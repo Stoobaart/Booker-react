@@ -44,6 +44,26 @@ export default {
     title: "The neighbour's pills",
     text: "The sleeping pills were {neighbourName}'s. {victimFirstName} couldn't sleep, so she gave him the whole bottle, unopened, thinking he'd take one now and then.",
   },
+  "flat-kitchen-neighbours-key": {
+    title: "The neighbour's key",
+    text: "{neighbourName}, across the landing, was a good friend of {victimFirstName}'s: tea once or twice a week. He'd given her a spare key.",
+  },
+  "flat-kitchen-found-him": {
+    title: "She found him",
+    text: "Not a peep from him for a couple of days, so {neighbourFirstName} let herself in. He was slumped on the sofa. She didn't go near him and rang the police. The last time she saw him, over tea, he'd seemed his usual self.",
+  },
+  "flat-kitchen-on-edge": {
+    title: "On edge",
+    text: "{victimFirstName} had been on edge for the last few weeks. When the neighbour asked, he said it was nothing.",
+  },
+  "flat-kitchen-on-edge-over-work": {
+    title: "On edge, over work",
+    text: "{victimFirstName} had been on edge for weeks: jumpy, miles away, stopping mid-sentence to look at the door. Asked straight out, he laughed it off and said it was work.",
+  },
+  "flat-kitchen-nights-in-the-city": {
+    title: "Nights in the City",
+    text: "The neighbour says he was a security guard on nights, somewhere in the City: \"one of the money places\". He never said which.",
+  },
   "flat-kitchen-son-sam": {
     title: "His son, {son}",
     text: "Upset over the pills, the neighbour let slip his son's name: {son}. She shut down the moment she heard herself say it.",
