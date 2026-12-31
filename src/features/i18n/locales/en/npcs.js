@@ -142,5 +142,9 @@ export default {
   constable: {
     name: "Police constable",
     inspect: ["PC Bartlet, he's close to retirement."],
+    script: [
+      "Evening, Bartlet.",
+      "Frank! Thought they might send you. Go on up, the SOCO's already inside.",
+    ],
   },
 };

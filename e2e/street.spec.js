@@ -183,7 +183,11 @@ test("the victim's door leads into the flat's hallway, and back out again", asyn
   await page.setViewportSize({ width: 1920, height: 980 });
   await seedSave(page, {
     ...leftStationSave,
-    game: { ...leftStationSave.game, currentScene: 'residential-street', playerPosition: { x: '1100px', y: '180px' }, playerDirection: 'left' },
+    game: {
+      ...leftStationSave.game,
+      storyProgress: { ...leftStationSave.game.storyProgress, greetedBartlet: true },
+      currentScene: 'residential-street', playerPosition: { x: '1100px', y: '180px' }, playerDirection: 'left',
+    },
   });
   await page.goto('/residential-street');
 
@@ -196,6 +200,26 @@ test("the victim's door leads into the flat's hallway, and back out again", asyn
   await expect(page).toHaveURL(/\/residential-street$/, { timeout: 15_000 });
   await expect(page.locator('#player-container')).toHaveCSS('left', '577px');
   await expect(page.locator('#player-sprite')).toHaveClass(/down/);
+});
+
+test('the first time Frank makes for the flat, he and the constable say hello, then he goes in', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await seedSave(page, {
+    ...leftStationSave,
+    game: { ...leftStationSave.game, currentScene: 'residential-street', playerPosition: { x: '1100px', y: '180px' }, playerDirection: 'left' },
+  });
+  await page.goto('/residential-street');
+
+  await page.locator('#to-victims-flat').click();
+  const speech = (who) => page.locator(`.npc-dialogue-portraits__speech--${who}`);
+  for (const [who, line] of [['frank', 'Evening, Bartlet.'], ['npc', "Frank! Thought they might send you. Go on up, the SOCO's already inside."]]) {
+    await expect(speech(who).locator('.npc-dialogue-portraits__untyped')).toHaveText('', { timeout: 15_000 });
+    await expect(speech(who)).toHaveText(line);
+    await expect(page).toHaveURL(/\/residential-street$/);
+    await page.locator('.npc-dialogue-overlay').click();
+  }
+  await expect(page).toHaveURL(/\/victims-flat-hallway$/, { timeout: 15_000 });
+  expect((await readSave(page)).game.storyProgress.greetedBartlet).toBe(true);
 });
 
 test("the hall's second door leads into the living room, and back", async ({ page }) => {
@@ -702,7 +726,7 @@ test('by the flat, Frank has something to say about the cash machine, the boarde
   }
 });
 
-test('Frank only inspects the constable, and won\'t go down the alley at the far end', async ({ page }) => {
+test('the constable greets Frank, can be inspected, and Frank won\'t go down the alley at the far end', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 980 });
   await seedSave(page, leftStationSave);
   await page.goto('/victims-flat-hallway');
@@ -710,9 +734,19 @@ test('Frank only inspects the constable, and won\'t go down the alley at the far
   await expect(page).toHaveURL(/\/residential-street$/, { timeout: 15_000 });
   const overlay = page.locator('.talk-overlay');
 
-  await page.locator('[data-id="constable"] .npc__sprite').click({ position: { x: 100, y: 200 } });
-  await expect(page.locator('[data-id="constable"] .talk-icon')).toHaveCount(0);
-  await page.locator('[data-id="constable"] .inspect-icon').click();
+  const constable = page.locator('[data-id="constable"]');
+  await constable.locator('.npc__sprite').click({ position: { x: 100, y: 200 } });
+  await constable.locator('.talk-icon').click();
+  const speech = (who) => page.locator(`.npc-dialogue-portraits__speech--${who}`);
+  for (const [who, line] of [['frank', 'Evening, Bartlet.'], ['npc', "Frank! Thought they might send you. Go on up, the SOCO's already inside."]]) {
+    await expect(speech(who).locator('.npc-dialogue-portraits__untyped')).toHaveText('', { timeout: 15_000 });
+    await expect(speech(who)).toHaveText(line);
+    await page.locator('.npc-dialogue-overlay').click();
+  }
+  await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
+
+  await constable.locator('.npc__sprite').click({ position: { x: 100, y: 200 } });
+  await constable.locator('.inspect-icon').click();
   await expect(overlay).toContainText("PC Bartlet, he's close to retirement.", { timeout: 15_000 });
   await dismissSpeech(page);
 

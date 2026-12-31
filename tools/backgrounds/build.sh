@@ -129,7 +129,7 @@ case "$1" in
     # prints where each one's eyes are, for its data
     $PY -I npc-portraits.py "$ROOT/src/assets/images/portraits" "$OUT/portraits" | tee "$OUT/portraits/eyes.json"
     cp "$OUT/portraits/portrait-soco.png" "$OUT/portraits/portrait-neighbour.png" \
-      "$OUT/portraits/portrait-frank-angry.png" "$OUT/portraits/portrait-neighbour-drag.png" \
+      "$OUT/portraits/portrait-frank-angry.png" "$OUT/portraits/portrait-neighbour-drag.png" "$OUT/portraits/portrait-bartlet.png" "$OUT/portraits/portrait-bartlet-bite.png" \
       "$ROOT/src/assets/images/portraits/"
     ;;
   london)

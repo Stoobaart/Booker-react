@@ -45,7 +45,7 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 
 ## Narrative
 
-- [ ] PC Bartlet lets Frank straight in; give him a line at the tape.
+- [x] PC Bartlet lets Frank straight in; give him a line at the tape. *Placeholder: talking to him plays a short welcome (they know each other) until he has a portrait.*
 - [x] "He worked at Halden Group as a night guard." restates the work pass. Make it an inference, e.g. "Did he have inside access?" *Decided against: shortened to "Night guard at Halden" (#98).*
 - [ ] "Culpable neighbour?" is harsh for a character painted as grieving and well-meaning, unless the suspicion pays off later.
 - [ ] Tutorial step 26 spells out Derek's motive, teaching players the board hands them answers. Let them reach it themselves.

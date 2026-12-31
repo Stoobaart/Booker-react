@@ -55,7 +55,14 @@ const startPoints = [
     id: "flat-hallway-first-arrival",
     label: "Flat hallway, first arrival",
     // Through the door from the street: the flat's case isn't open yet, so arriving opens it
-    save: { ...stationDone, game: { ...stationDone.game, currentScene: "victims-flat-hallway" } },
+    save: {
+      ...stationDone,
+      game: {
+        ...stationDone.game,
+        currentScene: "victims-flat-hallway",
+        storyProgress: { ...stationDone.game.storyProgress, greetedBartlet: true },
+      },
+    },
   },
 ];
 

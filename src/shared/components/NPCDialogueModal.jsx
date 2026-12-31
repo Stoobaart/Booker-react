@@ -36,7 +36,7 @@ const beatTalk = (root, beat, standing) => {
   return { root, beat: played, lines: conversationLines(played, standing), step: 0 };
 };
 
-// With a script ([{ speaker, text }]) it plays just those lines, then closes
+// With a script ([{ speaker, text }]) it plays just those lines, then closes, setting the NPC's scriptSetsStoryFlag
 const NPCDialogueModal = ({ npc, script, onClose }) => {
   const dispatch = useDispatch();
   const t = useT();
@@ -56,7 +56,7 @@ const NPCDialogueModal = ({ npc, script, onClose }) => {
   // An auto option not yet heard plays as the chat opens
   const [talk, setTalk] = useState(() => {
     if (script) {
-      const root = { lines: script, ends: true };
+      const root = { lines: script, ends: true, setsStoryFlag: npc.scriptSetsStoryFlag };
       return beatTalk(root, root, standing);
     }
     const auto = available.find((option) => option.auto && !heard.includes(option.id));

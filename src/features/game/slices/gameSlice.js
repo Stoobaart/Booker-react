@@ -9,6 +9,7 @@ const initialState = {
     triedBarrier: false,
     barrierReleased: false,
     leftStation: false,
+    greetedBartlet: false,
     laptopUnlocked: false,
     neighbourShownBottle: false,
     samNameRevealed: false,

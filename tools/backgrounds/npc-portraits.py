@@ -1,4 +1,5 @@
-"""The SOCO's and the neighbour's talking portraits, the neighbour's drag on her cigarette, and a blink frame for
+"""The SOCO's, the neighbour's and PC Bartlet's talking portraits, the neighbour's drag on her cigarette, Bartlet's bite
+of his sandwich, and a blink frame for
 Frank's angry portrait. Prints where each strip's eyes are, for the game's `portraitEyes`.
 Usage: npc-portraits.py <the existing portraits' folder> <out folder>"""
 import json
@@ -454,6 +455,141 @@ def soco(mouth, blink):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# PC Bartlet, near retirement: custodian helmet, grey moustache, tunic, radio
+
+B = dict(
+    tunic_lt=(58, 62, 78), tunic=(36, 38, 50), tunic_dk=(18, 18, 26), shirt=(226, 228, 230), shirt_sh=(170, 176, 186),
+    tie=(16, 16, 20), silver_lt=(232, 234, 238), silver=(176, 182, 192), silver_dk=(110, 116, 128),
+    helmet_lt=(64, 68, 84), helmet=(30, 32, 42), helmet_dk=(12, 12, 18),
+    skin_lt=(222, 168, 144), skin=(200, 140, 116), skin_sh=(166, 106, 86), skin_dk=(120, 70, 56),
+    grey_lt=(214, 214, 210), grey=(166, 166, 162), grey_dk=(112, 112, 110),
+    line=(28, 22, 22), white=(236, 230, 222), iris=(60, 70, 84), lip=(150, 80, 70), mouth=(70, 30, 30),
+    bread=(230, 206, 160), bread_sh=(196, 166, 118), crust=(150, 98, 52), lettuce=(110, 170, 70), ham=(220, 136, 136),
+)
+
+
+def sandwich_hand(bitten):
+    """His near hand holding a sandwich up to his mouth, its corner at his lips; offset to lower it."""
+    c = Canvas()
+    p = B
+    # cuff and sleeve
+    c.poly([(6, 96), (8, 84), (24, 82), (27, 96)], p['tunic_lt'])
+    c.poly([(19, 83), (24, 82), (27, 96), (21, 96)], p['tunic'])
+    c.line([(8, 84), (24, 82)], p['tunic_dk'])
+    c.px([(14, 88), (15, 88)], p['silver'])
+    # fist
+    c.poly([(10, 70), (20, 68), (24, 72), (24, 80), (20, 84), (11, 84), (9, 78)], p['skin'])
+    c.poly([(19, 69), (20, 68), (24, 72), (24, 80), (20, 84), (19, 84), (21, 76)], p['skin_sh'])
+    for y in (72, 76, 80):
+        c.line([(10, y), (14, y)], p['skin_sh'])
+    c.poly([(20, 66), (24, 64), (26, 66), (24, 70), (21, 71)], p['skin_lt'])         # thumb on top
+    # the sandwich: a wedge of white bread, its corner at his mouth
+    c.poly([(26, 58), (8, 63), (9, 66), (26, 61)], p['bread'])
+    c.poly([(9, 66), (26, 61), (27, 62), (9, 68)], p['lettuce'])
+    c.poly([(9, 68), (27, 62), (27, 63), (10, 69)], p['ham'])
+    c.poly([(10, 69), (27, 63), (27, 66), (11, 72)], p['bread_sh'])
+    c.line([(8, 63), (26, 58)], p['crust'])
+    c.line([(8, 63), (11, 72)], p['crust'])
+    a = np.asarray(c.im).copy()
+    if bitten:                                          # the corner gone, in a ragged curve
+        yy, xx = np.mgrid[0:H, 0:W]
+        gone = ((xx - 27) ** 2 + ((yy - 62) * 1.4) ** 2 < 30) & (xx > 18)
+        a[gone] = 0
+        edge = np.zeros_like(gone)
+        edge[:, :-1] |= ~gone[:, :-1] & gone[:, 1:]
+        edge &= a[..., 3] > 0
+        a[edge] = (*p['bread_sh'], 255)
+    return Image.fromarray(a)
+
+
+def bartlet(mouth, blink, sandwich=None, bitten=False):
+    """For his bite: `sandwich` is its hand's offset from his mouth; mouth 'bite' and 'chew' as well as talking."""
+    c = Canvas()
+    p = B
+    drop = {'closed': 0, 'small': 1, 'half': 2, 'wide': 3, 'bite': 4, 'chew': 0}[mouth]
+    # tunic, shirt and tie, the radio clipped on his far side
+    c.poly([(2, 96), (4, 86), (16, 77), (28, 73), (50, 73), (64, 78), (76, 87), (78, 96)], p['tunic'])
+    c.poly([(4, 86), (16, 77), (28, 73), (24, 84), (14, 96), (2, 96)], p['tunic_lt'])
+    c.poly([(56, 76), (64, 78), (76, 87), (78, 96), (62, 96)], p['tunic_dk'])
+    c.poly([(26, 73), (44, 73), (40, 86), (35, 90), (30, 86)], p['shirt'])
+    c.poly([(38, 74), (44, 73), (40, 86), (37, 88)], p['shirt_sh'])
+    c.poly([(33, 76), (37, 76), (38, 90), (35, 94), (32, 90)], p['tie'])
+    c.line([(24, 74), (31, 88)], p['tunic_dk'])                      # lapels
+    c.line([(46, 74), (39, 88)], p['tunic_dk'])
+    c.px([(20, 90), (20, 91), (21, 90), (21, 91)], p['silver'])      # a button
+    c.rect(49, 80, 57, 92, p['tunic_dk'])                            # radio
+    c.rect(50, 81, 56, 84, p['helmet_lt'])
+    c.line([(51, 81), (51, 74)], p['tunic_dk'])
+    c.px([(52, 87), (54, 87), (52, 89), (54, 89)], p['silver_dk'])
+    # neck
+    c.poly([(26, 64), (44, 64), (44, 74), (26, 74)], p['skin_sh'])
+    # ear, and grey hair under the helmet
+    c.poly([(47, 42), (52, 40), (54, 46), (52, 54), (48, 55)], p['skin'])
+    c.line([(50, 43), (51, 48), (49, 52)], p['skin_dk'])
+    c.poly([(44, 34), (52, 34), (53, 40), (47, 42), (45, 46)], p['grey'])
+    c.poly([(19, 36), (23, 34), (22, 44), (19, 46)], p['grey_dk'])
+    # face: heavy-jowled, turned to our left
+    c.poly([(21, 34), (44, 34), (47, 42), (48, 54), (46, 62), (40, 68), (32, 70), (25, 68), (20, 62), (18, 54), (18, 44)], p['skin'])
+    c.poly([(40, 36), (44, 34), (47, 42), (48, 54), (46, 62), (40, 68), (43, 56), (43, 44)], p['skin_sh'])
+    c.poly([(21, 46), (27, 46), (27, 52), (21, 52)], p['skin_lt'])   # cheek
+    c.line([(20, 62), (25, 68), (32, 70), (40, 68)], p['skin_sh'])   # jowls
+    c.line([(23, 63), (26, 66)], p['skin_sh'])
+    # nose
+    c.poly([(26, 43), (28, 43), (29, 51), (25, 53), (23, 52), (25, 49)], p['skin_lt'])
+    c.px([(24, 53), (26, 53), (27, 53)], p['skin_dk'])
+    c.px([(28, 50), (29, 51)], p['skin_sh'])
+    # mouth under the moustache: only this moves
+    my = 58
+    if drop:
+        c.poly([(23, my), (31, my), (30, my + drop), (24, my + drop)], p['mouth'])
+        c.line([(24, my + drop + 1), (30, my + drop + 1)], p['lip'])
+    else:
+        c.line([(23, my), (31, my)], p['lip'])
+    jaw = 1 if mouth == 'chew' else 0
+    c.line([(26, my + drop + 4 + jaw), (30, my + drop + 4 + jaw)], p['skin_sh'])         # chin
+    if mouth == 'chew':
+        c.px([(31, 60), (32, 61)], p['skin_lt'])                     # a full cheek
+    # the moustache
+    c.poly([(19, 56), (22, 54), (27, 54), (33, 55), (35, 58), (32, 58), (27, 57), (22, 58), (19, 59)], p['grey_lt'])
+    c.line([(20, 58), (23, 57), (27, 57), (32, 58)], p['grey'])
+    # brows and eyes, as Frank's
+    c.line([(21, 39), (23, 39)], (84, 82, 80))
+    c.line([(33, 39), (35, 39)], (84, 82, 80))
+    c.line([(25, 61), (23, 64)], p['skin_sh'])                       # the line down from his nose
+    if blink:
+        c.line([(21, 42), (24, 42)], p['line'])
+        c.line([(32, 42), (37, 42)], p['line'])
+    else:
+        c.px([(21, 42), (23, 42)], p['white'])
+        c.px([(22, 42)], p['line'])
+        c.px([(33, 42), (35, 42)], p['white'])
+        c.px([(34, 42)], p['line'])
+        c.line([(21, 41), (24, 41)], p['skin_sh'])
+        c.line([(32, 41), (37, 41)], p['skin_sh'])
+    c.line([(32, 44), (36, 44)], p['skin_sh'])                      # bags under his eyes
+    c.line([(21, 44), (23, 44)], p['skin_sh'])
+    # the custodian helmet: a tall dome, a band, the silver star at its front
+    c.poly([(16, 36), (20, 30), (22, 20), (26, 10), (33, 5), (42, 5), (49, 11), (52, 21), (53, 30), (55, 36)], p['helmet'])
+    c.poly([(42, 5), (49, 11), (52, 21), (53, 30), (55, 36), (46, 36), (47, 24), (45, 12)], p['helmet_dk'])
+    c.poly([(26, 12), (31, 7), (33, 9), (28, 16), (25, 26), (23, 26)], p['helmet_lt'])
+    c.poly([(14, 37), (18, 33), (55, 33), (57, 37), (52, 38), (18, 38)], p['helmet_dk'])     # rim
+    c.line([(18, 33), (54, 33)], p['helmet_lt'])
+    c.poly([(34, 2), (39, 2), (40, 5), (33, 5)], p['silver'])                               # the rose on top
+    c.px([(35, 2), (36, 2)], p['silver_lt'])
+    sx, sy = 33, 20
+    for dx, dy in ((0, -5), (4, -3), (5, 1), (3, 5), (-2, 5), (-4, 1), (-4, -3)):
+        c.line([(sx, sy), (sx + dx, sy + dy)], p['silver'])
+    c.rect(sx - 2, sy - 2, sx + 2, sy + 2, p['silver_lt'])
+    c.px([(sx, sy)], p['silver_dk'])
+    c.line([(16, 36), (21, 36)], p['silver_dk'])                    # chin strap stud
+    if sandwich is not None:
+        hand = Image.new('RGBA', (W, H))
+        hand.alpha_composite(sandwich_hand(bitten), sandwich)
+        c.im.alpha_composite(hand)
+    return c.im
+
+
+# ---------------------------------------------------------------------------------------------------------------
 
 def frame(figure):
     out = np.zeros((H, W, 4), np.uint8)
@@ -465,7 +601,7 @@ def frame(figure):
     return out
 
 
-for name, draw in (('soco', soco), ('neighbour', neighbour)):
+for name, draw in (('soco', soco), ('neighbour', neighbour), ('bartlet', bartlet)):
     strip = np.concatenate([frame(draw(m, i == BLINK)) for i, m in enumerate(MOUTHS)], axis=1)
     Image.fromarray(strip).save(f'{OUT}/portrait-{name}.png')
     big = Image.fromarray(np.concatenate([strip[:, i * W:(i + 1) * W] for i in (0, 1, 2, 3, BLINK)], axis=1))
@@ -515,7 +651,7 @@ def eyes(strip):
 angry = frank_angry_blink()
 Image.fromarray(angry).save(f'{OUT}/portrait-frank-angry.png')
 print(json.dumps({name: eyes(np.asarray(Image.open(f'{OUT}/portrait-{name}.png').convert('RGBA')))
-                  for name in ('soco', 'neighbour', 'frank-angry')}, indent=1))
+                  for name in ('soco', 'neighbour', 'bartlet', 'frank-angry')}, indent=1))
 
 # The neighbour's drag; it starts and ends on her portrait's first frame
 DRAG = [
@@ -542,3 +678,16 @@ DRAG = [
 ]
 drag = np.concatenate([frame(neighbour(**f)) for f in DRAG], axis=1)
 Image.fromarray(drag).save(f'{OUT}/portrait-neighbour-drag.png')
+
+# Bartlet's bite of his sandwich; it starts and ends on his portrait's first frame
+BITE = [dict(mouth='closed')]
+BITE += [dict(mouth='closed', sandwich=o) for o in ((10, 30), (6, 18), (3, 9))]
+BITE += [dict(mouth='half', sandwich=(1, 3)), dict(mouth='bite', sandwich=(0, 0)), dict(mouth='closed', sandwich=(0, 0))]
+BITE += [dict(mouth='closed', sandwich=o, bitten=True) for o in ((1, 3), (3, 9), (6, 18), (10, 30))]
+BITE += [dict(mouth=m) for m in ('chew', 'closed', 'chew', 'closed', 'chew', 'closed', 'chew', 'closed')]
+bite = np.concatenate([frame(bartlet(blink=False, **f)) for f in BITE], axis=1)
+Image.fromarray(bite).save(f'{OUT}/portrait-bartlet-bite.png')
+preview = Image.new('RGBA', (bite.shape[1], H), (60, 60, 60, 255))
+preview.alpha_composite(Image.fromarray(bite))
+preview.resize((preview.width * 3, H * 3), Image.NEAREST).save(f'{OUT}/portrait-bartlet-bite.big.png')
+print(f'bartlet bite: {len(BITE)} frames', file=sys.stderr)
