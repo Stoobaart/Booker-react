@@ -17,8 +17,8 @@ export const platformExits = [
   },
   {
     id: "to-platform-behind",
-    position: { x: "0rem", y: "58.25rem" },
-    size: { width: "120rem", height: "3rem" },
+    position: { x: "0rem", y: "57.25rem" },
+    size: { width: "120rem", height: "4rem" },
     walkToClick: true,
   },
 ];
