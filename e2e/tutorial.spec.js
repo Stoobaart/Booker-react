@@ -163,9 +163,9 @@ test('the tutorial walks a new player through the platform and Derek until the g
   await say(page, 'goodbye');
   await tipSays(page, 'Open your board');
   await page.getByRole('button', { name: 'Deductions' }).click();
-  await tipSays(page, "Pin the note about Derek's fear");
+  await tipSays(page, "Pin anything new you've learnt about Derek");
   const fear = await pin('The station worker is afraid to open the barriers manually', 0.3, 0.75);
-  await tipSays(page, 'string his fear to your post-it');
+  await tipSays(page, 'connect to something you\'ve already worked out');
   await page.getByRole('button', { name: 'Red string' }).click();
   await board.locator('[data-node-id="deduction:derek-knew-sacked-worker"]').click();
   await fear.click();
