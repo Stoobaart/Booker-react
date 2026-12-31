@@ -9,6 +9,7 @@ const storyVars = {
   son: victim.son,
   sonCaps: victim.son.toUpperCase(),
   employer: victim.employer,
+  employerShort: victim.employerShort,
   staffNumber: victim.staffNumber,
   neighbourFirstName: neighbour.firstName,
   neighbourName,

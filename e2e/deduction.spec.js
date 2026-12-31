@@ -337,7 +337,7 @@ test.describe('the deductions board', () => {
     await derek.click();
 
     const postIt = board.locator('.board-node--deduction');
-    await expect(postIt.locator('.board-node__title')).toHaveText('Did Derek know the sacked Tube worker, Clive?');
+    await expect(postIt.locator('.board-node__title')).toHaveText('Derek knew Clive?');
     await expect(page.locator('.board-strings__rope--fixed')).toHaveCount(1);
     await expect.poll(async () => (await readSave(page)).deduction?.madeDeductionIds).toEqual(['derek-knew-sacked-worker']);
 
@@ -362,9 +362,9 @@ test.describe('the deductions board', () => {
 
     // The post-it comes off with its own X, waits under Deductions in the sidebar, and goes back on
     await postIt.hover();
-    await postIt.getByRole('button', { name: 'Take Did Derek know the sacked Tube worker, Clive? off the board' }).click();
+    await postIt.getByRole('button', { name: 'Take Derek knew Clive? off the board' }).click();
     await expect(postIt).toHaveCount(0);
-    const entry = dialog.getByRole('listitem', { name: 'Did Derek know the sacked Tube worker, Clive?' });
+    const entry = dialog.getByRole('listitem', { name: 'Derek knew Clive?' });
     await drag(page, await centreOf(entry), await boardPoint(board, 0.5, 0.7));
     await expect(postIt).toBeVisible();
     await expect(entry).toHaveCount(0);

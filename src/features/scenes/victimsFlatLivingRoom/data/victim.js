@@ -5,6 +5,8 @@ export const victim = {
   surname: "Doyle",
   son: "Sam",
   employer: "Halden Group",
+  // what people call it for short
+  employerShort: "Halden",
   staffNumber: "HG-04471",
 };
 

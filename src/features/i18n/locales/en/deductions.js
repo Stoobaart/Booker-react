@@ -1,9 +1,9 @@
 // Frank's post-its on the board, by deduction id
 export default {
-  "derek-knew-sacked-worker": "Did Derek know the sacked Tube worker, {clive}?",
-  "derek-fears-ending-up-like-clive": "Derek fears ending up like {clive}, but respected him",
+  "derek-knew-sacked-worker": "Derek knew {clive}?",
+  "derek-fears-ending-up-like-clive": "Derek fears {clive}'s fate",
   "tablets-unaccounted-for": "{missingTablets} missing pills",
-  "victim-linked-to-theft": "He worked at {employer} as a night guard.",
+  "victim-linked-to-theft": "Night guard at {employerShort}",
   "financial-hardship": "Financial hardship",
   "unexplained-spending": "Extravagant gifts",
   "saving-for-gifts": "Was he saving for these?",
