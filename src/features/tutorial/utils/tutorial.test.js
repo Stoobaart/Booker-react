@@ -124,6 +124,29 @@ describe('a step that needs a window open', () => {
     expect(idAt(open(madeIt, 'deduction', 'isBoardOpen', true))).toBe('post-it');
   });
 
+  it('waits for the newspaper to be pinned even when Derek is pinned first', () => {
+    const board = (nodeIds) => {
+      const state = stateWith({ ...ticketHall, tutorial: { doneStepId: 'board-sidebar' } });
+      const nodes = nodeIds.map((id) => ({ id }));
+      return { ...state, deduction: { ...state.deduction, isBoardOpen: true, boards: { 'great-portland-street': { nodes } } } };
+    };
+    expect(idAt(board(['note:derek-station-worker', 'note:ticket-barrier-rejected']))).toBe('pin-newspaper');
+    expect(idAt(board(['note:derek-station-worker', 'note:newspaper-sacked-tube-worker']))).toBe('tie-string');
+  });
+
+  it('sends the player back to the sidebar for a note taken off before the string is tied', () => {
+    const step = tutorialSteps.find((s) => s.id === 'tie-string');
+    const state = stateWith({ ...ticketHall, tutorial: { doneStepId: 'pin-derek' } });
+    const withNodes = (nodeIds) => ({
+      ...state,
+      deduction: { ...state.deduction, isBoardOpen: true, boards: { 'great-portland-street': { nodes: nodeIds.map((id) => ({ id })) } } },
+    });
+    const shown = () => true;
+    expect(pickTarget(step, withNodes(['note:derek-station-worker']), shown).ring).toBe('[data-ref-id="note:newspaper-sacked-tube-worker"]');
+    expect(pickTarget(step, withNodes(['note:newspaper-sacked-tube-worker']), shown).ring).toBe('[data-ref-id="note:derek-station-worker"]');
+    expect(pickTarget(step, withNodes(['note:newspaper-sacked-tube-worker', 'note:derek-station-worker']), shown).ring).toBe('.string-spool');
+  });
+
   it('names a step before it as the one that opens its window', () => {
     tutorialSteps.forEach((step, index) => {
       if (step.needs) expect(tutorialSteps.findIndex((s) => s.id === step.needs.from)).toBeLessThan(index);
