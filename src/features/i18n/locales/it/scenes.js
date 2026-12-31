@@ -95,7 +95,7 @@ export default {
       name: "Le compresse",
       lines: [
         "Compresse. {loose} sparse sul tavolino, piccole e bianche.",
-        "Le stesse delle {inBottle} rimaste in quel flacone. {remaining} in tutto.",
+        "Le stesse di quel flacone vicino alla sua mano: ne sono rimaste {inBottle}. {remaining} in tutto.",
       ],
     },
     "id-card": {
