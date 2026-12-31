@@ -60,7 +60,7 @@ export default {
     password: "Password",
     logIn: "Accedi",
     wrongPassword: "La password non è corretta.",
-    noClue: "Vuole una password. Di lui non so ancora niente di niente. Inutile tirare a indovinare.",
+    noClue: "Vuole una password. Non so ancora cosa potrebbe usare. Inutile tirare a indovinare.",
     history: "Cronologia",
     close: "Chiudi {name}",
     back: "Indietro",
