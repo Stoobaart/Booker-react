@@ -170,6 +170,16 @@ test("Frank's size matches where his feet are after walking to an exit", async (
   await expect(page).toHaveURL(/\/great-portland-street-ticket-hall$/);
 });
 
+test('the way back to the platform is clickable down both sides and along the bottom of the ticket hall', async ({ page }) => {
+  await seedSave(page, arrivedAtStationSave);
+  // low on each side, over the walk area, and on the strip along the bottom
+  for (const [x, y] of [[100, 900], [1800, 900], [960, 960]]) {
+    await page.goto('/great-portland-street-ticket-hall');
+    await page.mouse.click(x, y);
+    await expect(page).toHaveURL(/\/great-portland-street$/, { timeout: 15_000 });
+  }
+});
+
 test('the platform, ticket hall and street connect in order', async ({ page }) => {
   await seedSave(page, barrierReleasedSave);
   await page.goto('/great-portland-street');
@@ -231,7 +241,7 @@ test('the middle ticket gate is already open once Derek has let Frank through', 
 
   const gate = page.locator('#ticket-gate');
   await expect(gate).toHaveClass(/ticket-gate--open(\s|$)/);
-  await expect(gate).toHaveCSS('background-position-x', '-520px');
+  await expect(gate).toHaveCSS('background-position-x', '-660px');
 });
 
 test('the ticket hall pillars cover Frank only while he is behind them', async ({ page }) => {
@@ -240,7 +250,16 @@ test('the ticket hall pillars cover Frank only while he is behind them', async (
   const pillar = page.locator('#occluder-right-pillar');
 
   await expect(pillar).not.toHaveClass(/occluder--over-player/);
-  await expect(pillar).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('#occluder-left-pillar')).toHaveCSS('visibility', 'hidden');
+  // Derek stands behind the right one, so it's always drawn, over him
+  await expect(pillar).toHaveCSS('visibility', 'visible');
+  await expect(pillar).toHaveCSS('z-index', '2');
+  const drawnAfterDerek = await page.evaluate(() => {
+    const derek = document.querySelector('[data-id="station-worker"]');
+    const pillarEl = document.getElementById('occluder-right-pillar');
+    return Boolean(derek.compareDocumentPosition(pillarEl) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(drawnAfterDerek).toBe(true);
 
   await page.mouse.click(1250, 640);
   await expect(pillar).toHaveClass(/occluder--over-player/, { timeout: 15_000 });
