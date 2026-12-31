@@ -6,6 +6,7 @@ OpenCV and Pillow do the image work.
 
 | Script | Makes | How it's drawn |
 |---|---|---|
+| `great-portland-street-ticket-hall.py` | `great-portland-street-ticket-hall.png`, `-left-pillar.png`, `-right-pillar.png`, `sprites/ticket-gate.png` | 3D round hall, laid out like the old photo-based picture and dressed after a photo of the real one; fitted to the scene's walk area, pillars and doorway hole (left see-through), with the gate line brought forward and the middle gate's paddles rendered swinging open as the ticket gate sprite; litter, fallen tiles and a dead lamp; signs drawn in pixels |
 | `victims-flat-hallway.py` | `victims-flat-hallway.png`, `-table.png` | 3D ray-cast corridor; textures, one bulb |
 | `victims-flat-living-room.py` | `victims-flat-living-room.png`, `-coffee-table.png`, `-armchair-left.png`, `-armchair-right.png`, `-glass.png`, `-pill-bottle.png`, `-bedding.png` | 3D ray-cast room plus furniture drawn with a depth buffer; one table lamp. The glass, pill bottle and bedding are drawn on a layer of their own, left out of the background and cut out as sprites in its palette, so the scene can take them away |
 | `victims-flat-kitchen.py` | `victims-flat-kitchen.png` (panes transparent), `-window.png` (the view out), `-bin.png`, `-fridge-inside.png`, `-fridge-door.png`, `-cupboards-inside.png`, `-cupboards-door.png` | 3D ray-cast galley plus units drawn with a depth buffer; one fluorescent tube, with the wall cupboards' shadows; a calendar on a cupboard door. The fridge and two wall cupboards are rendered again at each angle of their doors' swing: what changes from the closed room is cut out as sprite sheets, the door in one and what it uncovers (the lit fridge with its cake, the near-empty cupboard) in the other, with a few extra colours for what the closed room doesn't have |
@@ -27,7 +28,7 @@ OpenCV and Pillow do the image work.
 ## Running
 
 ```bash
-tools/backgrounds/build.sh living-room   # or: hallway, kitchen, bedroom, street, exterior <photo>, london, icons, app-icons, items, body, soco, neighbour, pedestrians, eyes, portraits
+tools/backgrounds/build.sh living-room   # or: ticket-hall, hallway, kitchen, bedroom, street, exterior <photo>, london, icons, app-icons, items, body, soco, neighbour, pedestrians, eyes, portraits
 ```
 
 The first run sets up a Python environment in `tools/backgrounds/.venv` (needs `python3`). Each
