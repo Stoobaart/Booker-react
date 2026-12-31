@@ -4,24 +4,24 @@ export default {
     name: "Derek, l'addetto di stazione",
     unknownName: "Addetto di stazione",
     inspect: ["L'addetto di stazione. Sul cartellino c'è scritto «Derek»."],
-    "good-evening": { line: "Buonasera", replies: ["'Sera, signore"] },
+    "good-evening": { line: "Buonasera", replies: ["'Sera, signore."] },
     barriers: {
       line: "Salve, non riesco a passare i tornelli, mi può aiutare?",
       replies: [
-        "I tornelli fanno le bizze, capo",
-        "Ci sto lavorando, deve aspettare. E no, non posso sbloccarli a mano, perché se va storto qualcosa a rimetterci il collo sono io",
+        "I tornelli fanno le bizze, capo.",
+        "Ci sto lavorando, deve aspettare. E no, non posso sbloccarli a mano, perché se va storto qualcosa a rimetterci il collo sono io.",
       ],
     },
     "ask-about-clive": {
       line: "Ho letto di quel tizio licenziato per aver fatto uscire la gente",
-      replies: ["Già, {clive}. Una persona per bene, quello"],
+      replies: ["Già, {clive}. Una persona per bene, quello."],
     },
     "what-would-clive-do": {
       line: "Andiamo, cosa farebbe {clive}?",
-      replies: ["Ha ragione, al diavolo le regole, lo faccio per {clive}"],
+      replies: ["Ha ragione, al diavolo le regole, lo faccio per {clive}."],
     },
-    goodbye: { line: "Arrivederci", replies: ["Stia bene"] },
-    released: ["Che resti tra noi, eh"],
+    goodbye: { line: "Arrivederci", replies: ["Stia bene."] },
+    released: ["Che resti tra noi, eh."],
   },
 
   neighbour: {
