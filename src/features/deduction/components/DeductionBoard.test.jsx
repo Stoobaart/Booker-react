@@ -392,7 +392,7 @@ describe('DeductionBoard', () => {
   });
 
   describe('deductions', () => {
-    const POST_IT_TEXT = 'Did Derek know the sacked Tube worker, Clive?';
+    const POST_IT_TEXT = 'Derek knew Clive?';
     const setupClues = () =>
       renderWithProviders(<DeductionBoard />, {
         preloadedState: {

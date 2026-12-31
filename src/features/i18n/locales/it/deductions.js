@@ -1,8 +1,8 @@
 export default {
-  "derek-knew-sacked-worker": "Derek conosceva {clive}, il dipendente della metro licenziato?",
-  "derek-fears-ending-up-like-clive": "Derek teme di fare la fine di {clive}, ma lo stimava",
+  "derek-knew-sacked-worker": "Derek conosceva {clive}?",
+  "derek-fears-ending-up-like-clive": "Derek teme la fine di {clive}",
   "tablets-unaccounted-for": "{missingTablets} pillole mancanti",
-  "victim-linked-to-theft": "Faceva la guardia notturna alla {employer}.",
+  "victim-linked-to-theft": "Guardia notturna alla {employerShort}",
   "financial-hardship": "Difficoltà economiche",
   "unexplained-spending": "Regali di lusso",
   "saving-for-gifts": "Risparmiava per questi?",
