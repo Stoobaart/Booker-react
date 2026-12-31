@@ -47,10 +47,10 @@ export default {
   },
   "chain-deduction": {
     goodbye: "Salutalo, poi pensaci su.",
-    pin: "Fissa in bacheca l'appunto sulla paura di Derek.",
+    pin: "Fissa in bacheca quello che hai scoperto di nuovo su Derek.",
     "pin-post-it": "Rimetti in bacheca il tuo post-it su {clive}.",
-    string: "Ora collega con un filo la sua paura al tuo post-it. Le deduzioni possono basarsi l'una sull'altra.",
-    open: "Derek stimava {clive}, ma ha paura di fare la sua stessa fine. Apri la bacheca.",
+    string: "Potrebbe collegarsi a qualcosa che hai già capito? Le deduzioni possono basarsi l'una sull'altra.",
+    open: "Qualcosa in quello che Derek ha detto su {clive} non torna. Apri la bacheca e pensaci su.",
   },
   "persuade-derek": {
     chat: "Ora convincilo.",
