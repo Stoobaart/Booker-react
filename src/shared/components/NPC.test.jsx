@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import NPC from "./NPC";
+import LanguageProvider from "../../features/i18n/context/LanguageProvider";
 import {
   renderWithProviders,
   createMockPlayer,
@@ -79,6 +80,38 @@ describe("NPC", () => {
     expect(player.walkTo).toHaveBeenCalledWith("930px", "700px", expect.any(Function), { face: "right" });
     expect(onInspect).toHaveBeenCalledTimes(1);
     expect(document.querySelector(".npc-dialogue")).toBeNull();
+  });
+
+  it("names its buttons after the NPC, for screen readers and voice control", async () => {
+    renderWithProviders(<NPC npc={animatedNpc} onInspect={() => {}} />);
+    await userEvent.click(getSprite("Station Worker"));
+    expect(screen.getByRole("button", { name: "Inspect Station Worker" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Talk to Station Worker" })).toBeInTheDocument();
+  });
+
+  it("names itself and its buttons by its unknownName until Frank has found its nameNoteId, like the chat", async () => {
+    const stranger = { ...animatedNpc, name: "Derek", unknownName: "Station worker", nameNoteId: "derek-station-worker" };
+    const { unmount } = renderWithProviders(<NPC npc={stranger} />);
+    await userEvent.click(getSprite("Station worker"));
+    expect(screen.getByRole("button", { name: "Talk to Station worker" })).toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(<NPC npc={stranger} />, {
+      preloadedState: { investigation: { discoveredNoteIds: ["derek-station-worker"], isNotebookOpen: false, newNoteIds: [] } },
+    });
+    await userEvent.click(getSprite("Derek"));
+    expect(screen.getByRole("button", { name: "Talk to Derek" })).toBeInTheDocument();
+  });
+
+  it("names its buttons in the player's language", async () => {
+    renderWithProviders(
+      <LanguageProvider language="it">
+        <NPC npc={{ ...animatedNpc, name: "npcs.neighbour.name" }} onInspect={() => {}} />
+      </LanguageProvider>
+    );
+    await userEvent.click(screen.getByAltText("Vicina"));
+    expect(screen.getByRole("button", { name: "Esamina: Vicina" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Parla: Vicina" })).toBeInTheDocument();
   });
 
   it("with talks: false, only offers inspecting", async () => {

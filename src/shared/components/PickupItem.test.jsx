@@ -22,6 +22,12 @@ describe('PickupItem', () => {
     expect(getButtons()).toHaveLength(2);
   });
 
+  it('names its buttons after the item, for screen readers and voice control', async () => {
+    renderWithProviders(<PickupItem {...banana} collectable />);
+    await userEvent.click(screen.getByAltText('Banana'));
+    expect(getButtons().map((button) => button.getAttribute('aria-label'))).toEqual(['Inspect Banana', 'Pick up Banana']);
+  });
+
   it('only offers inspect for non-collectable items', async () => {
     renderWithProviders(<PickupItem {...banana} collectable={false} />);
     await userEvent.click(screen.getByAltText('Banana'));

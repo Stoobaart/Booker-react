@@ -4,6 +4,7 @@ import { usePlayer } from '../../features/player/context/PlayerContext';
 import NPCDialogueModal from './NPCDialogueModal';
 import { useT } from '../../features/i18n/hooks/useLanguage';
 import useInteractionMenu from '../hooks/useInteractionMenu';
+import useNpcName from '../hooks/useNpcName';
 import useIdleAnimation from '../hooks/useIdleAnimation';
 import usePatrol from '../hooks/usePatrol';
 import usePhotoShoot from '../hooks/usePhotoShoot';
@@ -29,6 +30,7 @@ const sizeAt = (feetY, depth) => (depth ? depthScaleAt(feetY, depth) / depthScal
 
 const NPC = ({ npc, onInspect }) => {
   const t = useT();
+  const name = useNpcName(npc);
   const [showMenu, setShowMenu] = useInteractionMenu();
   const [showDialogue, setShowDialogue] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -150,12 +152,12 @@ const NPC = ({ npc, onInspect }) => {
         {showMenu && (
           <div className="interaction-menu" onClick={(e) => e.stopPropagation()}>
             {onInspect && (
-              <button className="interaction-btn" onClick={handleInspect}>
+              <button className="interaction-btn" aria-label={t('ui.interaction.inspect', { name })} onClick={handleInspect}>
                 <div className="inspect-icon" style={{ backgroundImage: `url(${inspectSprite})` }} />
               </button>
             )}
             {npc.talks !== false && (
-              <button className="interaction-btn" onClick={handleTalk}>
+              <button className="interaction-btn" aria-label={t('ui.interaction.talk', { name })} onClick={handleTalk}>
                 <div
                   className="talk-icon"
                   style={{ backgroundImage: `url(${talkSprite})` }}
@@ -180,7 +182,7 @@ const NPC = ({ npc, onInspect }) => {
                 key={animation.name}
                 ref={spriteRef}
                 src={npc.sprite}
-                alt={t(npc.name)}
+                alt={name}
                 className="npc__sprite npc__sprite--sheet"
                 data-animation={animation.name}
                 style={{
@@ -194,7 +196,7 @@ const NPC = ({ npc, onInspect }) => {
             </div>
           </div>
         ) : (
-          <img ref={spriteRef} src={npc.sprite} alt={t(npc.name)} className="npc__sprite" />
+          <img ref={spriteRef} src={npc.sprite} alt={name} className="npc__sprite" />
         )}
       </div>
 

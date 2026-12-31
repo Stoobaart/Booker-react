@@ -49,11 +49,11 @@ const PickupItem = ({ id, name, description, sprite, spriteWidth, position, stan
     >
       {showMenu && (
         <div className="interaction-menu" onClick={(e) => e.stopPropagation()}>
-          <button className="interaction-btn" onClick={handleInspect}>
+          <button className="interaction-btn" aria-label={t('ui.interaction.inspect', { name: t(name) })} onClick={handleInspect}>
             <div className="inspect-icon" style={{ backgroundImage: `url(${inspectSprite})` }} />
           </button>
           {collectable && (
-            <button className="interaction-btn" onClick={handleCollect}>
+            <button className="interaction-btn" aria-label={t('ui.interaction.pickUp', { name: t(name) })} onClick={handleCollect}>
               <div className="collect-icon" style={{ backgroundImage: `url(${pickupSprite})` }} />
             </button>
           )}
