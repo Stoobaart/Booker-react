@@ -12,7 +12,7 @@ const openDerek = async (page) => {
 };
 
 const BARRIERS = "Hi, I can't get past the barriers, can you help?";
-const OVERRIDE = "I'm working on it, you'll have to wait. And no, I can't manually override it as it's my neck on the line";
+const OVERRIDE = "I'm working on it, you'll have to wait. And no, I can't manually override it as it's my neck on the line.";
 const triedBarrierSave = {
   ...arrivedAtStationSave,
   game: {
@@ -52,7 +52,7 @@ test('a talk option plays out beside the portraits, then is greyed out but can b
   await expect(speech(page, 'npc')).toHaveCSS('color', 'rgb(255, 153, 51)');
   const derekSpeech = await speech(page, 'npc').boundingBox();
   expect(derekSpeech.x + derekSpeech.width).toBeCloseTo(derekPortrait.x, 0);
-  await skipLine(page, 'npc', 'Barriers are on the blink mate');
+  await skipLine(page, 'npc', 'Barriers are on the blink, mate.');
   await skipLine(page, 'npc', OVERRIDE);
 
   const option = dialogue.getByRole('button', { name: BARRIERS });
@@ -140,7 +140,7 @@ test('the portraits face each other and each talks while their line types out', 
   await skipLine(page, 'frank', BARRIERS);
   await expect(sprite).toHaveClass(/--talking/);
   await expect(frankSprite).not.toHaveClass(/--talking/);
-  await expect(speech(page, 'npc')).toHaveText('Barriers are on the blink mate', { timeout: 15_000 });
+  await expect(speech(page, 'npc')).toHaveText('Barriers are on the blink, mate.', { timeout: 15_000 });
   await expect(sprite).not.toHaveClass(/--talking/);
 });
 
@@ -154,7 +154,7 @@ test('Derek only hears about the barriers once Frank has tried them, and they st
   expect(await optionNames(dialogue)).toEqual(['Good evening', 'Goodbye']);
   await dialogue.getByRole('button', { name: 'Good evening' }).click();
   await skipLine(page, 'frank', 'Good evening');
-  await skipLine(page, 'npc', "Evenin' sir");
+  await skipLine(page, 'npc', "Evenin', sir.");
   await dialogue.locator('.npc-dialogue__close').click();
 
   await page.locator('#to-street').click();
@@ -165,7 +165,7 @@ test('Derek only hears about the barriers once Frank has tried them, and they st
   expect(await optionNames(reopened)).toEqual(['Good evening', BARRIERS, 'Goodbye']);
   await askAboutBarriers(reopened);
   await skipLine(page, 'frank', BARRIERS);
-  await skipLine(page, 'npc', 'Barriers are on the blink mate');
+  await skipLine(page, 'npc', 'Barriers are on the blink, mate.');
   await typed(page, 'npc', OVERRIDE);
   expect((await readSave(page)).investigation.discoveredNoteIds).not.toContain('derek-fears-blame');
   await page.locator('.npc-dialogue-overlay').click();
@@ -191,7 +191,7 @@ test('saying goodbye ends the conversation once Derek has replied', async ({ pag
   const dialogue = await openDerek(page);
   await dialogue.getByRole('button', { name: 'Goodbye' }).click();
   await skipLine(page, 'frank', 'Goodbye');
-  await typed(page, 'npc', 'Take care');
+  await typed(page, 'npc', 'Take care.');
   await page.locator('.npc-dialogue-overlay').click();
   await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
 
@@ -226,7 +226,7 @@ test('Frank can only appeal to Clive once he has worked out Derek fears ending u
   const dialogue = await openDerek(page);
   await dialogue.getByRole('button', { name: ASK_CLIVE }).click();
   await skipLine(page, 'frank', ASK_CLIVE);
-  await skipLine(page, 'npc', 'Yeah, Clive. Upstanding bloke he was');
+  await skipLine(page, 'npc', 'Yeah, Clive. Upstanding bloke, he was.');
   expect(await optionNames(dialogue)).toEqual(['Good evening', BARRIERS, ASK_CLIVE, 'Goodbye']);
 });
 
@@ -250,12 +250,12 @@ test('talking Derek round for Clive opens the gate, he asks Frank to keep quiet,
   expect(await optionNames(dialogue)).toEqual(['Good evening', BARRIERS, ASK_CLIVE, 'Goodbye']);
   await dialogue.getByRole('button', { name: ASK_CLIVE }).click();
   await skipLine(page, 'frank', ASK_CLIVE);
-  await skipLine(page, 'npc', 'Yeah, Clive. Upstanding bloke he was');
+  await skipLine(page, 'npc', 'Yeah, Clive. Upstanding bloke, he was.');
   expect(await optionNames(dialogue)).toEqual(['Good evening', BARRIERS, ASK_CLIVE, FOR_CLIVE, 'Goodbye']);
 
   await dialogue.getByRole('button', { name: FOR_CLIVE }).click();
   await skipLine(page, 'frank', FOR_CLIVE);
-  await typed(page, 'npc', "You're right, rules be damned, I'm doing this for Clive");
+  await typed(page, 'npc', "You're right, rules be damned, I'm doing this for Clive.");
   const gate = page.locator('#ticket-gate');
   await expect(gate).not.toHaveClass(/ticket-gate--opening/);
   expect(await page.evaluate(() => window.__gateSounds)).toEqual([]);
@@ -266,9 +266,9 @@ test('talking Derek round for Clive opens the gate, he asks Frank to keep quiet,
   await expect(gate).toHaveClass(/ticket-gate--opening/);
   await expect(gate).toHaveCSS('background-position-x', '-520px');
   expect(await page.evaluate(() => window.__gateSounds)).toEqual([{ className: 'ticket-gate ticket-gate--opening', x: '0px' }]);
-  await expect(speech(page, 'npc')).toHaveText("Let's just keep this between us");
+  await expect(speech(page, 'npc')).toHaveText("Let's just keep this between us.");
   await expect(page.locator('.npc-dialogue')).toHaveCount(0);
-  await skipLine(page, 'npc', "Let's just keep this between us");
+  await skipLine(page, 'npc', "Let's just keep this between us.");
   await expect(page.locator('.npc-dialogue-overlay')).toHaveCount(0);
   await expect.poll(async () => (await readSave(page)).game.storyProgress.barrierReleased).toBe(true);
   expect((await readSave(page)).investigation.discoveredNoteIds).toContain('derek-opened-barrier');
