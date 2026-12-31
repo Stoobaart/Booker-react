@@ -5,24 +5,24 @@ export default {
     name: "Derek the station worker",
     unknownName: "Station worker",
     inspect: ['The station worker. His name tag says "Derek".'],
-    "good-evening": { line: "Good evening", replies: ["Evenin' sir"] },
+    "good-evening": { line: "Good evening", replies: ["Evenin', sir."] },
     barriers: {
       line: "Hi, I can't get past the barriers, can you help?",
       replies: [
-        "Barriers are on the blink mate",
-        "I'm working on it, you'll have to wait. And no, I can't manually override it as it's my neck on the line",
+        "Barriers are on the blink, mate.",
+        "I'm working on it, you'll have to wait. And no, I can't manually override it as it's my neck on the line.",
       ],
     },
     "ask-about-clive": {
       line: "I read about the guy that was fired for letting people out",
-      replies: ["Yeah, {clive}. Upstanding bloke he was"],
+      replies: ["Yeah, {clive}. Upstanding bloke, he was."],
     },
     "what-would-clive-do": {
       line: "C'mon, what would {clive} do?",
-      replies: ["You're right, rules be damned, I'm doing this for {clive}"],
+      replies: ["You're right, rules be damned, I'm doing this for {clive}."],
     },
-    goodbye: { line: "Goodbye", replies: ["Take care"] },
-    released: ["Let's just keep this between us"],
+    goodbye: { line: "Goodbye", replies: ["Take care."] },
+    released: ["Let's just keep this between us."],
   },
 
   neighbour: {
