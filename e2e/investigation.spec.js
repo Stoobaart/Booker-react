@@ -16,7 +16,7 @@ const inspectHotspot = async (page, name) => {
   await page.getByRole('button', { name: `Inspect ${name}` }).click();
 };
 
-test("inspecting something in the flat notes it once, and the note stays when he leaves the room", async ({ page }) => {
+test("inspecting something in the flat notes it once he's said his piece, and the note stays when he leaves the room", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 980 });
   await seedSave(page, atTheFlatSave);
   await page.goto('/victims-flat-kitchen');
@@ -24,11 +24,13 @@ test("inspecting something in the flat notes it once, and the note stays when he
   await inspectHotspot(page, 'The calendar');
   await expect(page.locator('.talk-overlay')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#player-sprite')).toHaveClass(/right/);
+  // Noted once he's said what he makes of it, not before
   const toast = page.getByRole('status');
+  await expect(page.getByText('Note added')).toHaveCount(0);
+  await dismissSpeech(page);
   await expect(toast).toContainText('Note added');
   await expect(toast).toContainText('Upcoming family commitments');
   await expect.poll(() => savedNotes(page)).toEqual(['flat-kitchen-calendar']);
-  await dismissSpeech(page);
 
   await page.locator('#to-hallway').click();
   await expect(page).toHaveURL(/\/victims-flat-hallway$/, { timeout: 20_000 });

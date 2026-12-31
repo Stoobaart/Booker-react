@@ -31,7 +31,7 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 
 ## P3: polish
 
-- [ ] "Note added" appears before the line it comes from (the barrier, the savings account).
+- [x] "Note added" appears before the line it comes from (the barrier, the savings account).
 - [ ] Derek's punctuation: "Barriers are on the blink, mate", "Upstanding bloke, he was", "Let's just keep this between us."
 - [ ] Accessible labels on NPC talk and inspect buttons (Maureen, the SOCO, the constable); hotspot buttons have them.
 - [ ] Consistent post-it wording: "He worked at Halden Group as a night guard." is a full sentence among two- or three-word post-its.
