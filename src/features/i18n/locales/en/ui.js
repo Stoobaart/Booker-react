@@ -20,6 +20,7 @@ export default {
   interaction: {
     inspect: "Inspect {name}",
     pickUp: "Pick up {name}",
+    talk: "Talk to {name}",
   },
   notebook: {
     empty: "Nothing noted down yet",

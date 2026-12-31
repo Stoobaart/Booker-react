@@ -20,8 +20,9 @@ test('a dialogue talk option shows the pixel hand', async ({ page }) => {
   await seedSave(page, arrivedAtStationSave);
   await page.goto('/great-portland-street-ticket-hall');
 
-  await page.locator('.npc', { has: page.getByAltText('Derek the station worker') }).click();
-  await page.locator('.npc .interaction-btn', { has: page.locator('.talk-icon') }).click();
+  // Not yet named: Frank hasn't read his tag
+  await page.locator('[data-id="station-worker"]').click();
+  await page.getByRole('button', { name: 'Talk to Station worker' }).click();
 
   const option = page.locator('.npc-dialogue__option').first();
   await expect(option).toBeVisible({ timeout: 15_000 });

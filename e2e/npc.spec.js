@@ -1,6 +1,6 @@
 import { test, expect, seedSave, readSave, dismissSpeech, arrivedAtStationSave } from './fixtures';
 
-const derek = (page) => page.locator('.npc', { has: page.getByAltText('Derek the station worker') });
+const derek = (page) => page.locator('[data-id="station-worker"]');
 
 const openDerek = async (page) => {
   // The sprite sheet is far wider than the frame that clips it
@@ -125,7 +125,7 @@ test('the portraits face each other and each talks while their line types out', 
 
   const dialogue = await openDerek(page);
   const portrait = page.locator('.npc-dialogue-portraits__npc');
-  const sprite = portrait.getByAltText('Derek the station worker');
+  const sprite = portrait.locator('.npc-dialogue-portraits__sprite');
   const frame = await portrait.boundingBox();
   const frank = await page.locator('.npc-dialogue-portraits__frank').boundingBox();
   expect(frame.width).toBeCloseTo(frank.width, 0);
@@ -293,7 +293,7 @@ test('Derek stands by the ticket gates showing one animated sprite frame', async
   expect(box.x + box.width / 2).toBeCloseTo(1095, 0);
   expect(box.y + box.height).toBeCloseTo(672, 0);
 
-  const sprite = page.getByAltText('Derek the station worker');
+  const sprite = derek(page).locator('.npc__sprite');
   await expect(sprite).toHaveCSS('animation-name', 'npc-sheet');
   await expect(sprite).toHaveCSS('animation-timing-function', 'steps(8)');
   const sheet = await sprite.evaluate((el) => [el.offsetWidth, el.offsetHeight]);

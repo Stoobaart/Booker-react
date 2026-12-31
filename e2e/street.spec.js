@@ -113,7 +113,7 @@ const clickThroughChat = async (page) => {
 
 const talkToNeighbour = async (page) => {
   await page.locator('.npc', { has: page.getByAltText('Neighbour') }).click();
-  await page.locator('.npc .interaction-btn', { has: page.locator('.talk-icon') }).click();
+  await page.getByRole('button', { name: 'Talk to Neighbour' }).click();
 };
 
 // Asks her all four things, each the given way
