@@ -5,7 +5,7 @@ const derek = (page) => page.locator('[data-id="station-worker"]');
 const openDerek = async (page) => {
   // The sprite sheet is far wider than the frame that clips it
   await derek(page).click();
-  await page.locator('.npc .interaction-btn', { has: page.locator('.talk-icon') }).click();
+  await page.locator('.interaction-menu .interaction-btn', { has: page.locator('.talk-icon') }).click();
   const dialogue = page.locator('.npc-dialogue');
   await expect(dialogue).toBeVisible({ timeout: 15_000 });
   return dialogue;
@@ -97,7 +97,7 @@ test('the chat calls him the station worker until Frank has read Derek\'s name t
   await dialogue.locator('.npc-dialogue__close').click();
 
   await derek(page).click();
-  await page.locator('.npc .interaction-btn', { has: page.locator('.inspect-icon') }).click();
+  await page.locator('.interaction-menu .interaction-btn', { has: page.locator('.inspect-icon') }).click();
   await dismissSpeech(page);
 
   const reopened = await openDerek(page);
@@ -109,9 +109,9 @@ test('Frank can inspect Derek as well as talk to him', async ({ page }) => {
   await page.goto('/great-portland-street-ticket-hall');
 
   await derek(page).click();
-  await expect(page.locator('.npc .inspect-icon')).toBeVisible();
-  await expect(page.locator('.npc .talk-icon')).toBeVisible();
-  await page.locator('.npc .interaction-btn', { has: page.locator('.inspect-icon') }).click();
+  await expect(page.locator('.interaction-menu .inspect-icon')).toBeVisible();
+  await expect(page.locator('.interaction-menu .talk-icon')).toBeVisible();
+  await page.locator('.interaction-menu .interaction-btn', { has: page.locator('.inspect-icon') }).click();
 
   const overlay = page.locator('.talk-overlay');
   await expect(overlay).toContainText('The station worker. His name tag says "Derek".', { timeout: 15_000 });
@@ -311,11 +311,11 @@ test('only Derek himself is clickable, not the empty space around him', async ({
 
   // Transparent corner of his frame
   await page.mouse.click(box.x + 8, box.y + box.height - 20);
-  await expect(page.locator('.npc .interaction-menu')).toHaveCount(0);
+  await expect(page.locator('.interaction-menu')).toHaveCount(0);
   await expect.poll(frankLeft).not.toBe(startLeft);
 
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.4);
-  await expect(page.locator('.npc .interaction-menu')).toBeVisible();
+  await expect(page.locator('.interaction-menu')).toBeVisible();
 });
 
 test('Frank walks behind Derek when he stands further back than him', async ({ page }) => {

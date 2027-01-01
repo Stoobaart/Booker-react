@@ -1,11 +1,5 @@
-// No z-index, so its menu can come up over Frank
 .hotspot {
   position: absolute;
-
-  &__menu {
-    bottom: auto;
-    transform: translate(-50%, calc(-100% - 8px));
-  }
 
   &__area {
     position: absolute;
