@@ -1,13 +1,14 @@
 import { useT } from "../../../i18n/hooks/useLanguage";
-import { useEffect, useRef } from "react";
-import { useDispatch } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
 import { setCurrentScene } from "../../../game/slices/gameSlice";
 import WalkArea from "../../../../shared/components/WalkArea";
 import Frank from "../../../player/components/Frank";
 import NavigationItem from "../../../../shared/components/NavigationItem";
 import Occluder from "../../../../shared/components/Occluder";
 import NPC from "../../../../shared/components/NPC";
+import NPCDialogueModal from "../../../../shared/components/NPCDialogueModal";
 import Hotspot from "../../../../shared/components/Hotspot";
 import TalkOverlay from "../../../dialogue/components/TalkOverlay";
 import useTalkActions from "../../../dialogue/hooks/useTalkActions";
@@ -32,7 +33,15 @@ function ResidentialStreet() {
   const dispatch = useDispatch();
   const worldRef = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
   const fromFlat = location.state?.from === "/victims-flat-hallway";
+  const storyProgress = useSelector((state) => state.game.storyProgress);
+  // An exit Frank first stops at to talk to someone, then takes
+  const [greeting, setGreeting] = useState(null);
+  const greeter = (exit) => {
+    const npc = residentialStreetNPCs.find((n) => n.id === exit.greetedBy);
+    return npc && !storyProgress?.[npc.scriptSetsStoryFlag] ? npc : null;
+  };
 
   useMusic(rainAudio, { volume: 0.5 });
   useSideScroll(worldRef, STREET_WIDTH);
@@ -82,9 +91,11 @@ function ResidentialStreet() {
             <Pedestrian key={id} street={pedestrianStreet} types={pedestrianTypes} delay={delay} />
           ))}
           <Occluder {...lampsOccluder} />
-          {exits.map(({ blockedLines, ...exit }) => (
-            <NavigationItem key={exit.id} {...exit} onBlocked={blockedLines && (() => setLinesAndSpeak(blockedLines))} />
-          ))}
+          {exits.map(({ blockedLines, greetedBy, ...exit }) => {
+            const npc = greeter({ greetedBy });
+            const onBlocked = npc ? () => setGreeting({ npc, to: exit.to }) : blockedLines && (() => setLinesAndSpeak(blockedLines));
+            return <NavigationItem key={exit.id} {...exit} onBlocked={onBlocked} />;
+          })}
         </section>
       </div>
 
@@ -93,6 +104,16 @@ function ResidentialStreet() {
         <DrivingCar key={id} {...lane} />
       ))}
       <RainOverlay />
+      {greeting && (
+        <NPCDialogueModal
+          npc={greeting.npc}
+          script={greeting.npc.script}
+          onClose={() => {
+            setGreeting(null);
+            navigate(greeting.to, { state: { from: location.pathname } });
+          }}
+        />
+      )}
       {showTalkOverlay && (
         <TalkOverlay portrait={portrait} mood={mood} speech={speech} isTyping={isTyping} onNext={runNextStep} />
       )}

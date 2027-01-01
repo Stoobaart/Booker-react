@@ -257,6 +257,17 @@ describe('NPCDialogueModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("sets the NPC's scriptSetsStoryFlag once its script has played", async () => {
+    const greeter = { ...npc, scriptSetsStoryFlag: 'greetedBartlet' };
+    const { store } = renderWithProviders(
+      <NPCDialogueModal npc={greeter} script={[{ speaker: 'npc', text: 'Evening.' }]} onClose={() => {}} />,
+    );
+    await typeOut();
+    expect(store.getState().game.storyProgress.greetedBartlet).toBe(false);
+    await userEvent.click(overlay());
+    expect(store.getState().game.storyProgress.greetedBartlet).toBe(true);
+  });
+
   it('an option that ends the conversation closes the chat after its last line, without greying', async () => {
     const onClose = vi.fn();
     const leaving = { ...npc, talkOptions: [{ id: 'bye', line: 'Bye.', replies: ['Ta-ra.'], ends: true }] };

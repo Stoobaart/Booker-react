@@ -1,4 +1,6 @@
 import constableSprite from "../../../../assets/images/sprites/constable.png";
+import bartletPortrait from "../../../../assets/images/portraits/portrait-bartlet.png";
+import bartletBitePortrait from "../../../../assets/images/portraits/portrait-bartlet-bite.png";
 
 // Text is locale keys (i18n/locales/<lang>/npcs.js)
 const residentialStreetNPCs = [
@@ -6,9 +8,27 @@ const residentialStreetNPCs = [
     id: "constable",
     name: "npcs.constable.name",
     sprite: constableSprite,
-    // Only inspected, not questioned
-    talks: false,
     inspectLines: [{ character: "frank", mood: "regular", line: "npcs.constable.inspect.0" }],
+    // He and Frank know each other: a welcome, also played the first time Frank makes for the flat's door
+    script: [
+      { speaker: "frank", text: "npcs.constable.script.0" },
+      { speaker: "npc", text: "npcs.constable.script.1" },
+    ],
+    scriptSetsStoryFlag: "greetedBartlet",
+    // from build.sh portraits
+    portrait: bartletPortrait,
+    portraitEyes: [
+      { x: 19, y: 47, width: 5, height: 3 },
+      { x: 31, y: 47, width: 8, height: 3 },
+    ],
+    // now and then, a bite of his sandwich
+    portraitAction: {
+      src: bartletBitePortrait,
+      frames: 19,
+      duration: 3400,
+      every: [7000, 15000],
+    },
+    speechColor: "#9cc2ff",
     // On the far side of him from the flat, clear of his footprint
     talkPosition: { x: "940px", y: "640px" },
     spriteSheet: {

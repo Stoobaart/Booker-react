@@ -43,6 +43,8 @@ export const exits = [
     size: { width: "150px", height: "357px" },
     walkTo: { x: "693px", y: "570px" },
     to: "/victims-flat-hallway",
+    // Frank says hello to him before he first goes in
+    greetedBy: "constable",
   },
 ];
 

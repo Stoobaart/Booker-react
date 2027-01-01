@@ -1,4 +1,5 @@
-"""The SOCO's and the neighbour's talking portraits, the neighbour's drag on her cigarette, and a blink frame for
+"""The SOCO's, the neighbour's and PC Bartlet's talking portraits, the neighbour's drag on her cigarette, Bartlet's bite
+of his sandwich, and a blink frame for
 Frank's angry portrait. Prints where each strip's eyes are, for the game's `portraitEyes`.
 Usage: npc-portraits.py <the existing portraits' folder> <out folder>"""
 import json
@@ -454,6 +455,323 @@ def soco(mouth, blink):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# PC Bartlet, near retirement, after the Met in photos: custodian helmet, moustache, white shirt and tie, radio
+
+B = dict(
+    shirt_hl=(248, 248, 250), shirt=(226, 228, 234), shirt_sh=(184, 190, 204), shirt_dk=(138, 146, 164),
+    tie=(22, 22, 26), tie_lt=(58, 58, 66), black=(16, 16, 20), black_lt=(52, 54, 60),
+    silver_hl=(244, 246, 250), silver_lt=(214, 218, 226), silver=(170, 176, 188), silver_dk=(112, 118, 132),
+    silver_dd=(76, 80, 94), plate_blue=(44, 72, 150), plate_white=(232, 234, 240),
+    helmet_hl=(66, 78, 126), helmet_lt=(44, 52, 96), helmet=(30, 36, 70), helmet_dk=(19, 22, 46),
+    helmet_dd=(10, 11, 26),
+    skin_hl=(240, 200, 172), skin_lt=(226, 176, 148), skin=(206, 148, 120), skin_sh=(176, 116, 94),
+    skin_dk=(136, 82, 68), skin_dd=(96, 56, 50), ruddy=(214, 130, 110),
+    hair_lt=(206, 204, 200), hair=(164, 162, 158), hair_dk=(116, 114, 112),
+    tache_lt=(214, 204, 190), tache=(176, 164, 148), tache_dk=(128, 116, 102),
+    brow=(92, 86, 82), line=(30, 22, 22), white=(236, 230, 222), iris=(76, 92, 110), lip=(166, 92, 80),
+    mouth=(74, 32, 32), teeth=(232, 226, 214),
+    bread=(232, 210, 164), bread_sh=(198, 168, 120), crust=(152, 100, 54), lettuce=(110, 170, 70), ham=(222, 138, 138),
+)
+
+
+def toned(c, mask, value, ramp):
+    """Fill `mask` with `ramp` (dark to light) by `value` (0-1 per pixel)."""
+    n = len(ramp) - 1
+    v = np.clip(value, 0, 1) * n
+    lo = np.floor(v).astype(int)
+    frac = v - lo
+    pick = np.minimum(lo + (frac > 0.5), n)
+    a = np.asarray(c.im).copy()
+    for k, colour in enumerate(ramp):
+        a[mask & (pick == k)] = (*colour, 255)
+    c.im = Image.fromarray(a)
+    c.d = ImageDraw.Draw(c.im)
+
+
+FRONT = 27                # the helmet's front, over his nose: it's turned with his face
+
+
+def brim_y(x):
+    """The bottom edge of the helmet's brim: it dips to a point over his nose, and rises further round the back."""
+    d = abs(x - FRONT)
+    return 46.3 - 0.5 * min(d, 2) - (0.34 if x < FRONT else 0.2) * max(d - 2, 0)
+
+
+def sandwich_hand(bitten):
+    """His near hand holding a sandwich up to his mouth, its corner at his lips; offset to lower it."""
+    c = Canvas()
+    p = B
+    # bare forearm, sleeves rolled short
+    c.poly([(3, 96), (6, 82), (20, 80), (27, 96)], p['skin'])
+    c.poly([(16, 81), (20, 80), (27, 96), (20, 96)], p['skin_sh'])
+    c.px([(9, 88), (12, 91), (8, 93), (14, 86)], p['skin_sh'])
+    # fist
+    c.poly([(7, 68), (21, 65), (26, 69), (26, 78), (22, 83), (9, 83), (6, 76)], p['skin'])
+    c.poly([(20, 66), (21, 65), (26, 69), (26, 78), (22, 83), (20, 83), (23, 75)], p['skin_sh'])
+    c.poly([(7, 68), (13, 67), (12, 70), (7, 71)], p['skin_lt'])
+    for y in (71, 75, 79):
+        c.line([(7, y), (14, y)], p['skin_sh'])
+        c.px([(8, y - 1), (9, y - 1)], p['skin_lt'])
+    c.poly([(21, 63), (26, 61), (28, 63), (26, 68), (22, 69)], p['skin_lt'])        # thumb on top
+    c.px([(26, 62), (27, 63)], p['skin_hl'])
+    # the sandwich: a wedge of white bread, its corner at his mouth
+    c.poly([(27, 56), (5, 61), (6, 64), (27, 59)], p['bread'])
+    c.poly([(6, 64), (27, 59), (28, 60), (6, 66)], p['lettuce'])
+    c.poly([(6, 66), (28, 60), (28, 61), (7, 67)], p['ham'])
+    c.poly([(7, 67), (28, 61), (28, 64), (8, 70)], p['bread_sh'])
+    c.line([(5, 61), (27, 56)], p['crust'])
+    c.line([(5, 61), (8, 70)], p['crust'])
+    a = np.asarray(c.im).copy()
+    if bitten:                                          # the corner gone, in a ragged curve
+        yy, xx = np.mgrid[0:H, 0:W]
+        gone = ((xx - 28) ** 2 + ((yy - 60) * 1.4) ** 2 < 34) & (xx > 18)
+        a[gone] = 0
+        edge = np.zeros_like(gone)
+        edge[:, :-1] |= ~gone[:, :-1] & gone[:, 1:]
+        edge &= a[..., 3] > 0
+        a[edge] = (*p['bread_sh'], 255)
+    return Image.fromarray(a)
+
+
+HELMET_FORWARD = 2        # px the helmet sits forward of where it's drawn, tipped towards his face
+SANDWICH_AT = (-5, 7)     # the hand's place with the sandwich's corner at his lips
+
+
+def bartlet_helmet(c):
+    p = B
+    cx, top, base = 41, 3, 37      # the dome's middle is behind its front
+    t = np.clip((base - Y) / (base - top), 0, 1)
+    hw = (23 + 3.5 * (1 - t)) * np.clip(1 - t ** 4, 0, 1) ** (1 / 4) + 1.5 * (1 - t) ** 8
+    body = (Y >= top) & (Y < base + 2) & (np.abs(X - cx) <= hw)
+    u = (X - cx) / np.maximum(hw, 1)
+    light = 0.4 - 0.4 * u - 0.12 * (1 - t) + 0.1 * t + 0.2 * ((u > -0.72) & (u < -0.55)) - 0.18 * (u > 0.82)
+    toned(c, body, light, [p['helmet_dd'], p['helmet_dk'], p['helmet'], p['helmet_lt'], p['helmet_hl']])
+    # the band, stitched, just above the brim
+    for x in range(15, 68):
+        y = int(round(brim_y(x))) - 5
+        if y > base:
+            c.line([(x, base), (x, y)], p['helmet'])
+        c.px([(x, y)], p['helmet_dd'])
+        c.px([(x, y + 1)], p['helmet_dk'] if x > 40 else p['helmet'])
+        if x % 2:
+            c.px([(x, y - 1)], p['helmet_dk'] if x > 40 else p['helmet_lt'])
+    # the brim, with its metal edge
+    for x in range(10, 71):
+        y = int(round(brim_y(x)))
+        lit = x < 44
+        c.line([(x, y - 3), (x, y - 1)], p['helmet_lt'] if lit else p['helmet_dk'])
+        c.px([(x, y - 3)], p['helmet'] if lit else p['helmet_dd'])
+        c.px([(x, y)], p['silver_lt'] if x < 36 else p['silver'] if x < 52 else p['silver_dk'])
+        if x < 15 or x > 58:
+            c.px([(x, y + 1)], p['helmet_dd'])
+    for x in (10, 70):
+        c.px([(x, int(round(brim_y(x))) - 3)], (0, 0, 0, 0))
+    # the rose on top, ribbed
+    rx = int(np.round(X[3][body[3]].mean() - 0.5)) - 5      # on the dome's top, forward of its middle
+    ry = 0
+    c.line([(rx - 6, ry + 6), (rx + 6, ry + 6)], p['helmet_dd'])                           # its shadow
+    ramp = ['silver_lt', 'silver_hl', 'silver_lt', 'silver', 'silver_lt', 'silver', 'silver_dk', 'silver',
+            'silver_dk', 'silver_dd', 'silver_dk']
+    for i, dx in enumerate(range(-5, 6)):                                         # a low dome of ridged petals
+        top = ry + (1 if abs(dx) < 4 else 2)
+        if dx in (-2, 1, 4):
+            top += 1                                                              # the notches between them
+        c.line([(rx + dx, top), (rx + dx, ry + 4)], p[ramp[i]])
+    c.px([(rx - 3, ry + 1), (rx - 4, ry + 2)], p['silver_hl'])
+    c.line([(rx - 6, ry + 5), (rx + 6, ry + 5)], p['silver_dd'])                           # its rim
+    c.line([(rx - 5, ry + 5), (rx - 1, ry + 5)], p['silver_dk'])
+    # the plate: a crown over a Brunswick star of many rays, a blue ring in its middle
+    sx, sy = FRONT, 25
+    for k in range(32):
+        a = k * np.pi / 16
+        r = 9 if k % 4 == 0 else 7.5 if k % 2 == 0 else 6.2
+        ex, ey = sx + np.sin(a) * r * 0.74, sy - np.cos(a) * r
+        shade = np.cos(a + np.pi / 4)
+        colour = 'silver_hl' if shade > 0.6 else 'silver_lt' if shade > 0 else 'silver' if shade > -0.6 else 'silver_dk'
+        c.line([(sx, sy), (round(ex), round(ey))], p[colour])
+    c.d.ellipse((sx - 4, sy - 4, sx + 4, sy + 4), fill=p['plate_blue'])
+    c.px([(sx - 2, sy - 4), (sx, sy - 4), (sx + 2, sy - 4), (sx - 4, sy), (sx + 4, sy), (sx - 2, sy + 4), (sx + 2, sy + 4)],
+         p['plate_white'])
+    c.d.ellipse((sx - 2, sy - 2, sx + 2, sy + 2), fill=p['plate_white'])
+    c.px([(sx - 1, sy - 1), (sx - 1, sy), (sx - 1, sy + 1), (sx + 1, sy - 1), (sx + 1, sy + 1)], p['plate_blue'])
+    # the crown
+    c.poly([(sx - 4, sy - 9), (sx - 5, sy - 13), (sx - 3, sy - 15), (sx, sy - 14), (sx + 3, sy - 15),
+            (sx + 5, sy - 13), (sx + 4, sy - 9)], p['silver_lt'])
+    c.px([(sx - 2, sy - 13), (sx - 1, sy - 12), (sx + 1, sy - 12), (sx + 2, sy - 13)], p['silver_dk'])     # its arches
+    c.line([(sx - 4, sy - 10), (sx + 4, sy - 10)], p['silver_dk'])
+    c.line([(sx - 4, sy - 9), (sx + 4, sy - 9)], p['silver'])
+    c.px([(sx - 4, sy - 13), (sx - 3, sy - 14)], p['silver_hl'])
+    c.px([(sx, sy - 15), (sx, sy - 16), (sx, sy - 17), (sx - 1, sy - 16), (sx + 1, sy - 16)], p['silver_hl'])
+    c.px([(sx + 4, sy - 12), (sx + 4, sy - 11)], p['silver'])
+
+
+def brim_shadow(c):
+    """On his shaded side the helmet casts its shadow from the brim down to his ear, as dark as the ear."""
+    p = B
+    darker = {p['skin_hl']: p['skin_dk'], p['skin_lt']: p['skin_dk'], p['skin']: p['skin_dk'],
+              p['skin_sh']: p['skin_dk'], p['ruddy']: p['skin_dk'],
+              p['hair_lt']: p['hair_dk'], p['hair']: p['hair_dk']}
+    a = np.asarray(c.im).copy()
+    for x in range(46, 66):
+        for y in range(int(round(brim_y(x))) + 1, 46 if x < 50 else 48):
+            key = tuple(int(v) for v in a[y, x, :3])
+            if a[y, x, 3] and key in darker:
+                a[y, x, :3] = darker[key]
+    c.im = Image.fromarray(a)
+    c.d = ImageDraw.Draw(c.im)
+
+
+def bartlet(mouth, blink, sandwich=None, bitten=False):
+    """For his bite: `sandwich` is its hand's offset from his mouth; mouth 'bite' and 'chew' as well as talking."""
+    c = Canvas()
+    p = B
+    drop = {'closed': 0, 'small': 1, 'half': 2, 'wide': 3, 'bite': 4, 'chew': 0}[mouth]
+    # white shirt, epaulettes, the radio on his chest
+    c.poly([(0, 96), (2, 88), (12, 82), (26, 79), (52, 79), (62, 77), (70, 83), (78, 89), (80, 96)], p['shirt'])
+    c.poly([(2, 88), (12, 82), (20, 80), (16, 88), (10, 96), (0, 96)], p['shirt_hl'])
+    c.poly([(56, 80), (64, 79), (70, 83), (78, 89), (80, 96), (62, 96), (60, 88)], p['shirt_sh'])
+    c.poly([(68, 84), (78, 89), (80, 96), (72, 96)], p['shirt_dk'])
+    c.line([(24, 88), (22, 96)], p['shirt_sh'])
+    c.poly([(4, 86), (16, 81), (20, 82), (8, 88)], p['black'])                  # epaulettes
+    c.poly([(62, 80), (74, 86), (72, 89), (60, 84)], p['black'])
+    c.px([(64, 83), (66, 84), (68, 85)], p['silver'])                           # collar number
+    c.rect(50, 87, 59, 96, p['black'])                                          # radio
+    c.rect(51, 88, 58, 91, p['black_lt'])
+    c.px([(52, 89), (53, 89)], (124, 190, 124))
+    c.rect(56, 83, 57, 87, p['black'])
+    c.px([(52, 93), (54, 93), (56, 93), (52, 95), (54, 95), (56, 95)], p['black_lt'])
+    # a thick neck, broad at the back, darker under his jaw
+    back = [(61, 55), (61, 61), (60, 66), (60, 71), (61, 77)]      # the back of his neck, curving in a little
+    c.poly([(26, 66), (54, 56), *back, (57, 84), (30, 84), (27, 80)], p['skin'])
+    c.poly([(45, 62), (54, 56), *back, (57, 84), (49, 84), (48, 76)], p['skin_sh'])
+    c.line(back, p['skin_dk'])
+    c.poly([(27, 75), (36, 81), (52, 72), (54, 75), (44, 82), (34, 83), (27, 79)], p['skin_sh'])
+    c.line([(28, 78), (36, 82), (44, 80), (53, 74)], p['skin_dk'])
+    c.line([(49, 76), (50, 83)], p['skin_dk'])
+    # the collar, up round the back of his neck, and the tie
+    c.poly([(41, 85), (61, 75), (63, 77), (58, 81), (50, 86), (44, 88)], p['shirt'])
+    c.poly([(54, 81), (58, 81), (63, 77), (63, 79), (58, 83), (52, 86)], p['shirt_sh'])
+    a = np.asarray(c.im).copy()                                  # the back of his neck in shadow, down to the collar
+    for y in range(56, 76):
+        for x in range(56 if y < 74 else 58, 62):
+            if a[y, x, 3] and tuple(a[y, x, :3]) in (p['skin'], p['skin_sh']):
+                a[y, x, :3] = p['skin_dk']
+    c.im = Image.fromarray(a)
+    c.d = ImageDraw.Draw(c.im)
+    c.poly([(30, 80), (38, 87), (42, 85), (49, 84), (40, 91), (36, 91), (27, 84)], p['shirt_sh'])
+    c.poly([(28, 79), (37, 86), (31, 88), (26, 83)], p['shirt_hl'])
+    c.poly([(41, 85), (39, 86), (44, 88), (51, 83)], p['shirt'])
+    c.line([(41, 85), (61, 75)], p['shirt_hl'])                                   # its edge, his left
+    c.poly([(35, 86), (41, 86), (40, 90), (36, 90)], p['tie'])                  # knot
+    c.poly([(36, 90), (40, 90), (42, 96), (34, 96)], p['tie'])
+    c.line([(37, 87), (36, 90)], p['tie_lt'])
+    # short grey hair at the sides, under the helmet
+    c.poly([(50, 38), (62, 38), (63, 48), (63, 56), (61, 56), (60, 48), (55, 46), (54, 46)], p['hair'])
+    c.poly([(58, 40), (62, 38), (63, 48), (63, 57), (61, 58)], p['hair_dk'])
+    c.px([(54, 44), (56, 46), (55, 49)], p['hair_lt'])
+    c.poly([(14, 38), (19, 38), (18, 48), (15, 50)], p['hair_dk'])
+    # the face, turned a little to our left: a square jaw and a chin that juts
+    face = [(17, 38), (55, 38), (56, 46), (56, 58), (54, 65), (51, 70), (44, 75), (37, 79), (30, 80),
+            (25, 78), (22, 74), (20, 69), (17, 63), (16, 56), (16, 48)]
+    c.poly(face, p['skin'])
+    c.poly([(46, 38), (55, 38), (56, 46), (56, 58), (54, 65), (51, 70), (44, 75), (47, 67), (49, 58), (49, 46)],
+           p['skin_sh'])
+    c.poly([(53, 40), (55, 38), (56, 46), (56, 58), (54, 65), (52, 67), (53, 58), (53, 46)], p['skin_dk'])
+    c.line([(16, 50), (16, 57), (18, 64), (21, 70)], p['skin_lt'])               # the lit edge of his face
+    c.line([(40, 52), (44, 54), (46, 60)], p['skin_sh'])                         # under his cheekbone
+    c.line([(37, 68), (40, 72), (44, 75)], p['skin_sh'])                         # along his jaw
+    c.px([(37, 53), (38, 53), (39, 54), (36, 54)], p['skin_lt'])
+    for x, y in ((41, 57), (43, 57), (42, 58), (44, 59), (42, 60), (18, 58), (19, 59)):
+        c.px([(x, y)], p['ruddy'])
+    # the chin: lit at the front, a dimple of shade under his lip, dark beneath
+    c.poly([(24, 73), (29, 72), (31, 75), (29, 78), (25, 77)], p['skin_lt'])
+    c.px([(25, 74), (26, 74), (26, 75)], p['skin_hl'])
+    c.line([(26, 79), (30, 80), (37, 79)], p['skin_dk'])
+    c.line([(32, 74), (34, 77), (33, 79)], p['skin_sh'])
+    # the brim's shadow over his brow
+    for x in range(15, 58):
+        y = int(round(brim_y(x)))
+        c.line([(x, y + 1), (x, y + 3)], p['skin_sh'])
+        c.px([(x, y + 1)], p['skin_dk'])
+    # ear
+    c.poly([(55, 48), (59, 47), (61, 50), (61, 55), (59, 59), (56, 59), (55, 56)], p['skin_dk'])
+    c.px([(59, 48), (60, 49), (60, 50), (60, 51), (60, 52), (60, 53), (59, 54)], p['skin_sh'])     # its rim
+    c.px([(57, 50), (57, 51), (57, 52), (56, 53), (58, 55), (57, 56)], p['skin_dd'])
+    brim_shadow(c)
+    # nose: broad, from the shadow of the brim to just above the moustache; lit from our left
+    c.poly([(29, 49), (32, 50), (34, 55), (35, 58), (32, 60), (31, 56)], p['skin_sh'])      # the shadow it casts
+    c.px([(26, 48), (26, 49), (25, 50), (25, 51), (25, 52), (24, 53), (24, 54)], p['skin_lt'])  # its ridge
+    c.px([(23, 55), (24, 55), (23, 56), (24, 56), (25, 55)], p['skin_hl'])                     # the tip
+    c.px([(28, 48), (28, 49), (29, 50), (29, 51), (29, 52), (30, 53), (30, 54)], p['skin_dk'])  # its near side
+    c.px([(31, 55), (32, 56), (32, 57), (31, 58)], p['skin_dk'])                               # the nostril's wing
+    c.px([(30, 56), (30, 57)], p['skin_lt'])
+    c.line([(21, 58), (24, 59), (30, 59)], p['skin_dk'])                                      # underneath
+    c.px([(23, 58), (28, 58), (29, 58)], p['skin_dd'])                                         # nostrils
+    c.px([(21, 56), (21, 57), (20, 57)], p['skin_sh'])
+    # folds down from his nose, and his chin
+    c.line([(20, 59), (19, 63), (20, 67)], p['skin_sh'])
+    c.line([(35, 59), (38, 64), (38, 68)], p['skin_sh'])
+    c.px([(36, 60), (37, 62)], p['skin_dk'])
+    # mouth under the moustache: only this moves
+    my = 65
+    if drop:
+        c.poly([(23, my), (33, my), (32, my + drop), (24, my + drop)], p['mouth'])
+        if drop > 1:
+            c.line([(24, my), (32, my)], p['teeth'])
+        c.line([(24, my + drop + 1), (32, my + drop + 1)], p['lip'])
+    else:
+        c.line([(23, my), (33, my)], p['skin_dk'])
+        c.line([(25, my + 1), (31, my + 1)], p['lip'])
+    jaw = 1 if mouth == 'chew' else 0
+    c.line([(25, my + drop + 4 + jaw), (31, my + drop + 4 + jaw)], p['skin_sh'])
+    c.line([(26, my + drop + 9 + jaw), (32, my + drop + 9 + jaw)], p['skin_sh'])
+    if mouth == 'chew':
+        c.px([(36, 66), (37, 67), (36, 68)], p['skin_lt'])
+    # the moustache, full, drooping at the ends
+    c.poly([(19, 63), (22, 60), (27, 59), (31, 60), (36, 59), (39, 62), (39, 66), (36, 64), (31, 64), (27, 64),
+            (22, 64), (19, 66)], p['tache'])
+    c.poly([(21, 61), (27, 59), (29, 60), (26, 62), (22, 63)], p['tache_lt'])
+    c.poly([(32, 60), (36, 59), (38, 61), (34, 62)], p['tache_lt'])
+    c.line([(36, 63), (39, 66)], p['tache_dk'])
+    for x in (21, 24, 27, 30, 33, 36):
+        c.px([(x, 64)], p['tache_dk'])
+    c.px([(28, 60), (29, 61)], p['tache_dk'])
+    # brows and eyes, as Frank's, in the brim's shadow
+    c.line([(18, 46), (24, 45)], p['brow'])
+    c.line([(31, 45), (36, 45), (40, 46)], p['brow'])
+    if blink:
+        c.line([(19, 48), (23, 48)], p['skin_dk'])
+        c.line([(31, 48), (38, 48)], p['skin_dk'])
+        c.line([(19, 49), (23, 49)], p['line'])
+        c.line([(31, 49), (38, 49)], p['line'])
+    else:
+        c.line([(19, 47), (23, 47)], p['skin_dk'])
+        c.line([(31, 47), (38, 47)], p['skin_dk'])
+        c.line([(19, 48), (23, 48)], p['line'])
+        c.px([(20, 49), (22, 49)], p['white'])
+        c.px([(21, 49)], p['line'])
+        c.line([(31, 48), (38, 48)], p['line'])
+        c.line([(32, 49), (37, 49)], p['white'])
+        c.px([(34, 49), (36, 49)], p['iris'])
+        c.px([(35, 49)], p['line'])
+        c.px([(38, 49)], p['skin_dk'])
+    c.line([(32, 51), (37, 51)], p['skin_sh'])                                   # bags under his eyes
+    c.line([(19, 51), (22, 51)], p['skin_sh'])
+    c.px([(40, 48), (41, 49), (40, 50), (41, 51)], p['skin_sh'])                 # crow's feet
+    helmet = Canvas()
+    bartlet_helmet(helmet)
+    worn = Image.new('RGBA', (W, H))
+    worn.paste(helmet.im, (-HELMET_FORWARD, 0), helmet.im)
+    c.im.alpha_composite(worn)
+    if sandwich is not None:
+        hand = Image.new('RGBA', (W, H))
+        art = sandwich_hand(bitten)
+        hand.paste(art, (sandwich[0] + SANDWICH_AT[0], sandwich[1] + SANDWICH_AT[1]), art)
+        c.im.alpha_composite(hand)
+    return c.im
+
+
+# ---------------------------------------------------------------------------------------------------------------
 
 def frame(figure):
     out = np.zeros((H, W, 4), np.uint8)
@@ -465,7 +783,7 @@ def frame(figure):
     return out
 
 
-for name, draw in (('soco', soco), ('neighbour', neighbour)):
+for name, draw in (('soco', soco), ('neighbour', neighbour), ('bartlet', bartlet)):
     strip = np.concatenate([frame(draw(m, i == BLINK)) for i, m in enumerate(MOUTHS)], axis=1)
     Image.fromarray(strip).save(f'{OUT}/portrait-{name}.png')
     big = Image.fromarray(np.concatenate([strip[:, i * W:(i + 1) * W] for i in (0, 1, 2, 3, BLINK)], axis=1))
@@ -515,7 +833,7 @@ def eyes(strip):
 angry = frank_angry_blink()
 Image.fromarray(angry).save(f'{OUT}/portrait-frank-angry.png')
 print(json.dumps({name: eyes(np.asarray(Image.open(f'{OUT}/portrait-{name}.png').convert('RGBA')))
-                  for name in ('soco', 'neighbour', 'frank-angry')}, indent=1))
+                  for name in ('soco', 'neighbour', 'bartlet', 'frank-angry')}, indent=1))
 
 # The neighbour's drag; it starts and ends on her portrait's first frame
 DRAG = [
@@ -542,3 +860,16 @@ DRAG = [
 ]
 drag = np.concatenate([frame(neighbour(**f)) for f in DRAG], axis=1)
 Image.fromarray(drag).save(f'{OUT}/portrait-neighbour-drag.png')
+
+# Bartlet's bite of his sandwich; it starts and ends on his portrait's first frame
+BITE = [dict(mouth='closed')]
+BITE += [dict(mouth='closed', sandwich=o) for o in ((10, 30), (6, 18), (3, 9))]
+BITE += [dict(mouth='half', sandwich=(1, 3)), dict(mouth='bite', sandwich=(0, 0)), dict(mouth='closed', sandwich=(0, 0))]
+BITE += [dict(mouth='closed', sandwich=o, bitten=True) for o in ((1, 3), (3, 9), (6, 18), (10, 30))]
+BITE += [dict(mouth=m) for m in ('chew', 'closed', 'chew', 'closed', 'chew', 'closed', 'chew', 'closed')]
+bite = np.concatenate([frame(bartlet(blink=False, **f)) for f in BITE], axis=1)
+Image.fromarray(bite).save(f'{OUT}/portrait-bartlet-bite.png')
+preview = Image.new('RGBA', (bite.shape[1], H), (60, 60, 60, 255))
+preview.alpha_composite(Image.fromarray(bite))
+preview.resize((preview.width * 3, H * 3), Image.NEAREST).save(f'{OUT}/portrait-bartlet-bite.big.png')
+print(f'bartlet bite: {len(BITE)} frames', file=sys.stderr)

@@ -143,5 +143,9 @@ export default {
   constable: {
     name: "Agente di polizia",
     inspect: ["L'agente Bartlet. Gli manca poco alla pensione."],
+    script: [
+      "Buonasera, Bartlet.",
+      "Frank! Immaginavo che mandassero lei. Salga pure, la scientifica è già dentro.",
+    ],
   },
 };
