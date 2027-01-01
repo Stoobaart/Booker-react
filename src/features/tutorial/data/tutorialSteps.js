@@ -14,6 +14,11 @@ const isNotebookOpen = (state) => Boolean(state.investigation?.isNotebookOpen);
 
 const BOARD_BUTTON = ".deduction-board-button";
 const BOARD_AREA = [".board-sidebar", ".deduction-board__cork"];
+const NEWSPAPER_NODE = "note:newspaper-sacked-tube-worker";
+const DEREK_NODE = "note:derek-station-worker";
+// A sidebar entry to pin, while it's not on the board
+const pinIfMissing = (nodeId, text) =>
+  ({ selector: BOARD_AREA, ring: `[data-ref-id="${nodeId}"]`, when: (state) => isBoardOpen(state) && !onBoard(nodeId)(state), text });
 const SPOOL = ".string-spool";
 // Tying a string: the spool is on the ledge, under the cork
 const CORK_AND_SPOOL = [".deduction-board__cork", SPOOL];
@@ -187,26 +192,30 @@ const tutorialSteps = [
     scene: TICKET_HALL,
     kind: "action",
     targets: [
-      { selector: BOARD_AREA, ring: '[data-ref-id="note:newspaper-sacked-tube-worker"]', when: isBoardOpen, text: `${T}.pin-newspaper` },
+      { selector: BOARD_AREA, ring: `[data-ref-id="${NEWSPAPER_NODE}"]`, when: isBoardOpen, text: `${T}.pin-newspaper` },
       openBoard,
     ],
-    passedWhen: onBoard("note:newspaper-sacked-tube-worker"),
+    passedWhen: onBoard(NEWSPAPER_NODE),
   },
   {
     id: "pin-derek",
     scene: TICKET_HALL,
     kind: "action",
     targets: [
-      { selector: BOARD_AREA, ring: '[data-ref-id="note:derek-station-worker"]', when: isBoardOpen, text: `${T}.pin-derek` },
+      { selector: BOARD_AREA, ring: `[data-ref-id="${DEREK_NODE}"]`, when: isBoardOpen, text: `${T}.pin-derek` },
       openBoard,
     ],
-    passedWhen: onBoard("note:derek-station-worker"),
+    // both: pinning Derek first mustn't skip pinning the newspaper
+    passedWhen: (state) => onBoard(DEREK_NODE)(state) && onBoard(NEWSPAPER_NODE)(state),
   },
   {
     id: "tie-string",
     scene: TICKET_HALL,
     kind: "action",
     targets: [
+      // either taken off again: back to the sidebar for it, as the string has nothing to join
+      pinIfMissing(NEWSPAPER_NODE, `${T}.pin-newspaper`),
+      pinIfMissing(DEREK_NODE, `${T}.pin-derek`),
       { selector: CORK_AND_SPOOL, ring: SPOOL, when: isBoardOpen, text: `${T}.tie-string` },
       openBoard,
     ],

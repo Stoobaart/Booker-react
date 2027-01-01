@@ -1,6 +1,6 @@
 #!/bin/sh
 # Regenerates a scene's background (and its cut-outs) and copies them into the game.
-#   ./build.sh <scene>           scenes: street, hallway, living-room, kitchen, bedroom, exterior
+#   ./build.sh <scene>           scenes: street, ticket-hall, hallway, living-room, kitchen, bedroom, exterior
 #   ./build.sh exterior <photo>  the station exterior is built from a photo of the real station
 #   ./build.sh icons             the HUD buttons' icons (evidence box, notepad and deductions board), the evidence box
 #                                and the mouse cursors
@@ -45,6 +45,17 @@ case "$1" in
       "$OUT/street.png" "$OUT/lamps.png"
     cp "$OUT/street.png" "$ASSETS/residential-street.png"
     cp "$OUT/lamps.png" "$ASSETS/residential-street-lamps.png"
+    ;;
+  ticket-hall)
+    mkdir -p "$OUT/ticket-hall-cuts"
+    # prints the pillars' and the ticket gate sprite's positions for the scene's data, and checks Derek's height
+    $PY -I great-portland-street-ticket-hall.py "$OUT/ticket-hall.png" "$OUT/ticket-hall-cuts" | tee "$OUT/ticket-hall-layout.json"
+    cp "$OUT/ticket-hall.png" "$ASSETS/great-portland-street-ticket-hall.png"
+    mv "$OUT/ticket-hall-cuts/ticket-gate.png" "$OUT/ticket-gate.png"
+    cp "$OUT/ticket-gate.png" "$ROOT/src/assets/images/sprites/ticket-gate.png"
+    for cut in "$OUT"/ticket-hall-cuts/*.png; do
+      cp "$cut" "$ASSETS/great-portland-street-ticket-hall-$(basename "$cut")"
+    done
     ;;
   hallway)
     $PY -I victims-flat-hallway.py "$OUT/hallway.png" "$OUT/hallway-table.png"
