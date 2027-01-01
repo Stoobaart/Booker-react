@@ -18,8 +18,8 @@ const residentialStreetNPCs = [
     // from build.sh portraits
     portrait: bartletPortrait,
     portraitEyes: [
-      { x: 21, y: 41, width: 4, height: 2 },
-      { x: 32, y: 41, width: 6, height: 2 },
+      { x: 19, y: 47, width: 5, height: 3 },
+      { x: 31, y: 47, width: 8, height: 3 },
     ],
     // now and then, a bite of his sandwich
     portraitAction: {
