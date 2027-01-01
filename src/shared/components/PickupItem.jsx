@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import useInteractionMenu from '../hooks/useInteractionMenu';
+import InteractionMenu from './InteractionMenu';
 import { useT } from '../../features/i18n/hooks/useLanguage';
 import { useDispatch } from 'react-redux';
 import { addItem } from '../../features/inventory/slices/inventorySlice';
@@ -12,6 +14,7 @@ import './PickupItem.scss';
 // standAt: where Frank stands for an item that isn't on the floor
 const PickupItem = ({ id, name, description, sprite, spriteWidth, position, standAt, face, collectable, onInspect, onPickup }) => {
   const [showMenu, setShowMenu] = useInteractionMenu();
+  const itemRef = useRef(null);
   const dispatch = useDispatch();
   const t = useT();
   const { walkTo, pickupItem } = usePlayer();
@@ -42,13 +45,14 @@ const PickupItem = ({ id, name, description, sprite, spriteWidth, position, stan
 
   return (
     <div
+      ref={itemRef}
       className="pickup-item"
       data-id={id}
       style={{ top: position.y, left: position.x }}
       onClick={handleItemClick}
     >
       {showMenu && (
-        <div className="interaction-menu" onClick={(e) => e.stopPropagation()}>
+        <InteractionMenu anchorRef={itemRef} menuFor={id}>
           <button className="interaction-btn" aria-label={t('ui.interaction.inspect', { name: t(name) })} onClick={handleInspect}>
             <div className="inspect-icon" style={{ backgroundImage: `url(${inspectSprite})` }} />
           </button>
@@ -57,7 +61,7 @@ const PickupItem = ({ id, name, description, sprite, spriteWidth, position, stan
               <div className="collect-icon" style={{ backgroundImage: `url(${pickupSprite})` }} />
             </button>
           )}
-        </div>
+        </InteractionMenu>
       )}
       <img src={sprite} alt={t(name)} className="pickup-sprite" style={spriteWidth ? { width: spriteWidth } : undefined} />
     </div>

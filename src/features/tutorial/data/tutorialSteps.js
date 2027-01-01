@@ -1,6 +1,7 @@
 const PLATFORM = "great-portland-street";
 const TICKET_HALL = "great-portland-street-ticket-hall";
 const DEREK = '[data-id="station-worker"]';
+const DEREK_MENU = '[data-menu-for="station-worker"]';
 
 const hasNote = (id) => (state) => Boolean(state.investigation?.discoveredNoteIds?.includes(id));
 const heard = (optionId) => (state) => Boolean(state.dialogue?.heardTalkOptions?.["station-worker"]?.includes(optionId));
@@ -29,7 +30,7 @@ const T = "tutorial";
 // Talking to Derek, from wherever the player is: the chat's option, his menu's mouth, or Derek himself
 const askDerek = (optionId, stepId) => [
   { selector: `[data-option-id="${optionId}"]`, text: `${T}.${stepId}.chat` },
-  { selector: `${DEREK} .talk-icon`, text: `${T}.${stepId}.mouth` },
+  { selector: `${DEREK_MENU} .talk-icon`, text: `${T}.${stepId}.mouth` },
   { selector: DEREK, text: `${T}.${stepId}.derek` },
 ];
 
@@ -67,7 +68,7 @@ const tutorialSteps = [
     scene: PLATFORM,
     kind: "action",
     targets: [
-      { selector: '[data-id="newspaper-1"] .inspect-icon', text: `${T}.inspect-newspaper.icon` },
+      { selector: '[data-menu-for="newspaper-1"] .inspect-icon', text: `${T}.inspect-newspaper.icon` },
       { selector: '[data-id="newspaper-1"]', text: `${T}.inspect-newspaper.paper` },
     ],
     passedWhen: hasNote("newspaper-sacked-tube-worker"),
@@ -136,7 +137,7 @@ const tutorialSteps = [
     scene: TICKET_HALL,
     kind: "action",
     targets: [
-      { selector: `${DEREK} .inspect-icon`, text: `${T}.inspect-derek.icon` },
+      { selector: `${DEREK_MENU} .inspect-icon`, text: `${T}.inspect-derek.icon` },
       { selector: DEREK, text: `${T}.inspect-derek.derek` },
     ],
     passedWhen: hasNote("derek-station-worker"),
@@ -146,7 +147,7 @@ const tutorialSteps = [
     scene: TICKET_HALL,
     kind: "action",
     targets: [
-      { selector: `${DEREK} .talk-icon`, text: `${T}.talk-derek.icon` },
+      { selector: `${DEREK_MENU} .talk-icon`, text: `${T}.talk-derek.icon` },
       { selector: DEREK, text: `${T}.talk-derek.derek` },
     ],
     doneWhen: isChatOpen,

@@ -58,14 +58,14 @@ describe("NPC", () => {
   });
 
   it("clicking an NPC offers a talk interaction, shown as a talking mouth", async () => {
-    const { container } = renderWithProviders(<NPC npc={staticNpc} />, {
+    renderWithProviders(<NPC npc={staticNpc} />, {
       player: walkingPlayer(),
     });
     await userEvent.click(getSprite("Busker"));
     const icon = screen.getByRole("button").firstChild;
     expect(icon).toHaveClass("talk-icon");
     expect(icon.style.backgroundImage).toContain("talk.png");
-    expect(container.querySelector(".inspect-icon")).toBeNull();
+    expect(document.querySelector(".inspect-icon")).toBeNull();
   });
 
   it("with onInspect, offers inspecting as well as talking", async () => {

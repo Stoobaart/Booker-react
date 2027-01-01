@@ -390,7 +390,7 @@ test('the neighbour leans at the back of the kitchen smoking, and Frank can talk
   await page.screenshot({ path: 'test-results/kitchen-neighbour.png' });
 
   await page.locator('.npc', { has: sprite }).click();
-  await page.locator('.npc .interaction-btn', { has: page.locator('.talk-icon') }).click();
+  await page.locator('.interaction-menu .interaction-btn', { has: page.locator('.talk-icon') }).click();
   // her account plays straight off, the first time
   await expect(page.locator('.npc-dialogue-portraits__speech--frank')).toContainText("You're the one", { timeout: 15_000 });
   await expect(page.locator('#player-sprite')).toHaveClass(/left/);
@@ -417,7 +417,7 @@ test('the SOCO can be clicked while he stands still, facing left', async ({ page
   await expect(soco).toHaveClass(/npc--facing-left/);
   const frame = await soco.locator('.npc__sprite-frame').boundingBox();
   await page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height * 0.4);
-  await expect(soco.locator('.talk-icon')).toBeVisible();
+  await expect(page.locator('[data-menu-for="soco"] .talk-icon')).toBeVisible();
 });
 
 test('the SOCO stands, photographs the body, moves spot every 20 seconds, and stands still to talk', async ({ page }) => {
@@ -441,7 +441,7 @@ test('the SOCO stands, photographs the body, moves spot every 20 seconds, and st
   expect(secondSpot).not.toBe(firstSpot);
 
   await soco.click();
-  await page.locator('.npc .interaction-btn', { has: page.locator('.talk-icon') }).click();
+  await page.locator('.interaction-menu .interaction-btn', { has: page.locator('.talk-icon') }).click();
   // his rundown, no questions to choose from
   await expect(page.locator('.npc-dialogue-portraits__speech--frank')).toContainText("What've we got?", { timeout: 15_000 });
   await expect(page.locator('.npc-dialogue')).toHaveCount(0);
@@ -469,22 +469,22 @@ test("clicks on the family photo where the SOCO's head is over it go to the phot
   const middle = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
   await page.mouse.click(middle.x, middle.y);
   // Looking at it puts Frank behind him, so the SOCO is drawn over Frank
-  await photo.locator('.inspect-icon').click();
+  await page.locator('[data-menu-for="family-photograph"] .inspect-icon').click();
   await dismissSpeech(page);
   await expect(soco).toHaveClass(/npc--over-player/);
   await expect(sprite).toHaveAttribute('data-animation', 'still', { timeout: 10_000 });
 
   expect(await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest('.npc')), middle)).toBe(true);
   await page.mouse.click(middle.x, middle.y);
-  await expect(photo.locator('.inspect-icon')).toBeVisible();
-  await expect(soco.locator('.talk-icon')).toHaveCount(0);
+  await expect(page.locator('[data-menu-for="family-photograph"] .inspect-icon')).toBeVisible();
+  await expect(page.locator('[data-menu-for="soco"] .talk-icon')).toHaveCount(0);
 
   // He can still be clicked anywhere else on him
   await page.mouse.click(middle.x, middle.y);
-  await expect(photo.locator('.inspect-icon')).toHaveCount(0);
+  await expect(page.locator('[data-menu-for="family-photograph"] .inspect-icon')).toHaveCount(0);
   const frame = await soco.locator('.npc__sprite-frame').boundingBox();
   await page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height * 0.85);
-  await expect(soco.locator('.talk-icon')).toBeVisible();
+  await expect(page.locator('[data-menu-for="soco"] .talk-icon')).toBeVisible();
 });
 
 test("won round, the neighbour lets slip the son's name, which unlocks the laptop, and she'll say no more", async ({ page }) => {
@@ -711,8 +711,16 @@ test('Frank only inspects the constable, and won\'t go down the alley at the far
   const overlay = page.locator('.talk-overlay');
 
   await page.locator('[data-id="constable"] .npc__sprite').click({ position: { x: 100, y: 200 } });
-  await expect(page.locator('[data-id="constable"] .talk-icon')).toHaveCount(0);
-  await page.locator('[data-id="constable"] .inspect-icon').click();
+  await expect(page.locator('[data-menu-for="constable"] .talk-icon')).toHaveCount(0);
+  // Nothing in the scene is drawn over his menu, the lamp post beside him included
+  await page.addStyleTag({ content: '.game-container * { pointer-events: auto !important; }' });
+  const onTop = await page.locator('[data-menu-for="constable"] .inspect-icon').evaluate((icon) => {
+    const { left, top, width, height } = icon.getBoundingClientRect();
+    return icon.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  });
+  expect(onTop).toBe(true);
+  await page.evaluate(() => document.head.lastElementChild.remove());
+  await page.locator('[data-menu-for="constable"] .inspect-icon').click();
   await expect(overlay).toContainText("PC Bartlet, he's close to retirement.", { timeout: 15_000 });
   await dismissSpeech(page);
 

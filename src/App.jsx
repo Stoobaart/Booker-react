@@ -48,6 +48,8 @@ function Layout() {
   return (
     <PlayerProvider>
       <Outlet />
+      {/* The icon menus go here, over the whole scene (InteractionMenu) */}
+      <div id="interaction-menus" className="interaction-menus" />
       {/* After the Outlet: before it, StrictMode in dev kept the title screen's old state on Back */}
       <RouteMusic />
       {showInventory && <FullscreenButton />}

@@ -257,6 +257,14 @@ body {
   }
 }
 
+// The icon menus' layer (InteractionMenu): over the whole scene, rain and Frank's lines, under chats and modals
+.interaction-menus {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 11;
+}
+
 .talk-overlay {
   display: flex;
   position: absolute;

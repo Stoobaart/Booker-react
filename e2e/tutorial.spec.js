@@ -29,7 +29,7 @@ const derek = (page) => page.locator('[data-id="station-worker"]');
 
 const talkToDerek = async (page) => {
   await derek(page).click();
-  await page.locator('[data-id="station-worker"] .talk-icon').click();
+  await page.locator('[data-menu-for="station-worker"] .talk-icon').click();
   await expect(page.locator('.npc-dialogue')).toBeVisible({ timeout: 15_000 });
 };
 
@@ -85,7 +85,7 @@ test('the tutorial walks a new player through the platform and Derek until the g
   await expect(page).toHaveURL(/\/great-portland-street$/);
   await page.getByAltText('Newspaper').click();
   await tipSays(page, 'magnifying glass');
-  await page.locator('[data-id="newspaper-1"] .inspect-icon').click();
+  await page.locator('[data-menu-for="newspaper-1"] .inspect-icon').click();
 
   const paper = page.locator('.game-modal');
   await expect(paper).toBeVisible({ timeout: 15_000 });
@@ -116,13 +116,13 @@ test('the tutorial walks a new player through the platform and Derek until the g
   await tipSays(page, 'Click him');
   await derek(page).click();
   await tipSays(page, 'inspect people too');
-  await page.locator('[data-id="station-worker"] .inspect-icon').click();
+  await page.locator('[data-menu-for="station-worker"] .inspect-icon').click();
   await dismissSpeech(page);
 
   await tipSays(page, 'Click Derek, then the mouth');
   await derek(page).click();
   await tipSays(page, 'click the mouth');
-  await page.locator('[data-id="station-worker"] .talk-icon').click();
+  await page.locator('[data-menu-for="station-worker"] .talk-icon').click();
   await tipSays(page, 'Ask about the barriers');
   await expect(page.locator('.npc-dialogue__name')).toHaveText('Derek the station worker');
   await say(page, 'barriers');

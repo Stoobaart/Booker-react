@@ -98,7 +98,7 @@ test('reading the newspaper notes the sacked Tube worker', async ({ page }) => {
   await page.goto('/great-portland-street');
 
   await page.getByAltText('Newspaper').click({ timeout: 20_000 });
-  await page.locator('.pickup-item .interaction-btn').first().click();
+  await page.locator('.interaction-menu .interaction-btn').first().click();
   await expect(page.locator('.game-modal')).toBeVisible({ timeout: 15_000 });
   const article = page.getByRole('button', { name: /tube worker sacked/i });
   expect(await article.evaluate((el) => getComputedStyle(el).cursor)).toContain('cursor-hand');
@@ -119,7 +119,7 @@ test("Escape closes the newspaper, but not while Frank's talking over it", async
   await seedSave(page, arrivedAtStationSave);
   await page.goto('/great-portland-street');
   await page.getByAltText('Newspaper').click({ timeout: 20_000 });
-  await page.locator('.pickup-item .interaction-btn').first().click();
+  await page.locator('.interaction-menu .interaction-btn').first().click();
   await expect(page.locator('.game-modal')).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: /tube worker sacked/i }).click();
   await expect(page.locator('.talk-overlay')).toBeVisible();

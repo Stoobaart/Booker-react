@@ -25,7 +25,7 @@ test('inspecting the newspaper opens the newspaper modal', async ({ page }) => {
   await page.goto('/great-portland-street');
 
   await page.getByAltText('Newspaper').click({ timeout: 20_000 });
-  await page.locator('.pickup-item .interaction-btn').first().click();
+  await page.locator('.interaction-menu .interaction-btn').first().click();
 
   const modal = page.locator('.game-modal');
   await expect(modal).toBeVisible({ timeout: 15_000 });
