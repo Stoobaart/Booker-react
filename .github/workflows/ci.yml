@@ -1,9 +1,9 @@
 name: CI
 
+# PRs only: main's protection has a PR tested against the latest main before it merges, so a run after merging
+# would only repeat it
 on:
   pull_request:
-  push:
-    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -29,15 +29,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+        with:
+          fetch-depth: 2
+      # A PR touching only docs, Markdown or the art scripts can't change the game: the job still passes, as main's
+      # protection requires it, but runs no browser. New art reaches src/assets, so it's tested.
+      - name: Check whether the game could have changed
+        id: changes
+        run: |
+          if git diff --name-only HEAD^1 HEAD | grep -qvE '^(docs/|tools/backgrounds/)|\.md$'; then
+            echo "game=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only docs, Markdown or art scripts changed: no browser tests needed."
+            echo "game=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.game == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - if: steps.changes.outputs.game == 'true'
+        run: npm ci
+      - if: steps.changes.outputs.game == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.changes.outputs.game == 'true'
+        run: npm run test:e2e
       - name: Upload Playwright report
-        if: failure()
+        if: failure() && steps.changes.outputs.game == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
