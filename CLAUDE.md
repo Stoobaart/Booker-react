@@ -17,7 +17,7 @@ Browser point-and-click adventure game (React 19 + Vite + Redux Toolkit + React 
 - E2E tests import `test`/`expect` from `e2e/fixtures.js`, which fails the test on any uncaught page error, and provides `startNewGame`, `continueGame`, `seedSave` helpers.
 - Prefer `seedSave(page, arrivedAtStationSave)` to skip the arrival train when a test doesn't need the intro.
 - Play and stop sounds with `playSound(audio)` / `pauseSound(audio)` from `shared/utils/gameAudio.js`, never `audio.play()` / `pause()` directly: it silences everything while the page is hidden (minimised, other tab, asleep) and resumes it after. `playSound` returns `play()`'s promise, which rejects when interrupted; always `.catch(() => {})` it or the e2e error check fails.
-- CI (`.github/workflows/ci.yml`) runs lint, unit tests, build and e2e on every PR and push to `main`.
+- CI (`.github/workflows/ci.yml`) runs lint, unit tests, build and e2e on every PR (not after merging, to save Actions minutes); e2e is skipped, and passes, when a PR changes only `docs/`, Markdown or `tools/backgrounds/`.
 - Gotcha: `beforeEach(() => fn())` returning a function makes Vitest call it as cleanup — use braces.
 
 ## Project structure
