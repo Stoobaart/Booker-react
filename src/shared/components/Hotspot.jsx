@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import useInteractionMenu from '../hooks/useInteractionMenu';
+import InteractionMenu from './InteractionMenu';
 import { useT } from '../../features/i18n/hooks/useLanguage';
 import { usePlayer } from '../../features/player/context/PlayerContext';
 import { screenToGame } from '../../features/player/utils/playerMath';
@@ -14,6 +16,7 @@ const Hotspot = ({ id, name, position, size, standAt, face, onInspect, onPickup 
   const label = t(name);
   const [menuAt, setMenuAt] = useInteractionMenu(null);
   const showMenu = menuAt !== null;
+  const hotspotRef = useRef(null);
   const { walkTo, pickupItem } = usePlayer();
 
   const handleClick = (e) => {
@@ -44,16 +47,13 @@ const Hotspot = ({ id, name, position, size, standAt, face, onInspect, onPickup 
 
   return (
     <div
+      ref={hotspotRef}
       className="hotspot"
       data-hotspot={id}
       style={{ left: position.x, top: position.y, width: size.width, height: size.height }}
     >
       {showMenu && (
-        <div
-          className="interaction-menu hotspot__menu"
-          style={{ left: menuAt.x, top: menuAt.y }}
-          onClick={(e) => e.stopPropagation()}
-        >
+        <InteractionMenu anchorRef={hotspotRef} at={menuAt} menuFor={id}>
           <button className="interaction-btn" aria-label={t('ui.interaction.inspect', { name: label })} onClick={handleInspect}>
             <div className="inspect-icon" style={{ backgroundImage: `url(${inspectSprite})` }} />
           </button>
@@ -62,7 +62,7 @@ const Hotspot = ({ id, name, position, size, standAt, face, onInspect, onPickup 
               <div className="collect-icon" style={{ backgroundImage: `url(${pickupSprite})` }} />
             </button>
           )}
-        </div>
+        </InteractionMenu>
       )}
       <div className="hotspot__area" role="button" aria-label={label} onClick={handleClick} />
     </div>

@@ -9,6 +9,7 @@ import useIdleAnimation from '../hooks/useIdleAnimation';
 import usePatrol from '../hooks/usePatrol';
 import usePhotoShoot from '../hooks/usePhotoShoot';
 import CameraFlash from './CameraFlash';
+import InteractionMenu from './InteractionMenu';
 import { isSpriteHit } from '../utils/spriteHitTest';
 import { depthScaleAt } from '../utils/pedestrianWalk';
 import { getFacingDirection } from '../../features/player/utils/playerMath';
@@ -37,6 +38,7 @@ const NPC = ({ npc, onInspect }) => {
   // Frank is on his way over to talk: stay put for him
   const [approaching, setApproaching] = useState(false);
   const spriteRef = useRef(null);
+  const npcRef = useRef(null);
   const dispatch = useDispatch();
   const { walkTo, setMovingObstacle } = usePlayer();
   const { spriteSheet } = npc;
@@ -135,6 +137,7 @@ const NPC = ({ npc, onInspect }) => {
   return (
     <>
       <div
+        ref={npcRef}
         className={`npc${isHovered ? ' npc--hovered' : ''}${playerBehind ? ' npc--over-player' : ''}${interactive ? '' : ' npc--scenery'}${patrol?.facing === 'left' ? ' npc--facing-left' : ''}`}
         style={{
           top: position.y,
@@ -150,7 +153,7 @@ const NPC = ({ npc, onInspect }) => {
         })}
       >
         {showMenu && (
-          <div className="interaction-menu" onClick={(e) => e.stopPropagation()}>
+          <InteractionMenu anchorRef={npcRef} menuFor={npc.id}>
             {onInspect && (
               <button className="interaction-btn" aria-label={t('ui.interaction.inspect', { name })} onClick={handleInspect}>
                 <div className="inspect-icon" style={{ backgroundImage: `url(${inspectSprite})` }} />
@@ -164,7 +167,7 @@ const NPC = ({ npc, onInspect }) => {
                 />
               </button>
             )}
-          </div>
+          </InteractionMenu>
         )}
         {spriteSheet ? (
           <div className="npc__shadow">

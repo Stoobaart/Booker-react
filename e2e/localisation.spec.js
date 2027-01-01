@@ -57,13 +57,13 @@ const gameplayOf = (save) => {
 
 const inspect = async (page, hotspotId, { speaks = true } = {}) => {
   await page.locator(`[data-hotspot="${hotspotId}"] .hotspot__area`).click();
-  await page.locator(`[data-hotspot="${hotspotId}"] .inspect-icon`).click();
+  await page.locator(`[data-menu-for="${hotspotId}"] .inspect-icon`).click();
   if (speaks) await dismissSpeech(page);
 };
 
 const pickUp = async (page, hotspotId) => {
   await page.locator(`[data-hotspot="${hotspotId}"] .hotspot__area`).click();
-  await page.locator(`[data-hotspot="${hotspotId}"] .collect-icon`).click();
+  await page.locator(`[data-menu-for="${hotspotId}"] .collect-icon`).click();
   await dismissSpeech(page);
 };
 
@@ -86,7 +86,7 @@ const clickThroughChat = async (page) => {
 
 const talkTo = async (page, npcId) => {
   await page.locator(`[data-id="${npcId}"]`).click();
-  await page.locator(`[data-id="${npcId}"] .talk-icon`).click();
+  await page.locator(`[data-menu-for="${npcId}"] .talk-icon`).click();
 };
 
 const choose = async (page, optionId) => {
@@ -172,7 +172,7 @@ const playStation = (language) => async (page) => {
   await tipSays('click-newspaper');
   await page.locator('[data-id="newspaper-1"] .pickup-sprite').click();
   await tipSays('inspect-newspaper.icon');
-  await page.locator('[data-id="newspaper-1"] .inspect-icon').click();
+  await page.locator('[data-menu-for="newspaper-1"] .inspect-icon').click();
   await expect(page.locator('.newspaper-content__title')).toHaveText(words(language, 'scenes.platform.newspaper.title'), { timeout: 15_000 });
   await page.locator('.newspaper-content__article').nth(2).click();
   await dismissSpeech(page);
@@ -196,11 +196,11 @@ const playStation = (language) => async (page) => {
   await tipSays('click-derek');
   await page.locator('[data-id="station-worker"]').click();
   await tipSays('inspect-derek.icon');
-  await page.locator('[data-id="station-worker"] .inspect-icon').click();
+  await page.locator('[data-menu-for="station-worker"] .inspect-icon').click();
   await dismissSpeech(page);
   await tipSays('talk-derek.derek');
   await page.locator('[data-id="station-worker"]').click();
-  await page.locator('[data-id="station-worker"] .talk-icon').click();
+  await page.locator('[data-menu-for="station-worker"] .talk-icon').click();
   await tipSays('ask-barriers.chat');
   await expect(page.locator('.npc-dialogue__name')).toHaveText(words(language, 'npcs.station-worker.name'));
   await chooseOption('barriers');

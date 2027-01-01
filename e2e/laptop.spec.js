@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await seedSave(page, laptopUnlockedSave);
   await page.goto('/victims-flat-living-room');
   await page.locator('[data-hotspot="laptop"] .hotspot__area').click({ timeout: 20_000 });
-  await page.locator('[data-hotspot="laptop"] .inspect-icon').click();
+  await page.locator('[data-menu-for="laptop"] .inspect-icon').click();
   await expect(page.locator('.laptop')).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Wayfarer' }).click();
 });
