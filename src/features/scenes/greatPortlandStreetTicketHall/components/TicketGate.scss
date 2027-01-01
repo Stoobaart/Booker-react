@@ -1,13 +1,15 @@
-$frame-width: 104px;
+// rendered with the hall: build.sh ticket-hall prints where it goes
+$frame-width: 132px;
+$frame-height: 212px;
 $frames: 6;
 
 .ticket-gate {
   position: absolute;
-  left: 884px;
-  top: 293px;
+  left: 864px;
+  top: 332px;
   width: $frame-width;
-  height: 168px;
-  background-size: $frame-width * $frames 168px;
+  height: $frame-height;
+  background-size: $frame-width * $frames $frame-height;
   background-position: 0 0;
   background-repeat: no-repeat;
   image-rendering: pixelated;

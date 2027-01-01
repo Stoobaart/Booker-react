@@ -30,8 +30,8 @@ const greatPortlandStreetTicketHallNPCs = [
       { x: 32, y: 42, width: 9, height: 6 },
     ],
     speechColor: "#ff9933",
-    position: { x: "1095px", y: "672px" },
-    footprint: { left: 1050, right: 1140, top: 615, bottom: 690 },
+    position: { x: "1140px", y: "672px" },
+    footprint: { left: 1095, right: 1185, top: 615, bottom: 690 },
     inspectLines: [
       { character: "frank", mood: "regular", line: `${K}.inspect.0` },
     ],

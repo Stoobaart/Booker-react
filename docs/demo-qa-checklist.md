@@ -39,8 +39,8 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 - [x] Check why "Broken ticket barriers" never appears in the board's sidebar.
 - [x] The pill count line mentions the bottle before it's been inspected.
 - [x] Hide the HUD while the chat options box is open (it overlapped Derek's portrait).
-- [ ] Sharpen the ticket hall background to match the other scenes.
-- [ ] Match the intro figure's coat (brown) to Frank's in-game jacket (blue).
+- [x] Sharpen the ticket hall background to match the other scenes.
+- [x] Match the intro figure's coat (brown) to Frank's in-game jacket (blue). *Not an issue: the intro figure isn't Frank; he's Dick Mallone, from Stu's first point-and-click game.*
 - [ ] Rename the deduction id `innocent-neighbour`; its post-it reads "Culpable neighbour?".
 
 ## Narrative
@@ -48,4 +48,4 @@ From a blind QA playthrough (New Game to the end of the victim's flat, 24 Decemb
 - [x] PC Bartlet lets Frank straight in; give him a line at the tape. *Placeholder: talking to him plays a short welcome (they know each other) until he has a portrait.*
 - [x] "He worked at Halden Group as a night guard." restates the work pass. Make it an inference, e.g. "Did he have inside access?" *Decided against: shortened to "Night guard at Halden" (#98).*
 - [ ] "Culpable neighbour?" is harsh for a character painted as grieving and well-meaning, unless the suspicion pays off later.
-- [ ] Tutorial step 26 spells out Derek's motive, teaching players the board hands them answers. Let them reach it themselves.
+- [x] Tutorial step 26 spells out Derek's motive, teaching players the board hands them answers. Let them reach it themselves. *Its tips now only hint; the rings still show what to pin and string.*

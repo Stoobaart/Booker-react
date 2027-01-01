@@ -47,10 +47,10 @@ export default {
   },
   "chain-deduction": {
     goodbye: "Say goodbye, then think it over.",
-    pin: "Pin the note about Derek's fear.",
+    pin: "Pin anything new you've learnt about Derek.",
     "pin-post-it": "Pin your post-it about {clive} back on the board.",
-    string: "Now string his fear to your post-it. Deductions can build on each other.",
-    open: "Derek respected {clive}, but he's scared of ending up like him. Open your board.",
+    string: "Could it connect to something you've already worked out? Deductions can build on each other.",
+    open: "Something in what Derek said about {clive} doesn't sit right. Open your board and think it over.",
   },
   "persuade-derek": {
     chat: "Now persuade him.",
